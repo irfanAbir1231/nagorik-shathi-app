@@ -29,7 +29,7 @@ export const PRIVACY: Localised = {
       {
         heading: 'What we collect',
         list: [
-          'Account: your name, and either your mobile number and PIN (stored only as a hash) or, if you use Google sign-in, your Google account ID and verified email address.',
+          'Account: your name, and one of: your mobile number and PIN (stored only as a hash); your email address, with a password held by Google Firebase; or, if you use Google sign-in, your Google account ID and verified email address.',
           'Profile details you choose to give, used to check which programmes you may qualify for: for example age, gender, occupation, income, marital status, education, disability, household, land or farm details, and where you live.',
           'Health information, only if you choose to share it. It is encrypted in our database.',
           'A National ID number, only if you enter one for identity checking on the website.',
@@ -54,7 +54,7 @@ export const PRIVACY: Localised = {
           'Hosting and database providers, whose servers may be outside Bangladesh.',
           'AI service providers, which receive your questions and the details needed to answer them.',
           'Speech providers, which receive your voice recording to turn it into text, or the text of an answer to read it aloud. On some devices your phone or browser turns speech into text using its maker’s service, such as Google.',
-          'Google, if you sign in with your Google account.',
+          'Google, if you sign in with your Google account, or with email: Google Firebase keeps the password and sends the confirmation and reset emails.',
           'Map services, if you use the nearby places map on the website.',
         ],
         text: ['We may also disclose information when the law requires it.'],
@@ -99,7 +99,7 @@ export const PRIVACY: Localised = {
       {
         heading: 'আমরা কী তথ্য নিই',
         list: [
-          'অ্যাকাউন্ট: আপনার নাম, এবং মোবাইল নম্বর ও পিন (পিন শুধু হ্যাশ আকারে রাখা হয়) অথবা Google দিয়ে সাইন ইন করলে আপনার Google অ্যাকাউন্ট আইডি ও যাচাই করা ইমেইল।',
+          'অ্যাকাউন্ট: আপনার নাম, এবং যেকোনো একটি: মোবাইল নম্বর ও পিন (পিন শুধু হ্যাশ আকারে রাখা হয়); ইমেইল ঠিকানা, যার পাসওয়ার্ড Google Firebase-এ থাকে; অথবা Google দিয়ে সাইন ইন করলে আপনার Google অ্যাকাউন্ট আইডি ও যাচাই করা ইমেইল।',
           'আপনি নিজে যে প্রোফাইল তথ্য দেন, কোন কর্মসূচির যোগ্য হতে পারেন তা দেখতে: যেমন বয়স, লিঙ্গ, পেশা, আয়, বৈবাহিক অবস্থা, শিক্ষা, প্রতিবন্ধিতা, পরিবার, জমি বা খামার এবং ঠিকানা।',
           'স্বাস্থ্য তথ্য, শুধু আপনি দিতে চাইলে। ডেটাবেসে তা এনক্রিপ্ট করে রাখা হয়।',
           'জাতীয় পরিচয়পত্র নম্বর, শুধু ওয়েবসাইটে পরিচয় যাচাইয়ের জন্য আপনি দিলে।',
@@ -124,7 +124,7 @@ export const PRIVACY: Localised = {
           'হোস্টিং ও ডেটাবেস সেবাদাতা, যাদের সার্ভার বাংলাদেশের বাইরে থাকতে পারে।',
           'এআই সেবাদাতা, যারা আপনার প্রশ্ন ও উত্তর দিতে প্রয়োজনীয় তথ্য পায়।',
           'কণ্ঠ সেবাদাতা, যারা কথা থেকে লেখা তৈরি করতে কণ্ঠ রেকর্ডিং, অথবা জোরে পড়ে শোনাতে উত্তরের লেখা পায়। কিছু ডিভাইসে ফোন বা ব্রাউজার তার নির্মাতার সেবা (যেমন Google) ব্যবহার করে।',
-          'Google, যদি আপনি Google অ্যাকাউন্ট দিয়ে সাইন ইন করেন।',
+          'Google, যদি আপনি Google অ্যাকাউন্ট দিয়ে, বা ইমেইল দিয়ে সাইন ইন করেন: Google Firebase পাসওয়ার্ড রাখে এবং নিশ্চিতকরণ ও পাসওয়ার্ড বদলের ইমেইল পাঠায়।',
           'মানচিত্র সেবা, যদি ওয়েবসাইটে কাছাকাছি স্থানের মানচিত্র ব্যবহার করেন।',
         ],
         text: ['আইন অনুযায়ী প্রয়োজন হলে আমরা তথ্য প্রকাশ করতে পারি।'],

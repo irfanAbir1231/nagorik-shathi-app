@@ -7,7 +7,7 @@ import { normalisePhone } from '@/lib/format/numerals';
 import { env } from '@/lib/config/env';
 import { dispatchSms, SmsDeliveryError } from '@/modules/notifications/sms.service';
 import { recordAudit } from '@/modules/admin/admin.service';
-import { googleIdentity, publicPhone } from './identity';
+import { emailIdentity, googleIdentity, publicPhone, signInMethod, type SignInMethod } from './identity';
 import type { GoogleProfile } from './google-token';
 import type { UserRole } from '@/lib/domain/enums';
 
@@ -60,6 +60,7 @@ export interface AuthResult {
     readonly language: 'bn' | 'en';
     readonly district: string | null;
     readonly hasPin: boolean;
+    readonly signInMethod: SignInMethod;
   };
 }
 
@@ -388,9 +389,8 @@ export async function loginWithOtp(input: {
 /**
  * Sign in with a verified Google identity, creating the account on first use.
  *
- * An existing phone account is deliberately NOT matched by email: the email on a
- * phone account is typed in and never verified, so linking on it would let one
- * person take over another's account.
+ * An existing account is deliberately NOT matched by the `email` column: that is
+ * editable, so linking on it would let one person take over another's account.
  */
 export async function loginWithGoogle(input: {
   profile: GoogleProfile;
@@ -398,19 +398,50 @@ export async function loginWithGoogle(input: {
   userAgent?: string;
   ip?: string;
 }): Promise<AuthResult & { readonly created: boolean }> {
-  const identity = googleIdentity(input.profile.subject);
+  return loginExternal({
+    ...input,
+    method: 'google',
+    identity: googleIdentity(input.profile.subject),
+    name: input.profile.name,
+    email: input.profile.email,
+  });
+}
+
+/** Sign in with an email address Firebase has verified, creating the account on first use. */
+export async function loginWithEmail(input: {
+  email: string;
+  name: string;
+  language: 'bn' | 'en';
+  userAgent?: string;
+  ip?: string;
+}): Promise<AuthResult & { readonly created: boolean }> {
+  const email = input.email.trim().toLowerCase();
+  return loginExternal({
+    ...input,
+    method: 'email',
+    identity: emailIdentity(email),
+    name: (input.name || email.split('@')[0] || 'Citizen').slice(0, 120),
+    email,
+  });
+}
+
+/** For an identity someone else has already proven: Google or Firebase. */
+async function loginExternal(input: {
+  method: 'google' | 'email';
+  identity: string;
+  name: string;
+  email: string | null;
+  language: 'bn' | 'en';
+  userAgent?: string;
+  ip?: string;
+}): Promise<AuthResult & { readonly created: boolean }> {
+  const { identity } = input;
 
   // Insert-or-ignore on the unique identity, so a double tap cannot fail or
   // create two accounts.
   const [inserted] = await db
     .insert(users)
-    .values({
-      phone: identity,
-      name: input.profile.name,
-      email: input.profile.email,
-      role: 'citizen',
-      language: input.language,
-    })
+    .values({ phone: identity, name: input.name, email: input.email, role: 'citizen', language: input.language })
     .onConflictDoNothing({ target: users.phone })
     .returning();
 
@@ -439,7 +470,7 @@ export async function loginWithGoogle(input: {
   await audit(
     user.id,
     user.role,
-    inserted ? 'auth.register_google' : 'auth.login_google',
+    inserted ? `auth.register_${input.method}` : `auth.login_${input.method}`,
     'user',
     user.id,
     input.ip,
@@ -514,6 +545,7 @@ async function issueTokens(
       language: user.language,
       district: user.district,
       hasPin: Boolean(user.pinHash),
+      signInMethod: signInMethod(user.phone),
     },
   };
 }

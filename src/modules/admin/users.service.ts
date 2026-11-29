@@ -246,7 +246,7 @@ export async function performUserAction(actor: Actor, id: string, input: z.infer
     }
     case 'reveal_phone': {
       await audit('user.reveal_phone');
-      return { phone: publicPhone(target.phone) || "Google account, no phone number" };
+      return { phone: publicPhone(target.phone) || "No phone number: Google or email account" };
     }
     case 'suspend':
     case 'reactivate': {

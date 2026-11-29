@@ -2,7 +2,8 @@ import type { NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { users, userProfiles } from '@/lib/db/schema';
-import { publicPhone } from '@/modules/auth/identity';
+import { publicPhone, signInMethod, identityEmail } from '@/modules/auth/identity';
+import { emailAuthFor, emailUnavailable, firebaseFailure } from '@/lib/http/firebase-errors';
 import { ok, readJson, handle, fail, ERROR_CODES } from '@/lib/http/response';
 import { requireFullSession } from '@/lib/http/session';
 import { updateUserSchema } from '@/lib/validation/schemas';
@@ -30,6 +31,7 @@ export async function GET() {
         id: user.id,
         name: user.name,
         phone: publicPhone(user.phone),
+        signInMethod: signInMethod(user.phone),
         email: user.email,
         role: user.role,
         language: user.language,
@@ -92,13 +94,30 @@ export async function DELETE(request: NextRequest) {
 
     // Destructive and irreversible, so it requires an explicit confirmation
     // token in the body rather than being triggerable by a stray request.
-    const body = (await request.json().catch(() => ({}))) as { confirm?: string };
+    const body = (await request.json().catch(() => ({}))) as { confirm?: string; password?: unknown };
     if (body.confirm !== 'DELETE') {
       return fail(
         ERROR_CODES.VALIDATION_FAILED,
         'Account deletion needs an explicit confirmation.',
         { fields: { confirm: 'Type DELETE to confirm.' } },
       );
+    }
+
+    // An email account also lives in Firebase, which removes it only for someone
+    // who can sign in to it.
+    const email = identityEmail(guard.session.user.phone);
+    if (email) {
+      const firebase = emailAuthFor(request);
+      if (!firebase) return emailUnavailable();
+      if (typeof body.password !== 'string' || !body.password) {
+        return fail(ERROR_CODES.CREDENTIALS_INVALID, 'Enter your password to delete this account.', { status: 401 });
+      }
+      try {
+        const { idToken } = await firebase.signIn(email, body.password);
+        await firebase.deleteUser(idToken);
+      } catch (error) {
+        return firebaseFailure(error);
+      }
     }
 
     await deleteAccount(guard.session.userId);

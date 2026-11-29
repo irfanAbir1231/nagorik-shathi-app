@@ -143,6 +143,12 @@ const schema = z.object({
   /** Published on the privacy and account deletion pages. */
   SUPPORT_EMAIL: optionalStr,
 
+  /**
+   * Web API key of the Firebase project that holds email accounts. Unset, email
+   * sign-in is switched off.
+   */
+  FIREBASE_API_KEY: optionalStr,
+
   OTP_DEV_ECHO: bool(true),
   /**
    * `ssl_wireless | bulksmsbd | twilio` dispatch a real message and need
