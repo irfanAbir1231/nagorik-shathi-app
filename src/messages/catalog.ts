@@ -104,6 +104,17 @@ export const catalog = {
   },
 
   landing: {
+    appEyebrow: ['অ্যান্ড্রয়েড অ্যাপ', 'Android app'],
+    appTitle: ['নাগরিক সাথী — আপনার হাতের মুঠোয়', 'Nagorik Shathi, in your pocket'],
+    appBody: ['আমাদের মোবাইল অ্যাপ নাগরিক সাথী দিয়ে ফোন থেকেই সহায়তা কর্মসূচি খুঁজুন, যোগ্যতার ধারণা নিন এবং আবেদনের প্রস্তুতি নিন।', 'With Nagorik Shathi, our mobile app, you can find support programmes, check whether you may be eligible and get ready to apply, all from your phone.'],
+    appFeatureVoice: ['বাংলায় লিখে বা বলে প্রশ্ন করুন', 'Ask in Bangla or English, by typing or speaking'],
+    appFeatureEligibility: ['যোগ্যতার ধারণা ও প্রয়োজনীয় কাগজপত্র জানুন', 'See likely eligibility and the documents you need'],
+    appFeatureSave: ['কর্মসূচি সংরক্ষণ করুন ও আবেদনের ধাপ মনে রাখুন', 'Save programmes and keep track of application steps'],
+    appFeatureLanguage: ['বাংলা ও ইংরেজি, বড় লেখার সুবিধাসহ', 'Bangla and English, with larger text sizes'],
+    appFeatureAccount: ['ওয়েবসাইট ও অ্যাপে একই অ্যাকাউন্ট', 'One account for the website and the app'],
+    appShotHome: ['নাগরিক সাথী অ্যাপের হোম স্ক্রিন', 'The home screen of the Nagorik Shathi app'],
+    appShotProgramme: ['নাগরিক সাথী অ্যাপে একটি কর্মসূচির পাতা ও যোগ্যতার ফলাফল', 'A programme page in the Nagorik Shathi app, with an eligibility result'],
+    productOf: ['ImpactFuse-এর একটি পণ্য', 'A product of ImpactFuse'],
     heroTitle: [
       'আপনার পরিস্থিতি বলুন। আমরা আপনার সুযোগ খুঁজে দেব।',
       "Tell us your situation. We'll help you discover opportunities.",

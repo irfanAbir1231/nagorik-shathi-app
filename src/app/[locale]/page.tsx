@@ -11,6 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 import { Card, Section } from '@/components/primitives/Card';
 import { Banner } from '@/components/primitives/Banner';
+import { AppShowcase } from '@/components/landing/AppShowcase';
 import { Num } from '@/components/primitives/Money';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
@@ -207,6 +208,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           </div>
         </section>
 
+        {/* ------------------------------------------------- mobile app */}
+        <AppShowcase />
+
         {/* -------------------------------------------------- categories */}
         <Section
           title={t('categoriesTitle')}
@@ -329,6 +333,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </Link>
           </nav>
           <p className="type-caption text-text-tertiary measure">{t('demoNotice')}</p>
+          <p className="border-t border-stroke-subtle pt-5 text-center type-label-md text-text-secondary">
+            {t('productOf')}
+          </p>
         </div>
       </footer>
     </div>
