@@ -271,9 +271,10 @@
     text-align: start;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* §4.2 rule 10 — these OpenType features ARE Bangla conjunct formation.
-       Never reset them away. */
-    font-feature-settings: 'liga' 1, 'calt' 1, 'akhn' 1, 'blwf' 1, 'pstf' 1, 'half' 1, 'rphf' 1, 'vatu' 1;
+    /* §4.2 rule 10 — Bangla conjuncts are formed by the browser's text shaper.
+       Do NOT force the Indic features (`half`, `pstf`, `blwf` …) on with
+       font-feature-settings: applied to every glyph they break conjuncts such as
+       স্থ্য and ব্যা, leaving a visible hasanta. */
     font-variant-ligatures: common-ligatures contextual;
   }
 

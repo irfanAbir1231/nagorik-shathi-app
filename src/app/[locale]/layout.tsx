@@ -38,12 +38,7 @@ const inter = localFont({
 });
 
 const bengali = localFont({
-  // Hind Siliguri, the same face as the Android app (Bangla and Latin).
-  src: [
-    { path: '../fonts/HindSiliguri-Regular.ttf', weight: '400', style: 'normal' },
-    { path: '../fonts/HindSiliguri-SemiBold.ttf', weight: '600', style: 'normal' },
-    { path: '../fonts/HindSiliguri-Bold.ttf', weight: '700', style: 'normal' },
-  ],
+  src: [{ path: '../fonts/noto-sans-bengali-bengali.woff2', weight: '400 700', style: 'normal' }],
   variable: '--font-bengali',
   display: 'swap',
   preload: true,

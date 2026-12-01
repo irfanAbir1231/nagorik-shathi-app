@@ -213,7 +213,7 @@ const config: Config = {
       fontFamily: {
         // Latin listed first on purpose (BDS §4.1): Bangla families ship poor
         // digits, so Latin codepoints and ALL numerals must resolve to Inter.
-        body: ['var(--font-bengali)', 'var(--font-inter)', 'Hind Siliguri', 'Kalpurush', 'SolaimanLipi', 'sans-serif'],
+        body: ['var(--font-inter)', 'var(--font-bengali)', 'Hind Siliguri', 'Kalpurush', 'SolaimanLipi', 'sans-serif'],
         bengali: ['var(--font-bengali)', 'Hind Siliguri', 'Kalpurush', 'SolaimanLipi', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
