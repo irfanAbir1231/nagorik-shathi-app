@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Bookmark, Languages, ListChecks, Mic, Smartphone, UserCheck } from 'lucide-react';
 
 /**
@@ -28,6 +28,7 @@ function Phone({ src, alt, className }: { readonly src: string; readonly alt: st
 
 export async function AppShowcase() {
   const t = await getTranslations('landing');
+  const bn = (await getLocale()) === 'bn';
 
   return (
     <section aria-labelledby="app-showcase-title" className="overflow-hidden px-4 py-12 md:px-5 lg:py-16">
@@ -53,14 +54,15 @@ export async function AppShowcase() {
             ))}
           </ul>
 
-          {/* The Play Store icon, cropped from Google's badge artwork. */}
+          {/* Google's own "Get it on Google Play" badge, unaltered. The negative
+              margin offsets the clear space built into the artwork. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/app/google-play-icon.png"
-            alt="Google Play"
-            width={136}
-            height={136}
-            className="mt-8 h-16 w-16 rounded-lg shadow-elev-3"
+            src={bn ? '/app/google-play-bn.png' : '/app/google-play-en.png'}
+            alt={bn ? 'Google Play-তে পাওয়া যায়' : 'Get it on Google Play'}
+            width={646}
+            height={250}
+            className="-ms-4 mt-4 h-auto w-56"
           />
         </div>
 
