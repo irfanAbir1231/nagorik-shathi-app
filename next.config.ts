@@ -74,9 +74,13 @@ const nextConfig: NextConfig = {
               // next/font self-hosts; no external font or CDN origins are permitted.
               "font-src 'self' data:",
               "img-src 'self' data: blob:",
-              "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
-              "style-src 'self' 'unsafe-inline'",
-              "connect-src 'self'",
+              // accounts.google.com/gsi/ is the only third-party origin: the
+              // "Continue with Google" button (Google Identity Services).
+              "script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client" +
+                (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
+              "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+              "connect-src 'self' https://accounts.google.com/gsi/",
+              'frame-src https://accounts.google.com/gsi/',
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

@@ -3,7 +3,7 @@ import { ok, readJson, handle, fail, ERROR_CODES } from '@/lib/http/response';
 import { guardRateLimit, clientIp } from '@/lib/http/rate-limit';
 import { rethrowUnlessAuth } from '@/lib/http/auth-errors';
 import { emailAuthFor, emailUnavailable, firebaseFailure } from '@/lib/http/firebase-errors';
-import { mobileTokens } from '@/lib/http/mobile';
+import { mobileTokens, setAuthCookiesUnlessMobile } from '@/lib/http/mobile';
 import { emailLoginSchema } from '@/lib/validation/schemas';
 import { loginWithEmail } from '@/modules/auth/auth.service';
 
@@ -38,10 +38,12 @@ export async function POST(request: NextRequest) {
         userAgent: request.headers.get('user-agent') ?? undefined,
         ip: clientIp(request),
       });
-      return ok(
+      const response = ok(
         { user: result.user, method: 'email', ...mobileTokens(request, result) },
         { status: result.created ? 201 : 200 },
       );
+      setAuthCookiesUnlessMobile(response, request, result);
+      return response;
     } catch (error) {
       return rethrowUnlessAuth(error);
     }

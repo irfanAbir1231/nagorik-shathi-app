@@ -31,6 +31,7 @@ import type { Theme, TextScale, NumeralSystem } from '@/lib/domain/enums';
 export function SettingsPanel({
   settings,
   smsAvailable,
+  needsPasswordToDelete,
   emailAvailable,
   sessions,
 }: {
@@ -48,6 +49,8 @@ export function SettingsPanel({
     notifyProgramUpdates: boolean;
   };
   readonly smsAvailable: boolean;
+  /** Email accounts live in Firebase too, which needs the password to remove one. */
+  readonly needsPasswordToDelete: boolean;
   readonly emailAvailable: boolean;
   readonly sessions: readonly {
     id: string;
@@ -67,6 +70,8 @@ export function SettingsPanel({
   const [notify, setNotify] = useState(settings);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
+  const [password, setPassword] = useState('');
+  const ta = useTranslations('auth');
 
   const patchSettings = useMutation({
     mutationFn: (patch: Record<string, unknown>) => api.patch('/users/settings', patch),
@@ -108,7 +113,8 @@ export function SettingsPanel({
   });
 
   const deleteAccount = useMutation({
-    mutationFn: () => api.delete('/users/me', { confirm: 'DELETE' }),
+    mutationFn: () =>
+      api.delete('/users/me', { confirm: 'DELETE', ...(needsPasswordToDelete ? { password } : {}) }),
     onSuccess: () => {
       window.location.href = '/';
     },
@@ -362,7 +368,7 @@ export function SettingsPanel({
               variant="danger"
               loading={deleteAccount.isPending}
               loadingLabel={t('deleting')}
-              disabled={confirmText !== 'DELETE'}
+              disabled={confirmText !== 'DELETE' || (needsPasswordToDelete && !password)}
               disabledReason={t('deleteConfirmLabel')}
               onClick={() => deleteAccount.mutate()}
             >
@@ -378,6 +384,16 @@ export function SettingsPanel({
           autoComplete="off"
           placeholder="DELETE"
         />
+        {needsPasswordToDelete ? (
+          <TextField
+            label={ta('passwordLabel')}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            containerClassName="mt-3"
+          />
+        ) : null}
       </Dialog>
     </div>
   );

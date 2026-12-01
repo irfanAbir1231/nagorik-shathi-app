@@ -1,6 +1,6 @@
 import type { NextResponse } from 'next/server';
 import { fail, ERROR_CODES, type ErrorCode } from './response';
-import { isMobileClient } from './mobile';
+import { isTrustedClient } from './origin';
 import { env } from '@/lib/config/env';
 import { FirebaseAuth, FirebaseAuthError, type FirebaseFailure } from '@/modules/auth/firebase';
 
@@ -23,11 +23,11 @@ export function firebaseFailure(error: unknown): NextResponse {
 }
 
 /**
- * The email routes serve the app only: setting browser cookies from a posted
- * password would need CSRF protection that they do not have.
+ * The email routes serve the app and this website's own pages. A request from
+ * any other site is refused (see `./origin`).
  */
 export function emailAuthFor(request: Request): FirebaseAuth | null {
-  return isMobileClient(request) && env.FIREBASE_API_KEY ? new FirebaseAuth(env.FIREBASE_API_KEY) : null;
+  return isTrustedClient(request) && env.FIREBASE_API_KEY ? new FirebaseAuth(env.FIREBASE_API_KEY) : null;
 }
 
 export const emailUnavailable = () =>

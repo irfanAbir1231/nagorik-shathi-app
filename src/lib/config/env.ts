@@ -151,6 +151,11 @@ const schema = z.object({
 
   OTP_DEV_ECHO: bool(true),
   /**
+   * Shows SMS-code sign-up and code sign-in on the website, like the app's
+   * `OTP_FLOWS` build flag. Off until an SMS provider can deliver the codes.
+   */
+  OTP_FLOWS: bool(false),
+  /**
    * `ssl_wireless | bulksmsbd | twilio` dispatch a real message and need
    * SMS_API_KEY. `demo` needs no credential at all: it logs the message to
    * the server console, clearly labelled `[SMS:DEMO]`, and returns success —

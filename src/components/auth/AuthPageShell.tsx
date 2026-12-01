@@ -31,7 +31,7 @@ export async function AuthPageShell({ children }: { readonly children: ReactNode
     <VoiceProvider authenticated={false}>
       <div className="relative flex min-h-screen flex-col bg-canvas">
         {/* The app's curved gradient band behind the top of the sign-in card. */}
-        <div aria-hidden="true" className="bg-hero absolute inset-x-0 top-0 h-56 rounded-b-2xl" />
+        <div aria-hidden="true" className="bg-hero absolute inset-x-0 top-0 h-80 rounded-b-2xl" />
         <header className="relative flex h-appbar items-center justify-between gap-3 px-4 pt-safe">
           <Link
             href="/"
@@ -45,7 +45,16 @@ export async function AuthPageShell({ children }: { readonly children: ReactNode
           </span>
         </header>
 
-        <main id="main" className="relative flex flex-1 items-start justify-center px-4 pb-16 pt-6">
+        <main id="main" className="relative flex flex-1 flex-col items-center px-4 pb-16 pt-2">
+          {/* The app's mark, name and promise above the card. */}
+          <div className="mb-5 flex w-full max-w-form items-center gap-4 text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.png" alt="" className="h-16 w-16 shrink-0 rounded-lg bg-white object-contain p-1.5 shadow-elev-3" />
+            <div className="min-w-0">
+              <p className="type-heading-md">{tc('appName')}</p>
+              <p className="type-body-md text-ramp-green-100">{tc('tagline')}</p>
+            </div>
+          </div>
           <div className="flex w-full max-w-form justify-center rounded-xl border border-stroke-subtle bg-surface p-5 shadow-elev-4 md:p-7">
             {children}
           </div>

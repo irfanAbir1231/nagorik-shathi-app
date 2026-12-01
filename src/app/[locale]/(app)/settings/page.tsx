@@ -4,6 +4,7 @@ import { getFullSession } from '@/lib/http/session';
 import { listSessions } from '@/modules/auth/auth.service';
 import { SettingsPanel } from '@/components/settings/SettingsPanel';
 import { env } from '@/lib/config/env';
+import { signInMethod } from '@/modules/auth/identity';
 
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -22,6 +23,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       </header>
 
       <SettingsPanel
+        needsPasswordToDelete={signInMethod(session.user.phone) === 'email'}
         settings={{
           theme: session.settings?.theme ?? 'light',
           textScale: session.settings?.textScale ?? 1,
