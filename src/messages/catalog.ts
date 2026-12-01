@@ -195,10 +195,6 @@ export const catalog = {
     footerTerms: ['শর্তাবলি', 'Terms'],
     footerSupport: ['সহায়তা', 'Support'],
     footerAbout: ['পরিচিতি', 'About'],
-    demoNotice: [
-      'এটি একটি প্রোটোটাইপ। কর্মসূচির তথ্য নমুনা হিসেবে দেওয়া, এখনো যাচাই করা হয়নি।',
-      'This is a prototype. Programme information is sample data and has not been verified.',
-    ],
   },
 
   auth: {
@@ -1385,8 +1381,8 @@ export const catalog = {
       'Reporting problems and voting requires verifying your National ID and your union.',
     ],
     simulatedNotice: [
-      'এই প্রোটোটাইপে যাচাই অনুকরণ করা হয় — সংখ্যার গঠন পরীক্ষা করা হয়, সরকারি ডেটাবেসের সঙ্গে মেলানো হয় না।',
-      'Verification is simulated in this prototype — the number’s format is checked, not matched against a government database.',
+      'যাচাই অনুকরণ করা হয় — সংখ্যার গঠন পরীক্ষা করা হয়, সরকারি ডেটাবেসের সঙ্গে মেলানো হয় না।',
+      'Verification is simulated — the number’s format is checked, not matched against a government database.',
     ],
     nidSectionTitle: ['জাতীয় পরিচয়পত্র', 'National ID'],
     nidLabel: ['জাতীয় পরিচয়পত্র নম্বর', 'National ID number'],

@@ -14,7 +14,6 @@ import { toEligibilityProfile, profileCompleteness, suggestNextFields } from '@/
 import { fieldLabel } from '@/modules/eligibility/engine';
 import { Link } from '@/i18n/navigation';
 import { Card, Section } from '@/components/primitives/Card';
-import { Banner } from '@/components/primitives/Banner';
 import { EmptyState } from '@/components/primitives/States';
 import { ConfidenceMeter, Badge } from '@/components/primitives/Chip';
 import { Num } from '@/components/primitives/Money';
@@ -360,12 +359,6 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           </Card>
         </Section>
       ) : null}
-
-      <Banner tone="info" statusWord={bn ? 'মনে রাখবেন' : 'Please note'}>
-        {bn
-          ? 'এই প্রোটোটাইপের কর্মসূচির তথ্য নমুনা — আবেদনের আগে সংশ্লিষ্ট অফিসে নিশ্চিত করে নিন।'
-          : 'Programme information in this prototype is sample data — confirm at the relevant office before applying.'}
-      </Banner>
     </div>
   );
 }
