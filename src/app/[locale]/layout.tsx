@@ -38,7 +38,12 @@ const inter = localFont({
 });
 
 const bengali = localFont({
-  src: [{ path: '../fonts/noto-sans-bengali-bengali.woff2', weight: '400 700', style: 'normal' }],
+  // Hind Siliguri, the same face as the Android app (Bangla and Latin).
+  src: [
+    { path: '../fonts/HindSiliguri-Regular.ttf', weight: '400', style: 'normal' },
+    { path: '../fonts/HindSiliguri-SemiBold.ttf', weight: '600', style: 'normal' },
+    { path: '../fonts/HindSiliguri-Bold.ttf', weight: '700', style: 'normal' },
+  ],
   variable: '--font-bengali',
   display: 'swap',
   preload: true,
@@ -96,8 +101,8 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#0E7A5C' },
-    { media: '(prefers-color-scheme: dark)', color: '#04241B' },
+    { media: '(prefers-color-scheme: light)', color: '#214A75' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B1826' },
   ],
 };
 

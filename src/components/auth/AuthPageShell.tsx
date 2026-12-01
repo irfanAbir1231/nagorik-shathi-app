@@ -29,20 +29,26 @@ export async function AuthPageShell({ children }: { readonly children: ReactNode
 
   return (
     <VoiceProvider authenticated={false}>
-      <div className="flex min-h-screen flex-col bg-canvas-plain">
-        <header className="flex h-appbar items-center justify-between gap-3 px-4 pt-safe">
+      <div className="relative flex min-h-screen flex-col bg-canvas">
+        {/* The app's curved gradient band behind the top of the sign-in card. */}
+        <div aria-hidden="true" className="bg-hero absolute inset-x-0 top-0 h-56 rounded-b-2xl" />
+        <header className="relative flex h-appbar items-center justify-between gap-3 px-4 pt-safe">
           <Link
             href="/"
-            className="inline-flex min-h-12 items-center gap-2 rounded-md px-2 type-label-lg text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            className="inline-flex min-h-12 items-center gap-2 rounded-md px-2 type-label-lg text-white hover:bg-white/15 focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
           >
             <ArrowLeft size={24} className="icon" aria-hidden="true" />
             {tc('back')}
           </Link>
-          <LocaleSwitcher compact />
+          <span className="rounded-pill bg-surface shadow-elev-2">
+            <LocaleSwitcher compact />
+          </span>
         </header>
 
-        <main id="main" className="flex flex-1 items-start justify-center px-4 pb-16 pt-4">
-          {children}
+        <main id="main" className="relative flex flex-1 items-start justify-center px-4 pb-16 pt-6">
+          <div className="flex w-full max-w-form justify-center rounded-xl border border-stroke-subtle bg-surface p-5 shadow-elev-4 md:p-7">
+            {children}
+          </div>
         </main>
       </div>
     </VoiceProvider>

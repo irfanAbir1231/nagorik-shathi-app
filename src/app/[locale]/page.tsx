@@ -38,6 +38,21 @@ const CATEGORY_ICONS: Record<string, typeof GraduationCap> = {
   research: MessageSquareQuote,
 };
 
+/** The same accent per category as the app. Decorative: the name is always shown too. */
+const CATEGORY_COLORS: Record<string, string> = {
+  scholarship: '#3F6FD8',
+  healthcare: '#D9485F',
+  agriculture: '#3E8E41',
+  business: '#E07A1F',
+  legal_aid: '#6B4FBB',
+  employment: '#00838F',
+  financial: '#B07A00',
+  social_welfare: '#C2185B',
+  training: '#5D7A1F',
+  disaster: '#1565C0',
+  research: '#7B5E3B',
+};
+
 const CATEGORY_LABELS: Record<string, { bn: string; en: string }> = {
   scholarship: { bn: 'বৃত্তি ও শিক্ষা', en: 'Scholarships and education' },
   healthcare: { bn: 'চিকিৎসা', en: 'Healthcare' },
@@ -100,30 +115,30 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <main id="main">
         {/* ------------------------------------------------------- hero */}
-        <section className="bg-surface-brand px-4 py-12 md:px-5 lg:py-16">
+        <section className="bg-hero rounded-b-2xl px-4 py-14 shadow-elev-3 md:px-5 lg:py-20">
           <div className="mx-auto max-w-content">
             <div className="max-w-text">
-              <p className="type-label-md text-ramp-green-300">{tc('tagline')}</p>
+              <p className="inline-flex rounded-pill bg-white/15 px-4 py-1.5 type-label-md text-accent-sun">{tc('tagline')}</p>
               <h1 className="type-display-sm mt-3 text-white lg:type-display-lg">{t('heroTitle')}</h1>
               <p className="type-body-lg mt-4 text-ramp-green-100">{t('heroBody')}</p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href={session ? '/chat' : '/register'}
-                  className="inline-flex min-h-16 items-center justify-center gap-2 rounded-md bg-white px-6 type-label-lg text-text-brand hover:bg-ramp-green-50 active:bg-ramp-green-100 focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
+                  className="inline-flex min-h-16 items-center justify-center gap-2 rounded-pill bg-accent-sun px-7 type-label-lg text-ramp-neutral-900 shadow-elev-3 hover:bg-accent-lime focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
                 >
                   {t('startConversation')}
                   <ArrowRight size={24} className="icon" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/opportunities"
-                  className="inline-flex min-h-16 items-center justify-center rounded-md border-1.5 border-ramp-green-300 px-6 type-label-lg text-ramp-green-300 hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
+                  className="inline-flex min-h-16 items-center justify-center rounded-pill border-1.5 border-white/70 px-7 type-label-lg text-white hover:bg-white/15 focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
                 >
                   {t('browseProgrammes')}
                 </Link>
               </div>
 
-              <p className="type-body-md mt-6 text-ramp-green-200">
+              <p className="type-body-md mt-6 text-ramp-green-100">
                 <Num value={totalProgrammes} />{' '}
                 {bn ? 'কর্মসূচি, ৬৪ জেলা, ২ ভাষা।' : 'programmes · 64 districts · 2 languages.'}
               </p>
@@ -180,7 +195,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                       onto the USSD menu model citizens already have. */}
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 items-center justify-center rounded-pill bg-ramp-green-600 type-label-lg tabular text-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-pill bg-accent-sun type-label-lg tabular text-ramp-neutral-900 shadow-elev-1"
                   >
                     {step}
                   </span>
@@ -210,8 +225,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                       href={{ pathname: '/opportunities', query: { category } }}
                       className="flex min-h-16 items-center gap-3 rounded-lg border border-stroke-subtle bg-surface p-4 shadow-elev-1 transition-colors duration-fast hover:border-stroke-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
                     >
-                      <span aria-hidden="true" className="shrink-0 text-ramp-green-600">
-                        <Icon size={28} className="icon" />
+                      <span
+                        aria-hidden="true"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill border"
+                        style={{
+                          color: CATEGORY_COLORS[category],
+                          borderColor: CATEGORY_COLORS[category],
+                          backgroundColor: `${CATEGORY_COLORS[category] ?? '#607D8B'}14`,
+                        }}
+                      >
+                        <Icon size={24} className="icon" />
                       </span>
                       <span className="type-body-lg min-w-0 flex-1 text-text-primary">
                         {label ? (bn ? label.bn : label.en) : category}
@@ -265,12 +288,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </Section>
 
         {/* ------------------------------------------------- final CTA */}
-        <section className="bg-surface-brand px-4 py-12 md:px-5">
-          <div className="mx-auto flex max-w-content flex-col items-start gap-5">
+        <section className="px-4 py-10 md:px-5">
+          <div className="bg-hero mx-auto flex max-w-content flex-col items-start gap-5 rounded-xl p-7 shadow-elev-3 md:p-10">
             <h2 className="type-heading-lg text-white measure">{t('heroTitle')}</h2>
             <Link
               href={session ? '/chat' : '/register'}
-              className="inline-flex min-h-16 items-center justify-center gap-2 rounded-md bg-white px-6 type-label-lg text-text-brand hover:bg-ramp-green-50 focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
+              className="inline-flex min-h-16 items-center justify-center gap-2 rounded-pill bg-accent-sun px-7 type-label-lg text-ramp-neutral-900 hover:bg-accent-lime focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
             >
               {t('startConversation')}
               <ArrowRight size={24} className="icon" aria-hidden="true" />

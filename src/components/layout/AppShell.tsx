@@ -293,7 +293,7 @@ export function AppShell({
       {hideBottomNav ? null : (
         <nav
           aria-label={t('mainNavigation')}
-          className="fixed inset-x-0 bottom-0 z-appbar border-t border-stroke-subtle bg-surface pb-safe lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-appbar rounded-t-xl border-t border-stroke-subtle bg-surface pb-safe shadow-elev-4 lg:hidden"
         >
           <ul className="flex h-bottomnav items-stretch">
             {PRIMARY_NAV.map((item) => {
@@ -370,7 +370,7 @@ function SidebarLink({
           'transition-colors duration-fast ease-standard',
           'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
           active
-            ? 'bg-surface-brand-subtle text-text-brand'
+            ? 'bg-accent-mist/60 text-text-brand shadow-elev-1'
             : 'text-text-primary hover:bg-surface-sunken active:bg-ramp-neutral-100',
         )}
       >

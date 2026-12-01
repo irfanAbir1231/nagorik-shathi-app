@@ -46,7 +46,7 @@ export function Card({
       data-elevated=""
       className={cn(
         'rounded-lg border border-stroke-subtle',
-        selected ? 'border-1.5 border-stroke-brand shadow-elev-2' : 'shadow-elev-1',
+        selected ? 'border-1.5 border-stroke-brand shadow-elev-2' : 'shadow-elev-2',
         TONE[tone],
         PADDING[padding],
         className,

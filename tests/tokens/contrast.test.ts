@@ -138,18 +138,18 @@ describe('brand and status colours', () => {
    *
    * BDS §3.3 states that green.300 on green.800 is 8.63:1 and calls it "the
    * mandatory text/icon colour" for the hero surface. The computed value is
-   * 5.29:1 — which passes AA for normal text and the 3:1 icon threshold, but
+   * 5.23:1 with the app palette — which passes AA for normal text and the 3:1 icon threshold, but
    * NOT the AAA-on-body-text house rule the same document sets in its header.
    *
    * The implementation therefore splits the pairing: green.300 for small labels
    * and icons on surface.brand, and green.100 (8.36:1) for body copy. Both
    * bounds are asserted so neither can drift. See docs/DEVIATIONS.md §10.
    */
-  it('green.300 on green.800 passes AA but NOT AAA (document says 8.63:1; actual 5.29:1)', () => {
+  it('green.300 on green.800 passes AA but NOT AAA (document says 8.63:1; actual 5.23:1)', () => {
     const ratio = contrast(token('green-300'), token('green-800'));
     expect(ratio).toBeGreaterThanOrEqual(4.5);
     expect(ratio).toBeLessThan(7);
-    expect(ratio).toBeCloseTo(5.29, 1);
+    expect(ratio).toBeCloseTo(5.23, 1);
   });
 
   it('green.100 on green.800 passes AAA — used for body copy on the hero', () => {

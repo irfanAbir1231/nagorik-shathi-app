@@ -114,9 +114,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <p className="type-body-md text-text-secondary">{greeting}</p>
-        <h1 className="type-heading-lg mt-1 text-text-primary">{session.user.name}</h1>
+      <header className="bg-hero rounded-xl px-5 py-7 shadow-elev-3 md:px-7">
+        <p className="type-body-lg text-ramp-green-100">{greeting}</p>
+        <h1 className="type-display-sm mt-1 text-white">{session.user.name}</h1>
       </header>
 
 
@@ -154,15 +154,20 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                   href={action.href}
                   className={
                     action.primary
-                      ? 'flex min-h-24 flex-col items-start justify-between gap-2 rounded-lg bg-ramp-green-600 p-4 type-label-lg text-text-on-brand hover:bg-ramp-green-700 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2'
-                      : 'flex min-h-24 flex-col items-start justify-between gap-2 rounded-lg border border-stroke-subtle bg-surface p-4 type-label-lg text-text-primary shadow-elev-1 hover:border-stroke-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2'
+                      ? 'bg-hero flex min-h-28 flex-col items-start justify-between gap-2 rounded-lg p-4 type-label-lg text-white shadow-elev-3 hover:brightness-110 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2'
+                      : 'flex min-h-28 flex-col items-start justify-between gap-2 rounded-lg border border-stroke-subtle bg-surface p-4 type-label-lg text-text-primary shadow-elev-1 hover:border-stroke-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2'
                   }
                 >
-                  <Icon
-                    size={28}
-                    className={action.primary ? 'icon' : 'icon text-ramp-green-600'}
+                  <span
                     aria-hidden="true"
-                  />
+                    className={
+                      action.primary
+                        ? 'flex h-12 w-12 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900'
+                        : 'flex h-12 w-12 items-center justify-center rounded-pill bg-accent-mist/60 text-ramp-green-700'
+                    }
+                  >
+                    <Icon size={26} className="icon" />
+                  </span>
                   <span>{action.label}</span>
                 </Link>
               </li>

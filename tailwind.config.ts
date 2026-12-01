@@ -21,6 +21,13 @@ const config: Config = {
     extend: {
       colors: {
         /* ---- Tier 1: primitive ramps (token layer / charts / illustration only) ---- */
+        accent: {
+          sun: semantic('accent-sun'),
+          lime: semantic('accent-lime'),
+          leaf: semantic('accent-leaf'),
+          teal: semantic('accent-teal'),
+          mist: semantic('accent-mist'),
+        },
         ramp: {
           green: {
             50: semantic('green-50'),
@@ -165,10 +172,10 @@ const config: Config = {
       borderRadius: {
         none: '0px',
         xs: '4px',
-        sm: '8px',
-        md: '12px',
-        lg: '16px',
-        xl: '24px',
+        sm: '12px',
+        md: '16px',
+        lg: '20px',
+        xl: '28px',
         '2xl': '32px',
         pill: '999px',
       },
@@ -188,11 +195,11 @@ const config: Config = {
          capped at 16px for anything repeated on a screen. */
       boxShadow: {
         'elev-0': 'none',
-        'elev-1': '0 1px 2px rgb(14 18 15 / 0.06), 0 1px 3px rgb(14 18 15 / 0.04)',
-        'elev-2': '0 2px 4px rgb(14 18 15 / 0.07), 0 4px 8px rgb(14 18 15 / 0.05)',
-        'elev-3': '0 4px 8px rgb(14 18 15 / 0.08), 0 8px 16px rgb(14 18 15 / 0.06)',
-        'elev-4': '0 8px 16px rgb(14 18 15 / 0.10), 0 16px 24px rgb(14 18 15 / 0.07)',
-        'elev-5': '0 12px 24px rgb(14 18 15 / 0.12), 0 16px 32px rgb(14 18 15 / 0.08)',
+        'elev-1': '0 1px 2px rgb(18 52 86 / 0.08), 0 3px 10px rgb(18 52 86 / 0.07)',
+        'elev-2': '0 2px 4px rgb(18 52 86 / 0.07), 0 4px 8px rgb(18 52 86 / 0.05)',
+        'elev-3': '0 4px 8px rgb(18 52 86 / 0.08), 0 8px 16px rgb(18 52 86 / 0.06)',
+        'elev-4': '0 8px 16px rgb(18 52 86 / 0.10), 0 16px 24px rgb(18 52 86 / 0.07)',
+        'elev-5': '0 12px 24px rgb(18 52 86 / 0.12), 0 16px 32px rgb(18 52 86 / 0.08)',
         // Dark-mode elevation is surface-lightening + border; only 3+ keeps a shadow.
         'elev-dark-3': '0 4px 12px rgb(0 0 0 / 0.4)',
         'elev-dark-4': '0 8px 24px rgb(0 0 0 / 0.5)',
@@ -206,7 +213,7 @@ const config: Config = {
       fontFamily: {
         // Latin listed first on purpose (BDS §4.1): Bangla families ship poor
         // digits, so Latin codepoints and ALL numerals must resolve to Inter.
-        body: ['var(--font-inter)', 'var(--font-bengali)', 'Hind Siliguri', 'Kalpurush', 'SolaimanLipi', 'sans-serif'],
+        body: ['var(--font-bengali)', 'var(--font-inter)', 'Hind Siliguri', 'Kalpurush', 'SolaimanLipi', 'sans-serif'],
         bengali: ['var(--font-bengali)', 'Hind Siliguri', 'Kalpurush', 'SolaimanLipi', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
