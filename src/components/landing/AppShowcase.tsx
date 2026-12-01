@@ -53,6 +53,15 @@ export async function AppShowcase() {
             ))}
           </ul>
 
+          {/* The Play Store icon, cropped from Google's badge artwork. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/app/google-play-icon.png"
+            alt="Google Play"
+            width={136}
+            height={136}
+            className="mt-8 h-16 w-16 rounded-lg shadow-elev-3"
+          />
         </div>
 
         <div className="phone-stage">
