@@ -27,11 +27,11 @@ const RING = 'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-v
 
 /** The seven topics shown as cards, in order, with the app's own category colours. */
 const CARDS = [
-  { key: 'scholarship', icon: GraduationCap, color: '#3F6FD8', label: { bn: 'বৃত্তি ও শিক্ষা', en: 'Scholarships and education' }, desc: 'catScholarshipDesc' },
+  { key: 'scholarship', icon: GraduationCap, color: '#3F6FD8', label: { bn: 'বৃত্তি ও শিক্ষা', en: 'Scholarships' }, desc: 'catScholarshipDesc' },
   { key: 'healthcare', icon: HeartPulse, color: '#D9485F', label: { bn: 'চিকিৎসা', en: 'Healthcare' }, desc: 'catHealthcareDesc' },
-  { key: 'social_welfare', icon: HandHeart, color: '#C2185B', label: { bn: 'ভাতা ও সামাজিক সহায়তা', en: 'Allowances and social support' }, desc: 'catSocialDesc' },
+  { key: 'social_welfare', icon: HandHeart, color: '#C2185B', label: { bn: 'ভাতা', en: 'Allowances' }, desc: 'catSocialDesc' },
   { key: 'agriculture', icon: Sprout, color: '#3E8E41', label: { bn: 'কৃষি', en: 'Agriculture' }, desc: 'catAgricultureDesc' },
-  { key: 'business', icon: Store, color: '#E07A1F', label: { bn: 'ব্যবসা ও উদ্যোগ', en: 'Business and enterprise' }, desc: 'catBusinessDesc' },
+  { key: 'business', icon: Store, color: '#E07A1F', label: { bn: 'ব্যবসা', en: 'Business' }, desc: 'catBusinessDesc' },
   { key: 'legal_aid', icon: Scale, color: '#6B4FBB', label: { bn: 'আইনি সহায়তা', en: 'Legal aid' }, desc: 'catLegalDesc' },
   { key: 'employment', icon: Briefcase, color: '#00838F', label: { bn: 'কাজ ও প্রশিক্ষণ', en: 'Work and training' }, desc: 'catEmploymentDesc' },
 ] as const;
@@ -131,16 +131,16 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
 
       <main id="main" className="relative">
         {/* ------------------------------------------------------- hero */}
-        <section id="search" className="scroll-mt-24 px-4 pb-16 pt-16 text-center md:px-5 lg:pb-28 lg:pt-28">
+        <section id="search" className="scroll-mt-24 px-4 pb-[clamp(1rem,3vh,3rem)] pt-[clamp(1.25rem,5vh,5rem)] text-center md:px-5">
           <div className="mx-auto max-w-4xl">
             <h1 className="type-display-sm text-text-primary lg:type-display-lg">{t('nsHeroTitle')}</h1>
-            <p className="type-body-lg mx-auto mt-5 max-w-text text-text-secondary">{t('nsHeroSub')}</p>
+            <p className="type-body-lg mx-auto mt-[clamp(0.5rem,1.5vh,1.25rem)] max-w-text text-text-secondary">{t('nsHeroSub')}</p>
 
             <form
               action={`/${locale}/opportunities`}
               method="get"
               role="search"
-              className={`mx-auto mt-10 flex max-w-2xl items-center gap-2 p-2 ps-5 ${pill}`}
+              className={`mx-auto mt-[clamp(1rem,3.5vh,2.5rem)] flex max-w-2xl items-center gap-2 p-2 ps-5 ${pill}`}
             >
               <Search size={22} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
               <label htmlFor="ns-search" className="sr-only">
@@ -169,43 +169,42 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
           <div className="mx-auto max-w-content">
             <h2 id="browse-title" className="sr-only">{t('nsBrowseTitle')}</h2>
 
-            <ul className="flex flex-wrap justify-center gap-5">
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-4">
               {CARDS.map(({ key, icon: Icon, color, label, desc }) => (
                 <li key={key} className="basis-full lg:basis-[calc(50%-0.625rem)] xl:basis-[calc(25%-0.9375rem)]">
                   <Link
                     href={{ pathname: '/opportunities', query: { category: key } }}
-                    className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl bg-surface-brand p-4 text-white shadow-elev-2 transition-shadow duration-moderate hover:shadow-elev-4 ${RING}`}
+                    className={`group relative flex h-full flex-col rounded-2xl border border-stroke-subtle bg-surface p-2.5 shadow-elev-1 transition-shadow duration-moderate hover:shadow-elev-4 ${RING}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/landing/topics/${key}.webp`}
-                      alt=""
-                      width={720}
-                      height={900}
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[600ms] group-hover:scale-105 motion-reduce:transition-none"
-                    />
-                    <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
-
-                    <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-surface shadow-elev-2">
-                      <Icon size={24} className="icon" style={{ color }} aria-hidden="true" />
-                    </span>
-
-                    <span className="relative block">
-                      <span className="block type-heading-sm">{bn ? label.bn : label.en}</span>
-                      <span className="mt-1 block type-body-md text-white/85">{t(desc)}</span>
-                      <span className="mt-4 flex items-center justify-between gap-2">
-                        <span className="rounded-pill bg-white/20 px-3 py-1 type-label-md tabular backdrop-blur">
-                          {t('catCount', { n: categoryCounts[key] ?? 0 })}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur transition-colors duration-moderate group-hover:bg-accent-sun group-hover:text-ramp-neutral-900"
-                        >
-                          <ArrowUpRight size={20} className="icon" />
-                        </span>
+                    {/* The photo area shrinks with the window height so every card fits on first load. */}
+                    <span className="relative block h-44 overflow-hidden rounded-xl bg-ramp-neutral-200 xl:h-[clamp(5.5rem,15vh,11rem)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/landing/topics/${key}.webp`}
+                        alt=""
+                        width={720}
+                        height={900}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-[50%_35%] transition-transform duration-[600ms] group-hover:scale-105 motion-reduce:transition-none"
+                      />
+                      <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                      <span className="absolute start-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-surface shadow-elev-2">
+                        <Icon size={20} className="icon" style={{ color }} aria-hidden="true" />
                       </span>
+                      <span className="absolute bottom-2.5 start-2.5 rounded-pill bg-surface/90 px-3 py-1 type-label-md tabular text-text-primary shadow-elev-1">
+                        {t('catCount', { n: categoryCounts[key] ?? 0 })}
+                      </span>
+                    </span>
+                    <span className="block px-2 pb-2 pe-14 pt-3">
+                      <span className="block type-heading-sm text-text-primary">{bn ? label.bn : label.en}</span>
+                      <span className="mt-0.5 block type-body-md text-text-secondary clamp-2">{t(desc)}</span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-3 end-3 flex h-10 w-10 items-center justify-center rounded-full border border-stroke-default text-text-secondary transition-colors duration-moderate group-hover:border-transparent group-hover:bg-surface-brand group-hover:text-text-on-brand"
+                    >
+                      <ArrowUpRight size={20} className="icon" />
                     </span>
                   </Link>
                 </li>
