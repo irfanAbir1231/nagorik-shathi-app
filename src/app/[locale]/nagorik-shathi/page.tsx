@@ -146,9 +146,12 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
       </header>
 
       <main id="main" className="relative">
+        {/* The first screen fills the window: the headline and search sit in the free space,
+            so "View all categories" ends up at the bottom edge. */}
+        <div className="flex min-h-[calc(100svh-3.5rem)] flex-col">
         {/* ------------------------------------------------------- hero */}
-        <section id="search" className="scroll-mt-24 px-4 pb-[clamp(1rem,3vh,3rem)] pt-[clamp(1.25rem,5vh,5rem)] text-center md:px-5">
-          <div className="mx-auto max-w-4xl">
+        <section id="search" className="flex flex-1 scroll-mt-24 flex-col justify-center px-4 py-8 text-center md:px-5">
+          <div className="mx-auto w-full max-w-4xl">
             <h1 className="type-display-sm text-text-primary lg:type-display-lg">{t('nsHeroTitle')}</h1>
             <p className="type-body-lg mx-auto mt-[clamp(0.5rem,1.5vh,1.25rem)] max-w-text text-text-secondary">{t('nsHeroSub')}</p>
 
@@ -181,7 +184,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         </section>
 
         {/* -------------------------------------------- topic cards (4 + 3) */}
-        <section id="programmes" aria-labelledby="browse-title" className="scroll-mt-24 pb-16">
+        <section id="programmes" aria-labelledby="browse-title" className="scroll-mt-24 pb-10">
           <div className="mx-auto max-w-[110rem]">
             <h2 id="browse-title" className="sr-only">{t('nsBrowseTitle')}</h2>
 
@@ -239,6 +242,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
             </TopicMarquee>
           </div>
         </section>
+        </div>
 
         {/* ------------------------------------------------ life events */}
         <section
