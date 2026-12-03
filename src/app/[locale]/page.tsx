@@ -7,30 +7,18 @@ import { AppShowcase } from '@/components/landing/AppShowcase';
 import { HeroCollage } from '@/components/landing/HeroCollage';
 import { ImpactMetrics, type Metric } from '@/components/landing/ImpactMetrics';
 import { Ticker } from '@/components/landing/Ticker';
+import { GoalsSection, Heading, Mark, MissionSection, ProcessSection, ValuesSection, WorkIntro } from '@/components/landing/OrgSections';
 import { METRICS, STORIES, TICKER } from '@/components/landing/content';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
 
 /**
- * Shebar Janala landing page: the umbrella.
- *
- * Layout follows the reference design (top bar, nav, collage hero, scrolling
- * band, about block with stats), in the app's own palette. Everything about
- * using Nagorik Shathi itself (life events, how it works, FAQ) lives on
- * /nagorik-shathi, which the "Enter Nagorik Shathi" buttons open.
+ * Shebar Janala landing page: the initiative itself, not a product site.
+ * Mission, goals, process, values and impact come first; the apps appear under
+ * "Our work". There is exactly one link into Nagorik Shathi (the nav).
  */
 
 const RING = 'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2';
-
-/** The two-circle mark that introduces each section label. */
-function Mark() {
-  return (
-    <span aria-hidden="true" className="inline-flex items-center gap-0.5">
-      <span className="h-3.5 w-3.5 rounded-full bg-accent-sun ring-1 ring-ramp-neutral-300" />
-      <span className="h-3.5 w-2 rounded-e-full bg-surface-brand" />
-    </span>
-  );
-}
 
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -53,13 +41,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     { key: 'programmes', value: totalProgrammes, label: t('metricProgrammes') },
   ];
 
-  const enterLabel = t('enterApp');
   const navLinks = [
-    { href: '#top', label: t('navHome') },
-    { href: '#apps', label: t('navApps') },
+    { href: '#mission', label: t('navMission') },
+    { href: '#goals', label: t('navGoals') },
+    { href: '#process', label: t('navProcess') },
     { href: '#impact', label: t('navImpact') },
-    { href: '#about', label: t('navAbout') },
-    { href: '/contact', label: t('footerContact'), page: true },
+    { href: '#work', label: t('navWork') },
   ] as const;
 
   return (
@@ -83,17 +70,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt={tc('umbrellaName')} className="h-12 w-auto sm:h-14" />
           <nav aria-label={tn('mainNavigation')} className="hidden items-center gap-7 xl:flex">
-            {navLinks.map((link) =>
-              'page' in link ? (
-                <Link key={link.href} href={link.href} className={`type-label-lg text-text-secondary hover:text-text-brand ${RING}`}>
-                  {link.label}
-                </Link>
-              ) : (
-                <a key={link.href} href={link.href} className={`type-label-lg text-text-secondary hover:text-text-brand ${RING}`}>
-                  {link.label}
-                </a>
-              ),
-            )}
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className={`type-label-lg text-text-secondary hover:text-text-brand ${RING}`}>
+                {link.label}
+              </a>
+            ))}
           </nav>
           <div className="flex items-center gap-2">
             <LocaleSwitcher compact />
@@ -101,8 +82,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               href={enterHref}
               className={`inline-flex min-h-12 items-center whitespace-nowrap rounded-pill bg-surface-brand px-4 type-label-lg text-text-on-brand hover:opacity-90 lg:px-5 ${RING}`}
             >
-              <span className="lg:hidden">{tc('appName')}</span>
-              <span className="hidden lg:inline">{enterLabel}</span>
+              {t('navNagorik')}
             </Link>
           </div>
         </div>
@@ -121,29 +101,25 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <Mark />
                 {t('heroEyebrow')}
               </p>
-              <h1 className="type-display-sm mt-4 text-text-primary lg:type-display-lg">{t('heroTitle')}</h1>
-              <p className="type-body-lg mt-4 max-w-text text-text-secondary">{t('heroBody')}</p>
+              <h1 className="type-display-sm mt-4 text-text-primary lg:type-display-lg">{t('heroOrgTitle')}</h1>
+              <p className="type-body-lg mt-4 max-w-text text-text-secondary">{t('heroOrgBody')}</p>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link
-                  href={enterHref}
+                <a
+                  href="#mission"
                   className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-pill bg-surface-brand px-7 type-label-lg text-text-on-brand shadow-elev-2 hover:opacity-90 ${RING}`}
                 >
-                  {enterLabel}
+                  {t('heroMission')}
                   <ArrowRight size={22} className="icon" aria-hidden="true" />
-                </Link>
-                <a href="#apps" className={`type-label-lg text-text-primary underline underline-offset-4 ${RING}`}>
-                  {t('viewApps')}
+                </a>
+                <a href="#work" className={`type-label-lg text-text-primary underline underline-offset-4 ${RING}`}>
+                  {t('heroWork')}
                 </a>
               </div>
             </div>
 
             <div className="min-w-0">
-              <HeroCollage
-                photos={[STORIES[0].src, STORIES[1].src, STORIES[2].src]}
-                badgeText={t('badgeText')}
-                href={enterHref}
-              />
+              <HeroCollage photos={[STORIES[0].src, STORIES[1].src, STORIES[2].src]} badgeText={t('heroMission')} href="#mission" />
               <p className="type-caption mt-3 text-center text-text-secondary">{t('storiesNote')}</p>
             </div>
           </div>
@@ -151,6 +127,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
         {/* ------------------------------------------------------ ticker */}
         <Ticker items={TICKER.map((item) => (bn ? item.bn : item.en))} label={t('tickerLabel')} />
+
+        <MissionSection />
 
         {/* ------------------------------------------------------- about */}
         <section id="about" aria-labelledby="about-title" className="scroll-mt-20 bg-surface px-4 py-14 md:px-5 lg:py-20">
@@ -184,35 +162,53 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <div className="min-w-0">
                 <p className="type-body-lg max-w-text text-text-secondary">{t('aboutBody')}</p>
                 <ul className="mt-6 flex flex-col gap-3">
-                  {(['appFeatureVoice', 'appFeatureEligibility', 'appFeatureSave'] as const).map((key) => (
+                  {(['aboutB1', 'aboutB2', 'aboutB3'] as const).map((key) => (
                     <li key={key} className="flex items-start gap-3">
                       <CheckCircle2 size={24} className="icon mt-0.5 shrink-0 text-ramp-success-600" aria-hidden="true" />
                       <span className="type-body-lg text-text-primary">{t(key)}</span>
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href={enterHref}
-                  className={`mt-7 inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 ${RING}`}
-                >
-                  {enterLabel}
-                  <ArrowRight size={20} className="icon" aria-hidden="true" />
-                </Link>
               </div>
             </div>
+          </div>
+        </section>
 
-            <section id="impact" aria-labelledby="impact-title" className="mt-14 scroll-mt-20">
-              <h2 id="impact-title" className="sr-only">{t('metricsTitle')}</h2>
+        <GoalsSection />
+        <ProcessSection />
+        <ValuesSection />
+
+        {/* -------------------------------------------------- impact */}
+        <section aria-labelledby="impact-title" className="bg-surface px-4 py-14 md:px-5 lg:py-20">
+          <div className="mx-auto max-w-content">
+            <section id="impact" aria-labelledby="impact-title" className="scroll-mt-20">
+              <div className="mb-10">
+                <Heading id="impact-title" eyebrow={t('navImpact')} title={t('metricsTitle')} />
+              </div>
               <ImpactMetrics metrics={metrics} />
               <p className="type-caption mt-4 text-text-secondary">{t('metricsNote')}</p>
             </section>
           </div>
         </section>
 
-        {/* ------------------------------------------------ app slider */}
-        <div id="apps" className="scroll-mt-16">
-          <AppShowcase />
-        </div>
+        {/* ------------------------------------------------- our work */}
+        <WorkIntro />
+        <AppShowcase />
+
+        {/* ------------------------------------------------- work with us */}
+        <section aria-labelledby="join-title" className="px-4 py-14 md:px-5 lg:py-20">
+          <div className="mx-auto flex max-w-content flex-col items-center gap-5 rounded-xl bg-surface-brand px-6 py-12 text-center text-white md:px-12">
+            <h2 id="join-title" className="type-display-sm max-w-text">{t('joinTitle')}</h2>
+            <p className="type-body-lg max-w-text text-white/85">{t('joinBody')}</p>
+            <Link
+              href="/contact"
+              className={`inline-flex min-h-14 items-center gap-2 rounded-pill bg-accent-sun px-7 type-label-lg text-ramp-neutral-900 hover:bg-accent-lime ${RING}`}
+            >
+              {t('joinButton')}
+              <ArrowRight size={22} className="icon" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
       </main>
 
       {/* ------------------------------------------------------- footer */}
