@@ -747,3 +747,46 @@
     display: none;
   }
 }
+
+@layer components {
+  /* Scrolling band on the landing page. Two identical halves; the track moves by half its width. */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* Reduced motion: no scrolling; the first half wraps and the copy is hidden. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .marquee-copy {
+      display: none;
+    }
+  }
+  /* Slow turn for the round badge. */
+  @keyframes badge-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .badge-spin {
+    animation: badge-spin 18s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .badge-spin {
+      animation: none;
+    }
+  }
+}
