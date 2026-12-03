@@ -4,7 +4,8 @@ import { ShieldCheck, ShieldAlert } from 'lucide-react';
 import { getFullSession, isStaff } from '@/lib/http/session';
 import { verifyLedgerChain } from '@/modules/ledger/ledger.service';
 import { verifyAuditChain } from '@/modules/admin/admin.service';
-import { Card, Section } from '@/components/primitives/Card';
+import { Panel } from '@/components/admin/AdminPage';
+import { StatusPill } from '@/components/admin/adminUi';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /**
@@ -25,21 +26,23 @@ export default async function AdminLedgerPage({ params }: { params: Promise<{ lo
   const [ledger, auditLog] = await Promise.all([verifyLedgerChain(), verifyAuditChain()]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <AdminPageHeader title={t('ledgerIntegrity')} />
 
-      <Section title={t('financialLedger')}>
-        <IntegrityCard intact={ledger.intact} checked={ledger.checked} reason={ledger.reason} brokenAtId={ledger.brokenAtId} />
-      </Section>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <Panel title={t('financialLedger')}>
+          <IntegrityRow intact={ledger.intact} checked={ledger.checked} reason={ledger.reason} brokenAtId={ledger.brokenAtId} />
+        </Panel>
 
-      <Section title={t('auditLogChain')}>
-        <IntegrityCard intact={auditLog.intact} checked={auditLog.checked} reason={auditLog.reason} brokenAtId={auditLog.brokenAtId} />
-      </Section>
+        <Panel title={t('auditLogChain')}>
+          <IntegrityRow intact={auditLog.intact} checked={auditLog.checked} reason={auditLog.reason} brokenAtId={auditLog.brokenAtId} />
+        </Panel>
+      </div>
     </div>
   );
 }
 
-function IntegrityCard({
+function IntegrityRow({
   intact,
   checked,
   reason,
@@ -51,23 +54,25 @@ function IntegrityCard({
   readonly brokenAtId: string | null;
 }) {
   return (
-    <Card padding="default" className="flex items-start gap-3">
-      {intact ? (
-        <ShieldCheck size={28} className="icon mt-0.5 shrink-0 text-ramp-green-600" aria-hidden="true" />
-      ) : (
-        <ShieldAlert size={28} className="icon mt-0.5 shrink-0 text-ramp-error-600" aria-hidden="true" />
-      )}
+    <div className="flex items-start gap-3">
+      <span
+        aria-hidden="true"
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${intact ? 'bg-ramp-success-100 text-text-success' : 'bg-ramp-error-100 text-text-error'}`}
+      >
+        {intact ? <ShieldCheck size={18} className="icon" /> : <ShieldAlert size={18} className="icon" />}
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="type-body-lg text-text-primary">
-          {intact ? `${checked} entries verified — chain intact` : 'Chain broken'}
+        <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-text-primary">
+          {intact ? `${checked} entries verified: chain intact` : 'Chain broken'}
+          <StatusPill tone={intact ? 'success' : 'error'}>{intact ? 'OK' : '!'}</StatusPill>
         </p>
         {!intact ? (
-          <p className="type-body-md mt-1 text-text-error">
+          <p className="mt-1 break-words text-[13px] text-text-error">
             {reason} (entry {brokenAtId})
           </p>
         ) : null}
       </div>
-    </Card>
+    </div>
   );
 }
 

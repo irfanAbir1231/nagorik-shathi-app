@@ -5,8 +5,7 @@ import { ExternalLink, Phone } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { organizations, opportunities } from '@/lib/db/schema';
 import { getFullSession, isStaff } from '@/lib/http/session';
-import { Card } from '@/components/primitives/Card';
-import { Badge, VerificationBadge } from '@/components/primitives/Chip';
+import { StatusPill, tableCell, tableHeadCell } from '@/components/admin/adminUi';
 import { Num } from '@/components/primitives/Money';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
 
@@ -32,76 +31,69 @@ export default async function AdminOrganisationsPage({ params }: { params: Promi
     .orderBy(asc(organizations.name));
 
   return (
-    <div className="flex flex-col gap-6">
-      <AdminPageHeader title={t('organizations')} description={<><Num value={rows.length} /></>} />
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader title={t('organizations')} description={<Num value={rows.length} />} />
 
-      <ul className="flex flex-col gap-3">
-        {rows.map(({ organization, programmeCount }) => (
-          <li key={organization.id}>
-            <Card padding="default" className="flex flex-col gap-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="type-body-lg text-text-primary">
-                    {bn ? organization.nameBn : organization.name}
-                  </p>
-                  <p className="type-body-md mt-1 text-text-secondary clamp-2">
-                    {bn ? organization.descriptionBn : organization.description}
-                  </p>
-                </div>
-                <Badge tone="brand">
-                  <Num value={Number(programmeCount)} />
-                </Badge>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="neutral">{organization.type.replace(/_/g, ' ')}</Badge>
-                {/* `verified` (is the entity real) is distinct from
-                    verificationStatus (are its details checked). Both shown. */}
-                <Badge tone={organization.verified ? 'success' : 'warning'}>
-                  {organization.verified
-                    ? bn
-                      ? 'সংস্থা যাচাইকৃত'
-                      : 'Entity verified'
-                    : bn
-                      ? 'সংস্থা যাচাই হয়নি'
-                      : 'Entity unverified'}
-                </Badge>
-                <VerificationBadge
-                  status={organization.verificationStatus}
-                  label={
-                    organization.verificationStatus === 'verified'
-                      ? tt('verified')
-                      : tt('unverifiedSample')
-                  }
-                />
-              </div>
-
-              <div className="flex flex-wrap gap-4">
-                {organization.website ? (
-                  <a
-                    href={organization.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="type-body-md inline-flex min-h-12 items-center gap-1.5 text-text-link underline"
-                  >
-                    <ExternalLink size={18} className="icon" aria-hidden="true" />
-                    {organization.website.replace(/^https?:\/\//, '')}
-                  </a>
-                ) : null}
-                {organization.contactPhone ? (
-                  <a
-                    href={`tel:${organization.contactPhone}`}
-                    className="type-body-md inline-flex min-h-12 items-center gap-1.5 tabular text-text-link underline"
-                  >
-                    <Phone size={18} className="icon" aria-hidden="true" />
-                    {organization.contactPhone}
-                  </a>
-                ) : null}
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto rounded-xl border border-stroke-subtle">
+        <table className="w-full min-w-[60rem] border-collapse text-start">
+          <thead className="bg-ramp-neutral-50">
+            <tr>
+              <th scope="col" className={tableHeadCell}>{t('organizations')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colCategory')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colStatus')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colVerification')}</th>
+              <th scope="col" className={tableHeadCell}>{bn ? 'যোগাযোগ' : 'Contact'}</th>
+              <th scope="col" className={`${tableHeadCell} text-end`}>{t('programmes')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ organization, programmeCount }) => (
+              <tr key={organization.id} className="border-t border-stroke-subtle align-middle hover:bg-ramp-neutral-50">
+                <td className={`${tableCell} max-w-md`}>
+                  <p className="text-[13px] font-medium text-text-primary">{bn ? organization.nameBn : organization.name}</p>
+                  <p className="mt-0.5 text-[12px] text-text-secondary clamp-2">{bn ? organization.descriptionBn : organization.description}</p>
+                </td>
+                <td className={tableCell}><StatusPill tone="neutral">{organization.type.replace(/_/g, ' ')}</StatusPill></td>
+                {/* `verified` (is the entity real) is distinct from verificationStatus
+                    (are its details checked). Both shown. */}
+                <td className={tableCell}>
+                  <StatusPill tone={organization.verified ? 'success' : 'warning'}>
+                    {organization.verified ? (bn ? 'সংস্থা যাচাইকৃত' : 'Entity verified') : bn ? 'সংস্থা যাচাই হয়নি' : 'Entity unverified'}
+                  </StatusPill>
+                </td>
+                <td className={tableCell}>
+                  <StatusPill tone={organization.verificationStatus === 'verified' ? 'success' : 'warning'}>
+                    {organization.verificationStatus === 'verified' ? tt('verified') : tt('unverifiedSample')}
+                  </StatusPill>
+                </td>
+                <td className={tableCell}>
+                  <div className="flex flex-col gap-0.5">
+                    {organization.website ? (
+                      <a
+                        href={organization.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[12.5px] text-text-link hover:underline"
+                      >
+                        <ExternalLink size={13} className="icon" aria-hidden="true" />
+                        {organization.website.replace(/^https?:\/\//, '')}
+                      </a>
+                    ) : null}
+                    {organization.contactPhone ? (
+                      <a href={`tel:${organization.contactPhone}`} className="inline-flex items-center gap-1.5 text-[12.5px] tabular text-text-link hover:underline">
+                        <Phone size={13} className="icon" aria-hidden="true" />
+                        {organization.contactPhone}
+                      </a>
+                    ) : null}
+                    {!organization.website && !organization.contactPhone ? <span className="text-text-tertiary">—</span> : null}
+                  </div>
+                </td>
+                <td className={`${tableCell} text-end tabular`}><Num value={Number(programmeCount)} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

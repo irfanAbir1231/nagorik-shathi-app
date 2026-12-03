@@ -11,7 +11,7 @@ export function RefreshButton() {
   const router = useRouter();
 
   return (
-    <Button variant="tertiary" size="md" onClick={() => router.refresh()} leadingIcon={<RefreshCw size={18} className="icon" />}>
+    <Button fullWidth={false} variant="tertiary" size="md" onClick={() => router.refresh()} leadingIcon={<RefreshCw size={18} className="icon" />}>
       {t('refresh')}
     </Button>
   );

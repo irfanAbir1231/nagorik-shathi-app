@@ -7,9 +7,7 @@ import { eligibilityRules, opportunities } from '@/lib/db/schema';
 import { getFullSession, isStaff } from '@/lib/http/session';
 import { collectFields } from '@/lib/domain/rules';
 import { fieldLabel } from '@/modules/eligibility/engine';
-import { Card } from '@/components/primitives/Card';
-import { Badge } from '@/components/primitives/Chip';
-import { Banner } from '@/components/primitives/Banner';
+import { StatusPill, tableCell, tableHeadCell } from '@/components/admin/adminUi';
 import { Link } from '@/i18n/navigation';
 import { formatDate } from '@/lib/format/dates';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
@@ -34,7 +32,6 @@ export default async function AdminRulesPage({ params }: { params: Promise<{ loc
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 
   const t = await getTranslations('admin');
-  const tc = await getTranslations('common');
 
   const rows = await db
     .select({
@@ -50,83 +47,81 @@ export default async function AdminRulesPage({ params }: { params: Promise<{ loc
     .limit(200);
 
   return (
-    <div className="flex flex-col gap-6">
-      <AdminPageHeader title={t('rules')} />
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        title={t('rules')}
+        description={
+          bn
+            ? 'নিয়ম সরাসরি এখানে সম্পাদনা করা যায় না। নতুন সংস্করণ API-এর মাধ্যমে প্রকাশ করা হয়, যেখানে ব্যাকরণ যাচাই ও কৃত্রিম প্রোফাইল দিয়ে পরীক্ষা করা হয়।'
+            : 'Rules are not edited here. A new version is published through the API, where the grammar is validated and the rule is smoke-tested against synthetic profiles first.'
+        }
+      />
 
-      <Banner tone="info" statusWord={tc('appName')}>
-        {bn
-          ? 'নিয়ম সরাসরি এখানে সম্পাদনা করা যায় না। নতুন সংস্করণ API-এর মাধ্যমে প্রকাশ করা হয়, যেখানে ব্যাকরণ যাচাই ও কৃত্রিম প্রোফাইল দিয়ে পরীক্ষা করা হয়।'
-          : 'Rules are not edited here. A new version is published through the API, where the grammar is validated and the rule is smoke-tested against synthetic profiles first.'}
-      </Banner>
+      <div className="overflow-x-auto rounded-xl border border-stroke-subtle">
+        <table className="w-full min-w-[60rem] border-collapse text-start">
+          <thead className="bg-ramp-neutral-50">
+            <tr>
+              <th scope="col" className={tableHeadCell}>{t('colProgramme')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colStatus')}</th>
+              <th scope="col" className={tableHeadCell}>{bn ? 'যেসব তথ্য দেখে সিদ্ধান্ত হয়' : 'Fields this rule reads'}</th>
+              <th scope="col" className={tableHeadCell}>{bn ? 'পরীক্ষা' : 'Check'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ rule, opportunityTitle, opportunityTitleBn, opportunitySlug }) => {
+              const fields = [...collectFields(rule.ruleJson.root)];
+              const declared = new Set(rule.ruleJson.requiredFields);
+              const undeclared = fields.filter((f) => !declared.has(f));
 
-      <ul className="flex flex-col gap-3">
-        {rows.map(({ rule, opportunityTitle, opportunityTitleBn, opportunitySlug }) => {
-          const fields = [...collectFields(rule.ruleJson.root)];
-          const declared = new Set(rule.ruleJson.requiredFields);
-          const undeclared = fields.filter((f) => !declared.has(f));
-
-          return (
-            <li key={rule.id}>
-              <Card padding="default" className="flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="type-body-lg text-text-primary">
-                      <Link
-                        href={`/opportunities/${opportunitySlug}`}
-                        className="hover:text-text-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-                      >
-                        {bn ? opportunityTitleBn : opportunityTitle}
-                      </Link>
-                    </p>
-                    <p className="type-caption mt-0.5 text-text-tertiary">
+              return (
+                <tr key={rule.id} className="border-t border-stroke-subtle align-top hover:bg-ramp-neutral-50">
+                  <td className={`${tableCell} max-w-72`}>
+                    <Link href={`/opportunities/${opportunitySlug}`} className="text-[13px] font-medium text-text-primary hover:underline clamp-2">
+                      {bn ? opportunityTitleBn : opportunityTitle}
+                    </Link>
+                    <p className="mt-0.5 text-[12px] text-text-secondary">
                       v{rule.version} · {formatDate(rule.updatedAt, locale as 'bn' | 'en')}
                       {rule.authoredBy ? ` · ${rule.authoredBy}` : ''}
                     </p>
-                  </div>
-                  <Badge tone={rule.reviewedBy ? 'success' : 'warning'}>
-                    {rule.reviewedBy
-                      ? bn ? 'পর্যালোচিত' : 'reviewed'
-                      : bn ? 'পর্যালোচনা হয়নি' : 'unreviewed'}
-                  </Badge>
-                </div>
-
-                <div>
-                  <p className="type-label-md mb-2 text-text-secondary">
-                    {bn ? 'যেসব তথ্য দেখে সিদ্ধান্ত হয়' : 'Fields this rule reads'}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {fields.map((field) => (
-                      <Badge key={field} tone={declared.has(field) ? 'brand' : 'warning'}>
-                        {fieldLabel(field)[bn ? 'bn' : 'en']}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                {undeclared.length > 0 ? (
-                  <p className="type-body-md flex items-start gap-2 rounded-md bg-surface-warning p-3 text-text-warning">
-                    <AlertTriangle size={20} className="icon mt-0.5 shrink-0" aria-hidden="true" />
-                    {bn
-                      ? `এই তথ্যগুলো পরীক্ষা করা হয় কিন্তু "অবশ্যই দরকার" তালিকায় নেই: ${undeclared.map((f) => fieldLabel(f).bn).join(', ')}। ফলে সিস্টেম এগুলো নিয়ে প্রশ্ন করবে না।`
-                      : `Tested but not declared as required: ${undeclared.map((f) => fieldLabel(f).en).join(', ')}. The system will not ask about these.`}
-                  </p>
-                ) : (
-                  <p className="type-body-md flex items-center gap-2 text-text-success">
-                    <CheckCircle2 size={20} className="icon shrink-0" aria-hidden="true" />
-                    {t('noWarnings')}
-                  </p>
-                )}
-
-                {rule.ruleJson.notes ? (
-                  <p className="type-body-md rounded-md bg-surface-sunken p-3 text-text-secondary">
-                    {bn ? rule.ruleJson.notes.bn : rule.ruleJson.notes.en}
-                  </p>
-                ) : null}
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+                  </td>
+                  <td className={tableCell}>
+                    <StatusPill tone={rule.reviewedBy ? 'success' : 'warning'}>
+                      {rule.reviewedBy ? (bn ? 'পর্যালোচিত' : 'reviewed') : bn ? 'পর্যালোচনা হয়নি' : 'unreviewed'}
+                    </StatusPill>
+                  </td>
+                  <td className={`${tableCell} max-w-sm`}>
+                    <div className="flex flex-wrap gap-1.5">
+                      {fields.map((field) => (
+                        <StatusPill key={field} tone={declared.has(field) ? 'brand' : 'warning'}>
+                          {fieldLabel(field)[bn ? 'bn' : 'en']}
+                        </StatusPill>
+                      ))}
+                    </div>
+                  </td>
+                  <td className={`${tableCell} max-w-md`}>
+                    {undeclared.length > 0 ? (
+                      <p className="flex items-start gap-1.5 text-[12.5px] text-text-warning">
+                        <AlertTriangle size={14} className="icon mt-0.5 shrink-0" aria-hidden="true" />
+                        {bn
+                          ? `এই তথ্যগুলো পরীক্ষা করা হয় কিন্তু "অবশ্যই দরকার" তালিকায় নেই: ${undeclared.map((f) => fieldLabel(f).bn).join(', ')}। ফলে সিস্টেম এগুলো নিয়ে প্রশ্ন করবে না।`
+                          : `Tested but not declared as required: ${undeclared.map((f) => fieldLabel(f).en).join(', ')}. The system will not ask about these.`}
+                      </p>
+                    ) : (
+                      <p className="flex items-center gap-1.5 text-[12.5px] text-text-success">
+                        <CheckCircle2 size={14} className="icon shrink-0" aria-hidden="true" />
+                        {t('noWarnings')}
+                      </p>
+                    )}
+                    {rule.ruleJson.notes ? (
+                      <p className="mt-1.5 text-[12px] text-text-secondary">{bn ? rule.ruleJson.notes.bn : rule.ruleJson.notes.en}</p>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

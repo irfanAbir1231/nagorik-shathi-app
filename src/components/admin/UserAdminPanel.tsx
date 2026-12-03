@@ -137,7 +137,7 @@ export function UserAdminPanel({
         {actions
           .filter((a) => a.show && canAct)
           .map(({ action, label, icon: Icon, danger }) => (
-            <Button
+            <Button fullWidth={false}
               key={action}
               variant={danger ? 'danger-subtle' : 'secondary'}
               size="md"
@@ -157,7 +157,7 @@ export function UserAdminPanel({
         <Card padding="default" className="flex flex-col gap-3">
           {reasonField}
           <div className="flex gap-2">
-            <Button
+            <Button fullWidth={false}
               size="md"
               variant={pending === 'suspend' ? 'danger' : 'primary'}
               disabled={reason.trim().length < 3}
@@ -167,7 +167,7 @@ export function UserAdminPanel({
             >
               {p('confirm')}
             </Button>
-            <Button size="md" variant="tertiary" onClick={() => setPending(null)}>
+            <Button fullWidth={false} size="md" variant="tertiary" onClick={() => setPending(null)}>
               {p('cancel')}
             </Button>
           </div>
@@ -187,7 +187,7 @@ export function UserAdminPanel({
             }))}
             className="sm:w-64"
           />
-          <Button
+          <Button fullWidth={false}
             size="md"
             variant="secondary"
             disabled={role === user.role}
@@ -203,7 +203,7 @@ export function UserAdminPanel({
 
       {viewerRole === 'super_admin' ? (
         <Card padding="default" className="flex flex-col gap-3">
-          <Button
+          <Button fullWidth={false}
             variant="danger-subtle"
             size="md"
             aria-expanded={pending === 'delete'}
@@ -222,7 +222,7 @@ export function UserAdminPanel({
                 value={confirmName}
                 onChange={(e) => setConfirmName(e.target.value)}
               />
-              <Button
+              <Button fullWidth={false}
                 variant="danger"
                 size="md"
                 disabled={reason.trim().length < 3 || confirmName.trim() !== user.name}

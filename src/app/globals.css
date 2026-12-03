@@ -952,3 +952,15 @@
 .admin-ui .rounded-2xl {
   border-radius: 16px;
 }
+
+/* Banners in the admin: slimmer, with a smaller icon */
+.admin-ui [data-elevated][role='status'],
+.admin-ui [data-elevated][role='alert'] {
+  padding: 0.625rem 0.875rem;
+}
+.admin-ui [data-elevated][role='status'] > div > svg,
+.admin-ui [data-elevated][role='alert'] > div > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+}

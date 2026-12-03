@@ -72,7 +72,7 @@ export function DonorOrgManager({ items, canManage }: { readonly items: readonly
       </ul>
 
       {canManage && !showForm ? (
-        <Button variant="tertiary" size="md" onClick={() => setShowForm(true)} leadingIcon={<Plus size={18} className="icon" />}>
+        <Button fullWidth={false} variant="tertiary" size="md" onClick={() => setShowForm(true)} leadingIcon={<Plus size={18} className="icon" />}>
           {t('createDonorOrg')}
         </Button>
       ) : null}
@@ -88,7 +88,7 @@ export function DonorOrgManager({ items, canManage }: { readonly items: readonly
             placeholder="widow-allowance, elderly-allowance"
           />
           <div className="flex gap-2">
-            <Button
+            <Button fullWidth={false}
               variant="primary"
               size="md"
               loading={create.isPending}
@@ -98,7 +98,7 @@ export function DonorOrgManager({ items, canManage }: { readonly items: readonly
             >
               {tc('save')}
             </Button>
-            <Button variant="tertiary" size="md" onClick={() => setShowForm(false)}>
+            <Button fullWidth={false} variant="tertiary" size="md" onClick={() => setShowForm(false)}>
               {tc('cancel')}
             </Button>
           </div>

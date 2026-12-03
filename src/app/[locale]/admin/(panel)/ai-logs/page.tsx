@@ -5,9 +5,7 @@ import { AlertTriangle, Cpu } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { aiLogs, users } from '@/lib/db/schema';
 import { getFullSession, isStaff } from '@/lib/http/session';
-import { Card } from '@/components/primitives/Card';
-import { Badge } from '@/components/primitives/Chip';
-import { Banner } from '@/components/primitives/Banner';
+import { StatusPill, tableCell, tableHeadCell } from '@/components/admin/adminUi';
 import { EmptyState } from '@/components/primitives/States';
 import { formatTimeAgo } from '@/lib/format/dates';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
@@ -43,77 +41,78 @@ export default async function AdminAiLogsPage({ params }: { params: Promise<{ lo
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <AdminPageHeader title={t('aiLogs')} />
-
-      <div className="flex flex-wrap gap-2">
-        {byEngine.map((entry) => (
-          <Badge key={entry.engine} tone={entry.engine === 'simulated' ? 'info' : 'success'}>
-            <Cpu size={16} className="icon" aria-hidden="true" />
-            {entry.engine}: {Number(entry.n)}
-          </Badge>
-        ))}
-      </div>
-
-      <Banner tone="info" statusWord={tc('appName')}>
-        {bn
-          ? 'গোপনীয়তার জন্য নাগরিকের বার্তার শুধু সংক্ষিপ্ত অংশ (৫০০ অক্ষর) সংরক্ষণ ও দেখানো হয়।'
-          : 'For privacy, only a 500-character summary of the citizen\'s message is stored and shown.'}
-      </Banner>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        title={t('aiLogs')}
+        description={
+          bn
+            ? 'গোপনীয়তার জন্য নাগরিকের বার্তার শুধু সংক্ষিপ্ত অংশ (৫০০ অক্ষর) সংরক্ষণ ও দেখানো হয়।'
+            : "For privacy, only a 500-character summary of the citizen's message is stored and shown."
+        }
+        actions={
+          <div className="flex flex-wrap gap-1.5">
+            {byEngine.map((entry) => (
+              <StatusPill key={entry.engine} tone={entry.engine === 'simulated' ? 'info' : 'success'} icon={<Cpu size={12} className="icon" />}>
+                {entry.engine}: {Number(entry.n)}
+              </StatusPill>
+            ))}
+          </div>
+        }
+      />
 
       {rows.length === 0 ? (
         <EmptyState title={tc('none')} />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {rows.map(({ log, userName }) => (
-            <li key={log.id}>
-              <Card padding="default" className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={log.engine === 'simulated' ? 'info' : 'success'}>{log.engine}</Badge>
-                    <Badge tone="neutral">{log.requestType}</Badge>
-                    {log.groundingFailure ? (
-                      <Badge tone="error" icon={<AlertTriangle size={16} className="icon" />}>
-                        {t('groundingFailures')}
-                      </Badge>
-                    ) : null}
-                    {log.error ? <Badge tone="error">error</Badge> : null}
-                  </div>
-                  <span className="type-caption tabular text-text-tertiary">
+        <div className="overflow-x-auto rounded-xl border border-stroke-subtle">
+          <table className="w-full min-w-[64rem] border-collapse text-start">
+            <thead className="bg-ramp-neutral-50">
+              <tr>
+                <th scope="col" className={tableHeadCell}>{t('colUpdated')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colStatus')}</th>
+                <th scope="col" className={tableHeadCell}>{bn ? 'নাগরিকের বার্তা' : 'Citizen message'}</th>
+                <th scope="col" className={tableHeadCell}>{bn ? 'উত্তর' : 'Reply'}</th>
+                <th scope="col" className={tableHeadCell}>{bn ? 'বিষয়' : 'Topics'}</th>
+                <th scope="col" className={`${tableHeadCell} text-end`}>ms</th>
+                <th scope="col" className={`${tableHeadCell} text-end`}>%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ log, userName }) => (
+                <tr key={log.id} className="border-t border-stroke-subtle align-top hover:bg-ramp-neutral-50">
+                  <td className={`${tableCell} whitespace-nowrap text-text-secondary`}>
                     {formatTimeAgo(log.createdAt, locale as 'bn' | 'en')}
-                    {log.latencyMs !== null ? ` · ${log.latencyMs}ms` : ''}
-                    {log.confidence !== null ? ` · ${log.confidence}%` : ''}
-                  </span>
-                </div>
-
-                {log.inputSummary ? (
-                  <p className="type-body-md text-text-primary">{log.inputSummary}</p>
-                ) : null}
-                {log.outputSummary ? (
-                  <p className="type-body-md rounded-md bg-surface-sunken p-3 text-text-secondary">
-                    {log.outputSummary}
-                  </p>
-                ) : null}
-
-                <div className="flex flex-wrap gap-2">
-                  {(log.intents ?? []).map((intent) => (
-                    <Badge key={intent} tone="brand">
-                      {intent.replace(/_/g, ' ')}
-                    </Badge>
-                  ))}
-                  {log.retrievedChunkIds && log.retrievedChunkIds.length > 0 ? (
-                    <Badge tone="neutral">
-                      {bn ? 'উৎস' : 'sources'}: {log.retrievedChunkIds.length}
-                    </Badge>
-                  ) : null}
-                  {log.promptVersion ? <Badge tone="neutral">prompt {log.promptVersion}</Badge> : null}
-                </div>
-
-                <p className="type-caption text-text-tertiary">{userName ?? tc('unknown')}</p>
-              </Card>
-            </li>
-          ))}
-        </ul>
+                    <p className="mt-0.5 text-[12px] text-text-tertiary">{userName ?? tc('unknown')}</p>
+                  </td>
+                  <td className={tableCell}>
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusPill tone={log.engine === 'simulated' ? 'info' : 'success'}>{log.engine}</StatusPill>
+                      <StatusPill tone="neutral">{log.requestType}</StatusPill>
+                      {log.groundingFailure ? (
+                        <StatusPill tone="error" icon={<AlertTriangle size={12} className="icon" />}>{t('groundingFailures')}</StatusPill>
+                      ) : null}
+                      {log.error ? <StatusPill tone="error">error</StatusPill> : null}
+                    </div>
+                  </td>
+                  <td className={`${tableCell} max-w-xs text-text-primary`}><p className="clamp-3">{log.inputSummary ?? '—'}</p></td>
+                  <td className={`${tableCell} max-w-md text-text-secondary`}><p className="clamp-3">{log.outputSummary ?? '—'}</p></td>
+                  <td className={`${tableCell} max-w-52`}>
+                    <div className="flex flex-wrap gap-1">
+                      {(log.intents ?? []).map((intent) => (
+                        <StatusPill key={intent} tone="brand">{intent.replace(/_/g, ' ')}</StatusPill>
+                      ))}
+                      {log.retrievedChunkIds && log.retrievedChunkIds.length > 0 ? (
+                        <StatusPill tone="neutral">{bn ? 'উৎস' : 'sources'}: {log.retrievedChunkIds.length}</StatusPill>
+                      ) : null}
+                      {log.promptVersion ? <StatusPill tone="neutral">prompt {log.promptVersion}</StatusPill> : null}
+                    </div>
+                  </td>
+                  <td className={`${tableCell} text-end tabular text-text-secondary`}>{log.latencyMs ?? '—'}</td>
+                  <td className={`${tableCell} text-end tabular text-text-secondary`}>{log.confidence ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

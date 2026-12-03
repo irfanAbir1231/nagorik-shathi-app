@@ -136,7 +136,7 @@ export function ModerationQueue({
 
                     {item.status === 'new' ? (
                       <div className="flex flex-col gap-2 sm:flex-row">
-                        <Button
+                        <Button fullWidth={false}
                           variant="secondary"
                           size="md"
                           loading={pendingId === `${item.id}-actioned`}
@@ -149,7 +149,7 @@ export function ModerationQueue({
                         >
                           {t('markActioned')}
                         </Button>
-                        <Button
+                        <Button fullWidth={false}
                           variant="tertiary"
                           size="md"
                           loading={pendingId === `${item.id}-dismissed`}
@@ -195,7 +195,7 @@ export function ModerationQueue({
 
                   {review.status === 'pending' ? (
                     <div className="flex flex-col gap-2 sm:flex-row">
-                      <Button
+                      <Button fullWidth={false}
                         variant="secondary"
                         size="md"
                         disabled={!canApprove}
@@ -213,7 +213,7 @@ export function ModerationQueue({
                       >
                         {t('approve')}
                       </Button>
-                      <Button
+                      <Button fullWidth={false}
                         variant="danger-subtle"
                         size="md"
                         disabled={!canApprove}
@@ -262,7 +262,7 @@ export function ModerationQueue({
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button
+                    <Button fullWidth={false}
                       variant="secondary"
                       size="md"
                       loading={pendingId === `${issue.id}-verified`}
@@ -275,7 +275,7 @@ export function ModerationQueue({
                     >
                       {t('approve')}
                     </Button>
-                    <Button
+                    <Button fullWidth={false}
                       variant="danger-subtle"
                       size="md"
                       loading={pendingId === `${issue.id}-rejected`}

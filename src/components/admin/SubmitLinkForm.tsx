@@ -33,7 +33,7 @@ export function SubmitLinkForm() {
 
   return (
     <form
-      className="flex flex-col gap-3 sm:flex-row sm:items-end"
+      className="flex flex-col gap-3 lg:flex-row lg:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         setError(undefined);
@@ -51,11 +51,13 @@ export function SubmitLinkForm() {
         error={error}
         value={url}
         onChange={(e) => setUrl(e.target.value)}
-        className="flex-1"
+        className="min-w-0 flex-1"
       />
       <Button
         type="submit"
         size="md"
+        fullWidth={false}
+        className="shrink-0"
         loading={submit.isPending}
         loadingLabel={p('candidates.submitting')}
         leadingIcon={<Link2 size={18} className="icon" />}

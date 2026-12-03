@@ -346,7 +346,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
                         value={step.en}
                         onChange={(e) => setSteps(steps.map((s, j) => (j === i ? { ...s, en: e.target.value } : s)))}
                       />
-                      <Button
+                      <Button fullWidth={false}
                         variant="tertiary"
                         size="md"
                         aria-label={p('review.removeStep', { n: i + 1 })}
@@ -358,7 +358,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
                     </div>
                   ))}
                   <div>
-                    <Button
+                    <Button fullWidth={false}
                       variant="secondary"
                       size="md"
                       onClick={() => setSteps([...steps, { en: '', bn: '' }])}
@@ -371,7 +371,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
 
                 {open ? (
                   <div>
-                    <Button
+                    <Button fullWidth={false}
                       size="md"
                       disabled={!dirty}
                       loading={save.isPending}
@@ -409,7 +409,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
                       </p>
                     ) : null}
                     <div className="flex flex-wrap gap-2">
-                      <Button
+                      <Button fullWidth={false}
                         size="md"
                         disabled={dirty || Object.keys(problems).length > 0}
                         disabledReason={dirty ? p('review.save') : p('review.missingTitle')}
@@ -420,7 +420,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
                       >
                         {p('review.approve')}
                       </Button>
-                      <Button
+                      <Button fullWidth={false}
                         size="md"
                         variant="secondary"
                         disabled={dirty || Object.keys(problems).length > 0}
@@ -434,7 +434,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
                   </>
                 ) : (
                   <div>
-                    <Button
+                    <Button fullWidth={false}
                       size="md"
                       loading={approve.isPending}
                       loadingLabel={p('review.applyChange')}
@@ -448,20 +448,20 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
 
                 <div className="flex flex-wrap gap-2 border-t border-stroke pt-4">
                   {candidate.status === 'snoozed' ? (
-                    <Button size="md" variant="secondary" loading={decide.isPending} loadingLabel={p('review.reopen')} onClick={() => decide.mutate('pending')} leadingIcon={<RotateCcw size={18} className="icon" />}>
+                    <Button fullWidth={false} size="md" variant="secondary" loading={decide.isPending} loadingLabel={p('review.reopen')} onClick={() => decide.mutate('pending')} leadingIcon={<RotateCcw size={18} className="icon" />}>
                       {p('review.reopen')}
                     </Button>
                   ) : (
-                    <Button size="md" variant="secondary" loading={decide.isPending} loadingLabel={p('review.snooze')} onClick={() => decide.mutate('snoozed')} leadingIcon={<Clock size={18} className="icon" />}>
+                    <Button fullWidth={false} size="md" variant="secondary" loading={decide.isPending} loadingLabel={p('review.snooze')} onClick={() => decide.mutate('snoozed')} leadingIcon={<Clock size={18} className="icon" />}>
                       {p('review.snooze')}
                     </Button>
                   )}
                   {candidate.duplicateOfId ? (
-                    <Button size="md" variant="secondary" loading={decide.isPending} loadingLabel={p('review.markDuplicate')} onClick={() => decide.mutate('duplicate')} leadingIcon={<Copy size={18} className="icon" />}>
+                    <Button fullWidth={false} size="md" variant="secondary" loading={decide.isPending} loadingLabel={p('review.markDuplicate')} onClick={() => decide.mutate('duplicate')} leadingIcon={<Copy size={18} className="icon" />}>
                       {p('review.markDuplicate')}
                     </Button>
                   ) : null}
-                  <Button size="md" variant="danger-subtle" aria-expanded={rejecting} onClick={() => setRejecting((v) => !v)} leadingIcon={<XCircle size={18} className="icon" />}>
+                  <Button fullWidth={false} size="md" variant="danger-subtle" aria-expanded={rejecting} onClick={() => setRejecting((v) => !v)} leadingIcon={<XCircle size={18} className="icon" />}>
                     {p('review.reject')}
                   </Button>
                 </div>
@@ -469,7 +469,7 @@ export function CandidateReview({ candidate, related, problems: initialProblems,
                   <div className="flex flex-col gap-2">
                     <PlainInput id="reject-note" label={p('review.rejectReason')} value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
                     <div>
-                      <Button size="md" variant="danger" disabled={note.trim().length < 3} loading={decide.isPending} loadingLabel={p('review.reject')} onClick={() => decide.mutate('rejected')}>
+                      <Button fullWidth={false} size="md" variant="danger" disabled={note.trim().length < 3} loading={decide.isPending} loadingLabel={p('review.reject')} onClick={() => decide.mutate('rejected')}>
                         {p('review.reject')}
                       </Button>
                     </div>
