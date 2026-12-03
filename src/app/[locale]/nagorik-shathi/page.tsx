@@ -8,6 +8,7 @@ import { db } from '@/lib/db/client';
 import { lifeEventCatalog } from '@/lib/db/schema';
 import { countByCategory } from '@/modules/opportunities/opportunity.service';
 import { Link } from '@/i18n/navigation';
+import { TopicMarquee } from '@/components/landing/TopicMarquee';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
@@ -180,19 +181,30 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         </section>
 
         {/* -------------------------------------------- topic cards (4 + 3) */}
-        <section id="programmes" aria-labelledby="browse-title" className="scroll-mt-24 px-4 pb-16 md:px-5">
-          <div className="mx-auto max-w-content">
+        <section id="programmes" aria-labelledby="browse-title" className="scroll-mt-24 pb-16">
+          <div className="mx-auto max-w-[110rem]">
             <h2 id="browse-title" className="sr-only">{t('nsBrowseTitle')}</h2>
 
-            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-4">
+            <TopicMarquee
+              labels={{ pause: t('nsPause'), play: t('nsPlay') }}
+              footer={
+                <Link
+                  href="/opportunities"
+                  className={`inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface-brand px-7 type-label-lg text-text-on-brand shadow-elev-2 hover:opacity-90 ${RING}`}
+                >
+                  {t('nsViewAllCats')}
+                  <ArrowUpRight size={20} className="icon" aria-hidden="true" />
+                </Link>
+              }
+            >
               {CARDS.map(({ key, icon: Icon, color, label, desc }) => (
-                <li key={key} className="basis-full lg:basis-[calc(50%-0.625rem)] xl:basis-[calc(25%-0.9375rem)]">
+                <li key={key} className="w-72 shrink-0">
                   <Link
                     href={{ pathname: '/opportunities', query: { category: key } }}
                     className={`group relative flex h-full flex-col rounded-2xl border border-stroke-subtle bg-surface p-2.5 shadow-elev-1 transition-shadow duration-moderate hover:shadow-elev-4 ${RING}`}
                   >
                     {/* The photo area shrinks with the window height so every card fits on first load. */}
-                    <span className="relative block h-44 overflow-hidden rounded-xl bg-ramp-neutral-200 xl:h-[clamp(5.5rem,15vh,11rem)]">
+                    <span className="relative block h-44 overflow-hidden rounded-xl bg-ramp-neutral-200 xl:h-[clamp(8rem,24vh,15rem)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`/landing/topics/${key}.webp`}
@@ -224,16 +236,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
                   </Link>
                 </li>
               ))}
-            </ul>
-            <div className="mt-8 flex justify-center">
-              <Link
-                href="/opportunities"
-                className={`inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface-brand px-7 type-label-lg text-text-on-brand shadow-elev-2 hover:opacity-90 ${RING}`}
-              >
-                {t('nsViewAllCats')}
-                <ArrowUpRight size={20} className="icon" aria-hidden="true" />
-              </Link>
-            </div>
+            </TopicMarquee>
           </div>
         </section>
 

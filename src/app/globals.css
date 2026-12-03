@@ -771,8 +771,9 @@
       flex-wrap: wrap;
       justify-content: center;
     }
+    /* !important: the copies also carry Tailwind's `flex`, which would otherwise win. */
     .marquee-copy {
-      display: none;
+      display: none !important;
     }
   }
   /* Slow turn for the round badge. */
@@ -787,6 +788,44 @@
   @media (prefers-reduced-motion: reduce) {
     .badge-spin {
       animation: none;
+    }
+  }
+}
+
+@layer components {
+  /* A single row of topic cards that drifts slowly from right to left. Two identical
+     halves; the track moves by exactly one half, so the loop has no visible seam. */
+  .cards-viewport {
+    overflow: hidden;
+  }
+  .cards-track {
+    display: flex;
+    width: max-content;
+    animation: cards-slide 80s linear infinite;
+  }
+  .cards-track:hover,
+  .cards-track:focus-within,
+  .cards-track[data-paused='true'] {
+    animation-play-state: paused;
+  }
+  @keyframes cards-slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  [dir='rtl'] .cards-track {
+    animation-direction: reverse;
+  }
+  /* Reduced motion: no sliding. One copy, in a row the visitor can scroll. */
+  @media (prefers-reduced-motion: reduce) {
+    .cards-viewport {
+      overflow-x: auto;
+    }
+    .cards-track {
+      animation: none;
+    }
+    .cards-copy {
+      display: none !important;
     }
   }
 }

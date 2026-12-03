@@ -232,6 +232,8 @@ export const catalog = {
     purpose3Body: ['তথ্য যাচাই করা না থাকলে আমরা তা সরাসরি বলি, তথ্য বলে চালিয়ে দিই না।', 'When information has not been verified, we say so plainly instead of presenting it as fact.'],
     purpose4Title: ['অনুমান নয়, জিজ্ঞাসা', 'Ask, never guess'],
     purpose4Body: ['আপনার পরিস্থিতির কিছু জানা না থাকলে আমরা অনুমান না করে আপনাকে জিজ্ঞাসা করি।', 'When we do not know something about your situation, we ask you rather than guess.'],
+    nsPause: ['স্লাইড থামান', 'Pause the sliding cards'],
+    nsPlay: ['স্লাইড চালু করুন', 'Play the sliding cards'],
     backToShebar: ['সেবার জানালায় ফিরুন', 'Back to Shebar Janala'],
     enterApp: ['নাগরিক সাথীতে প্রবেশ করুন', 'Enter Nagorik Shathi'],
     enterAdmin: ['প্রশাসন', 'Administration'],
