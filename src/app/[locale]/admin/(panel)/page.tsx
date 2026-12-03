@@ -8,7 +8,6 @@ import { db } from '@/lib/db/client';
 import { auditLog } from '@/lib/db/schema';
 import { getFullSession, isStaff } from '@/lib/http/session';
 import { getAnalytics, getSystemHealth } from '@/modules/admin/admin.service';
-import { Banner } from '@/components/primitives/Banner';
 import { Badge } from '@/components/primitives/Chip';
 import { Num } from '@/components/primitives/Money';
 import { AdminJobs } from '@/components/admin/AdminJobs';
@@ -89,22 +88,6 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           },
         ]}
       />
-
-      {analytics.knowledge.unverifiedSample > 0 ? (
-        <Banner tone="warning" statusWord={tt('unverifiedSample')}>
-          {bn
-            ? `${analytics.knowledge.programmes}টি কর্মসূচির মধ্যে ${analytics.knowledge.unverifiedSample}টি (${unverifiedShare}%) এখনো যাচাই করা হয়নি। নাগরিকদের কাছে এগুলো "নমুনা তথ্য" হিসেবে দেখানো হচ্ছে এবং আস্থার মাত্রা ৬৫%-এ সীমিত রাখা হয়েছে।`
-            : `${analytics.knowledge.unverifiedSample} of ${analytics.knowledge.programmes} programmes (${unverifiedShare}%) are not yet verified. Citizens see these labelled as sample data, and their confidence is capped at 65%.`}
-        </Banner>
-      ) : null}
-
-      {analytics.knowledge.missingRules > 0 ? (
-        <Banner tone="error" statusWord={t('missingRules')}>
-          {bn
-            ? `${analytics.knowledge.missingRules}টি কর্মসূচিতে যোগ্যতার নিয়ম নেই। ${t('missingRulesWarning')}`
-            : `${analytics.knowledge.missingRules} programmes have no eligibility rules. ${t('missingRulesWarning')}`}
-        </Banner>
-      ) : null}
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <Panel title={`${t('programmes')} — ${bn ? 'অবস্থা' : 'health'}`}>

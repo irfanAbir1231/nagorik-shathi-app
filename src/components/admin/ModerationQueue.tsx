@@ -10,7 +10,6 @@ import { Card } from '@/components/primitives/Card';
 import { Button } from '@/components/primitives/Button';
 import { Tabs } from '@/components/primitives/Tabs';
 import { Badge } from '@/components/primitives/Chip';
-import { Banner } from '@/components/primitives/Banner';
 import { EmptyState } from '@/components/primitives/States';
 import { useToast } from '@/components/providers/ToastProvider';
 import { formatTimeAgo } from '@/lib/format/dates';
@@ -86,13 +85,6 @@ export function ModerationQueue({
         label={t('moderation')}
         variant="underline"
       />
-
-      {/* PRD §34 restated where the decisions are actually made. */}
-      <Banner tone="info" statusWord={tc('appName')}>
-        {locale === 'bn'
-          ? 'নাগরিকের মতামত কখনো নিজে থেকে যোগ্যতার নিয়ম বদলায় না। পরিবর্তন করতে হলে একজন মানুষকেই সিদ্ধান্ত নিতে হয়।'
-          : 'Citizen feedback never changes an eligibility rule by itself. A person must decide on any change.'}
-      </Banner>
 
       {tab === 'feedback' ? (
         feedbackItems.length === 0 ? (
