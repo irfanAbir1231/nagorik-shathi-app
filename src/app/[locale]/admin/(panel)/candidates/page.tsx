@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { listCandidates } from '@/modules/discovery/candidates.service';
 import { CANDIDATE_STATUSES, type CandidateStatus } from '@/lib/domain/enums';
 import type { CandidateDraft } from '@/modules/discovery/extract';
@@ -35,7 +36,7 @@ export default async function CandidatesPage({
   setRequestLocale(locale);
   const lang = locale === 'bn' ? 'bn' : 'en';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

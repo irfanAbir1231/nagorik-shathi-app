@@ -4,7 +4,8 @@ import { desc, eq, and } from 'drizzle-orm';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { eligibilityRules, opportunities } from '@/lib/db/schema';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { collectFields } from '@/lib/domain/rules';
 import { fieldLabel } from '@/modules/eligibility/engine';
 import { StatusPill, tableCell, tableHeadCell } from '@/components/admin/adminUi';
@@ -27,7 +28,7 @@ export default async function AdminRulesPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
   const bn = locale === 'bn';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

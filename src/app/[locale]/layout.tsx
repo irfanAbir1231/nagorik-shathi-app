@@ -9,7 +9,7 @@ import { routing, LOCALE_TAGS, type AppLocale } from '@/i18n/routing';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import '../globals.css';
 
 /**
@@ -126,7 +126,7 @@ export default async function LocaleLayout({
 
   // Server-loaded preferences prevent a flash of the wrong theme or text size
   // for a signed-in citizen who has chosen sunlight mode or larger text.
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   const initialPreferences = session?.settings
     ? {
         theme: session.settings.theme,

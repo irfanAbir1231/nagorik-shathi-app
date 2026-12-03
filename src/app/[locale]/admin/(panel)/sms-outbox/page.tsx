@@ -1,7 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { MessageSquare } from 'lucide-react';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { listDemoSmsOutbox } from '@/modules/notifications/sms.service';
 import { env } from '@/lib/config/env';
 import { Card } from '@/components/primitives/Card';
@@ -22,7 +23,7 @@ export default async function SmsOutboxPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

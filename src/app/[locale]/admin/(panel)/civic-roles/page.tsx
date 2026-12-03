@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { desc, ne } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { users, donorOrganizations, donorFundingScopes } from '@/lib/db/schema';
-import { getFullSession, isStaff, canManageUsers } from '@/lib/http/session';
+import { isStaff, canManageUsers } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { listUnions } from '@/modules/identity/identity.service';
 import { CivicRoleAssignment } from '@/components/admin/CivicRoleAssignment';
 import { DonorOrgManager } from '@/components/admin/DonorOrgManager';
@@ -16,7 +17,7 @@ export default async function AdminCivicRolesPage({ params }: { params: Promise<
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

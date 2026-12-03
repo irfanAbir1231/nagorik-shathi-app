@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { auditLog } from '@/lib/db/schema';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { getAnalytics, getSystemHealth } from '@/modules/admin/admin.service';
 import { Badge } from '@/components/primitives/Chip';
 import { Num } from '@/components/primitives/Money';
@@ -28,7 +29,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const bn = locale === 'bn';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

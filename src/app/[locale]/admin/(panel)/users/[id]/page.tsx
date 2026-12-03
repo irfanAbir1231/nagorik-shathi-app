@@ -1,7 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Smartphone, Globe, HelpCircle } from 'lucide-react';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { HttpError } from '@/lib/http/response';
 import { getUserDetail } from '@/modules/admin/users.service';
 import { DISTRICTS } from '@/lib/domain/geography';
@@ -17,7 +18,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const lang = locale === 'bn' ? 'bn' : 'en';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

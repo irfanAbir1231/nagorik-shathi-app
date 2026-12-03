@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { desc, eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { opportunities, organizations, eligibilityRules } from '@/lib/db/schema';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { ProgrammeTable } from '@/components/admin/ProgrammeTable';
 import { AdminPageHeader, StatStrip } from '@/components/admin/AdminPage';
 
@@ -18,7 +19,7 @@ export default async function AdminProgrammesPage({ params }: { params: Promise<
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

@@ -1,7 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { ShieldCheck, ShieldAlert } from 'lucide-react';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { verifyLedgerChain } from '@/modules/ledger/ledger.service';
 import { verifyAuditChain } from '@/modules/admin/admin.service';
 import { Panel } from '@/components/admin/AdminPage';
@@ -18,7 +19,7 @@ export default async function AdminLedgerPage({ params }: { params: Promise<{ lo
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

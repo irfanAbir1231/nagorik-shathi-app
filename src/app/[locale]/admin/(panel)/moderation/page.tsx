@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { feedback, users, opportunities, aiLogs, knowledgeReviews } from '@/lib/db/schema';
-import { getFullSession, isStaff, canApproveChanges } from '@/lib/http/session';
+import { isStaff, canApproveChanges } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { ModerationQueue } from '@/components/admin/ModerationQueue';
 import { listPendingIssues } from '@/modules/issues/issue.service';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
@@ -19,7 +20,7 @@ export default async function AdminModerationPage({ params }: { params: Promise<
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

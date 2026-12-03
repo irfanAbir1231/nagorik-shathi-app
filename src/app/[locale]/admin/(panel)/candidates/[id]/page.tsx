@@ -4,7 +4,8 @@ import { asc, eq } from 'drizzle-orm';
 import { ArrowLeft } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { opportunities, organizations } from '@/lib/db/schema';
-import { canApproveChanges, getFullSession, isStaff } from '@/lib/http/session';
+import { canApproveChanges, isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { HttpError } from '@/lib/http/response';
 import { getCandidateDetail } from '@/modules/discovery/candidates.service';
 import type { CandidateDraft, Evidence } from '@/modules/discovery/extract';
@@ -17,7 +18,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const bn = locale === 'bn';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

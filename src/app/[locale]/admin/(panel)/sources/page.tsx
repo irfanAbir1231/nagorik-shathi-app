@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { desc } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { serviceSources } from '@/lib/db/schema';
-import { canApproveChanges, getFullSession, isStaff } from '@/lib/http/session';
+import { canApproveChanges, isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { SourceManager } from '@/components/admin/SourceManager';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
 
@@ -12,7 +13,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

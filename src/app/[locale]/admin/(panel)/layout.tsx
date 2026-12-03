@@ -4,7 +4,8 @@ import { eq, sql } from 'drizzle-orm';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { db } from '@/lib/db/client';
 import { feedback } from '@/lib/db/schema';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
 import { AdminShell, type ShellNavGroup } from '@/components/admin/shell/AdminShell';
 
@@ -25,7 +26,7 @@ export default async function AdminPanelLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/admin/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

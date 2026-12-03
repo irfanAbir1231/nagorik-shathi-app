@@ -4,7 +4,8 @@ import { asc, sql } from 'drizzle-orm';
 import { ExternalLink, Phone } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { organizations, opportunities } from '@/lib/db/schema';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { StatusPill, tableCell, tableHeadCell } from '@/components/admin/adminUi';
 import { Num } from '@/components/primitives/Money';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
@@ -15,7 +16,7 @@ export default async function AdminOrganisationsPage({ params }: { params: Promi
   setRequestLocale(locale);
   const bn = locale === 'bn';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 

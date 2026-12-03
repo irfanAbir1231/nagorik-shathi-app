@@ -4,7 +4,8 @@ import { desc, eq, sql } from 'drizzle-orm';
 import { AlertTriangle, Cpu } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { aiLogs, users } from '@/lib/db/schema';
-import { getFullSession, isStaff } from '@/lib/http/session';
+import { isStaff } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { StatusPill, tableCell, tableHeadCell } from '@/components/admin/adminUi';
 import { EmptyState } from '@/components/primitives/States';
 import { formatTimeAgo } from '@/lib/format/dates';
@@ -23,7 +24,7 @@ export default async function AdminAiLogsPage({ params }: { params: Promise<{ lo
   setRequestLocale(locale);
   const bn = locale === 'bn';
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
   if (!isStaff(session.user.role)) redirect(`/${locale}/dashboard`);
 
