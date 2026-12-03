@@ -131,16 +131,16 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
 
       <main id="main" className="relative">
         {/* ------------------------------------------------------- hero */}
-        <section id="search" className="scroll-mt-24 px-4 pb-10 pt-12 text-center md:px-5 lg:pt-16">
+        <section id="search" className="scroll-mt-24 px-4 pb-16 pt-16 text-center md:px-5 lg:pb-28 lg:pt-28">
           <div className="mx-auto max-w-4xl">
             <h1 className="type-display-sm text-text-primary lg:type-display-lg">{t('nsHeroTitle')}</h1>
-            <p className="type-body-lg mx-auto mt-3 max-w-text text-text-secondary">{t('nsHeroSub')}</p>
+            <p className="type-body-lg mx-auto mt-5 max-w-text text-text-secondary">{t('nsHeroSub')}</p>
 
             <form
               action={`/${locale}/opportunities`}
               method="get"
               role="search"
-              className={`mx-auto mt-8 flex max-w-2xl items-center gap-2 p-2 ps-5 ${pill}`}
+              className={`mx-auto mt-10 flex max-w-2xl items-center gap-2 p-2 ps-5 ${pill}`}
             >
               <Search size={22} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
               <label htmlFor="ns-search" className="sr-only">
