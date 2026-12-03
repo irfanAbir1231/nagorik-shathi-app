@@ -1,15 +1,14 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { asc } from 'drizzle-orm';
 import {
-  ArrowRight, ArrowUpRight, Briefcase, GraduationCap, HandHeart, HeartPulse, HelpCircle, Scale,
-  Search, ShieldCheck, Sprout, Store,
+  ArrowRight, ArrowUpRight, BadgeCheck, Baby, Briefcase, ChevronDown, FileSearch, GraduationCap, HandHeart,
+  HeartPulse, MessageCircleQuestion, Scale, Search, Sprout, Store,
 } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { lifeEventCatalog } from '@/lib/db/schema';
 import { countByCategory } from '@/modules/opportunities/opportunity.service';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
-import { Mark } from '@/components/landing/OrgSections';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
 
@@ -34,6 +33,22 @@ const CARDS = [
   { key: 'business', icon: Store, color: '#E07A1F', label: { bn: 'ব্যবসা', en: 'Business' }, desc: 'catBusinessDesc' },
   { key: 'legal_aid', icon: Scale, color: '#6B4FBB', label: { bn: 'আইনি সহায়তা', en: 'Legal aid' }, desc: 'catLegalDesc' },
   { key: 'employment', icon: Briefcase, color: '#00838F', label: { bn: 'কাজ ও প্রশিক্ষণ', en: 'Work and training' }, desc: 'catEmploymentDesc' },
+] as const;
+
+/** Four life events shown large in the band; the rest appear as chips. */
+const FEATURED_EVENTS = [
+  { code: 'pregnancy', icon: Baby },
+  { code: 'higher_education', icon: GraduationCap },
+  { code: 'entrepreneurship', icon: Store },
+  { code: 'job_loss', icon: Briefcase },
+] as const;
+
+/** Pastel cards for "Our purpose". Dark ink on every card, so they read in any theme. */
+const PURPOSE = [
+  { n: 1, icon: Scale, bg: '#D7E8D4', span: 'xl:col-span-7' },
+  { n: 2, icon: FileSearch, bg: '#D2E2F1', span: 'xl:col-span-5' },
+  { n: 3, icon: BadgeCheck, bg: '#F2D8DD', span: 'xl:col-span-5' },
+  { n: 4, icon: MessageCircleQuestion, bg: '#F1F0C3', span: 'xl:col-span-7' },
 ] as const;
 
 export default async function NagorikShathiPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -64,7 +79,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
   const tabs = [
     { href: '#programmes', label: t('nsTabProgrammes') },
     { href: '#life-events', label: t('nsTabLife') },
-    { href: '#how', label: t('nsTabHow') },
+    { href: '#purpose', label: t('nsTabPurpose') },
     { href: '#faq', label: t('nsTabFaq') },
   ] as const;
 
@@ -210,75 +225,92 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
                 </li>
               ))}
             </ul>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/opportunities"
+                className={`inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface-brand px-7 type-label-lg text-text-on-brand shadow-elev-2 hover:opacity-90 ${RING}`}
+              >
+                {t('nsViewAllCats')}
+                <ArrowUpRight size={20} className="icon" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* ------------------------------------------------ life events */}
-        <section id="life-events" aria-labelledby="life-title" className="scroll-mt-24 bg-surface px-4 py-16 md:px-5">
+        <section
+          id="life-events"
+          aria-labelledby="life-title"
+          className="scroll-mt-24 bg-surface-brand px-4 py-16 text-white md:px-5 lg:py-24"
+          style={{
+            backgroundImage:
+              'radial-gradient(48rem 26rem at 8% 12%, rgb(102 163 191 / 0.35), transparent 70%), radial-gradient(40rem 24rem at 92% 90%, rgb(246 251 122 / 0.14), transparent 70%)',
+          }}
+        >
           <div className="mx-auto max-w-content">
             <div className="text-center">
-              <p className="inline-flex items-center gap-2 type-label-lg text-text-primary"><Mark />{t('nsTabLife')}</p>
-              <h2 id="life-title" className="type-display-sm mx-auto mt-3 max-w-text text-text-primary">{t('lifeEventsTitle')}</h2>
-              <p className="type-body-lg mx-auto mt-3 max-w-text text-text-secondary">{t('lifeEventsBody')}</p>
+              <h2 id="life-title" className="type-display-sm lg:type-display-lg">{t('nsLifeTitle')}</h2>
+              <p className="type-body-lg mx-auto mt-4 max-w-3xl text-white/85">{t('nsLifeBody')}</p>
             </div>
-            <ul className="mt-10 grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
-              {events.map((event) => (
-                <li key={event.code}>
-                  <Link
-                    href={{ pathname: '/opportunities', query: { lifeEvent: event.code } }}
-                    className={`group flex h-full min-h-24 items-start gap-3 rounded-2xl border border-stroke-subtle bg-canvas p-4 transition-shadow duration-moderate hover:shadow-elev-3 ${RING}`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="type-label-lg block text-text-primary">{bn ? event.labelBn : event.label}</span>
-                      <span className="type-body-md mt-1 block text-text-secondary">{bn ? event.descriptionBn : event.description}</span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stroke-default text-text-secondary transition-colors duration-moderate group-hover:border-transparent group-hover:bg-surface-brand group-hover:text-text-on-brand"
+
+            <ul className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-4">
+              {FEATURED_EVENTS.map(({ code, icon: Icon }) => {
+                const event = events.find((e) => e.code === code);
+                if (!event) return null;
+                return (
+                  <li key={code}>
+                    <Link
+                      href={{ pathname: '/opportunities', query: { lifeEvent: code } }}
+                      className={`group relative flex aspect-[4/3.6] flex-col justify-between rounded-2xl border border-white/15 bg-black/25 p-5 transition-colors duration-moderate hover:bg-black/35 ${RING}`}
                     >
-                      <ArrowUpRight size={20} className="icon" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      <span
+                        aria-hidden="true"
+                        className="absolute end-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white transition-colors duration-moderate group-hover:bg-accent-sun group-hover:text-ramp-neutral-900"
+                      >
+                        <ArrowUpRight size={20} className="icon" />
+                      </span>
+                      <span className="flex flex-1 items-center justify-center">
+                        <Icon size={96} strokeWidth={1.25} className="icon text-white/90" aria-hidden="true" />
+                      </span>
+                      <span className="block type-heading-sm">{bn ? event.labelBn : event.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-          </div>
-        </section>
 
-        {/* ------------------------------------------------ how it works */}
-        <section id="how" aria-labelledby="how-title" className="scroll-mt-24 px-4 py-16 md:px-5">
-          <div className="mx-auto max-w-content">
-            <div className="text-center">
-              <h2 id="how-title" className="type-display-sm mx-auto max-w-text text-text-primary">{t('howItWorks')}</h2>
+            <div className="mt-10 text-center">
+              <p className="type-label-lg text-white/80">{t('nsLifeMore')}</p>
+              <ul className="mt-4 flex flex-wrap justify-center gap-2">
+                {events
+                  .filter((e) => !FEATURED_EVENTS.some((f) => f.code === e.code))
+                  .map((event) => (
+                    <li key={event.code}>
+                      <Link
+                        href={{ pathname: '/opportunities', query: { lifeEvent: event.code } }}
+                        className={`inline-flex min-h-11 items-center rounded-pill border border-white/30 bg-white/10 px-4 type-label-md hover:bg-accent-sun hover:text-ramp-neutral-900 ${RING}`}
+                      >
+                        {bn ? event.labelBn : event.label}
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
             </div>
-            <ol className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-4">
-              {[1, 2, 3, 4].map((step) => (
-                <li key={step} className="rounded-2xl border border-stroke-subtle bg-surface p-6 shadow-elev-1">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-sun type-label-lg tabular text-ramp-neutral-900"
-                  >
-                    {step}
-                  </span>
-                  <h3 className="type-heading-sm mt-4 text-text-primary">{t(`step${step}Title`)}</h3>
-                  <p className="type-body-md mt-1 text-text-secondary">{t(`step${step}Body`)}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
-        {/* ------------------------------------------------------- trust */}
-        <section aria-labelledby="trust-title" className="bg-surface-brand px-4 py-16 text-white md:px-5">
+        {/* ----------------------------------------------------- purpose */}
+        <section id="purpose" aria-labelledby="purpose-title" className="scroll-mt-24 px-4 py-16 md:px-5 lg:py-24">
           <div className="mx-auto max-w-content">
-            <h2 id="trust-title" className="type-display-sm text-center">{t('trustTitle')}</h2>
-            <ul className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {(['trustRules', 'trustEvidence', 'trustHonesty', 'trustNoGuess'] as const).map((key) => (
-                <li key={key} className="flex items-start gap-3 rounded-2xl border border-white/20 bg-white/5 p-5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-sun text-ramp-neutral-900">
-                    <ShieldCheck size={22} className="icon" aria-hidden="true" />
-                  </span>
-                  <span className="type-body-lg">{t(key)}</span>
+            <h2 id="purpose-title" className="type-display-sm text-center text-text-primary lg:type-display-lg">
+              {t('nsPurposeTitle')}
+            </h2>
+            <ul className="mt-12 grid grid-cols-1 gap-5 xl:grid-cols-12">
+              {PURPOSE.map(({ n, icon: Icon, bg, span }) => (
+                <li key={n} className={`rounded-2xl p-8 text-ramp-neutral-900 ${span}`} style={{ backgroundColor: bg }}>
+                  <Icon size={52} strokeWidth={1.4} className="icon text-surface-brand" aria-hidden="true" />
+                  <h3 className="type-heading-md mt-8">{t(`purpose${n}Title`)}</h3>
+                  <p className="type-body-lg mt-3 max-w-xl text-ramp-neutral-700">{t(`purpose${n}Body`)}</p>
                 </li>
               ))}
             </ul>
@@ -286,22 +318,22 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         </section>
 
         {/* --------------------------------------------------------- FAQ */}
-        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 px-4 py-16 md:px-5">
-          <div className="mx-auto max-w-3xl">
-            <div className="text-center">
-              <p className="inline-flex items-center gap-2 type-label-lg text-text-primary"><Mark />{t('nsTabFaq')}</p>
-              <h2 id="faq-title" className="type-display-sm mt-3 text-text-primary">{t('faqTitle')}</h2>
-            </div>
-            <div className="mt-8 flex flex-col gap-3">
+        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-16 md:px-5 lg:pb-24">
+          <div className="mx-auto max-w-4xl">
+            <h2 id="faq-title" className="type-display-sm text-center text-text-primary lg:type-display-lg">{t('faqTitle')}</h2>
+            <div className="mt-10 border-t border-stroke-subtle">
               {[1, 2, 3, 4].map((n) => (
-                <details key={n} className="group rounded-2xl border border-stroke-subtle bg-surface p-5 shadow-elev-1">
-                  <summary className={`flex min-h-12 cursor-pointer list-none items-center gap-3 type-label-lg text-text-primary ${RING}`}>
-                    <HelpCircle size={20} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
+                <details key={n} className="group border-b border-stroke-subtle">
+                  <summary className={`flex min-h-20 cursor-pointer list-none items-center justify-between gap-4 py-4 type-heading-sm text-text-primary ${RING}`}>
                     <span className="min-w-0 flex-1">{t(`faq${n}Q`)}</span>
-                    <span aria-hidden="true" className="type-body-lg text-text-secondary group-open:hidden">+</span>
-                    <span aria-hidden="true" className="type-body-lg hidden text-text-secondary group-open:inline">−</span>
+                    <span
+                      aria-hidden="true"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface shadow-elev-1 transition-transform duration-moderate group-open:rotate-180"
+                    >
+                      <ChevronDown size={22} className="icon text-text-secondary" />
+                    </span>
                   </summary>
-                  <p className="type-body-lg mt-3 text-text-secondary">{t(`faq${n}A`)}</p>
+                  <p className="type-body-lg pb-6 pe-16 text-text-secondary">{t(`faq${n}A`)}</p>
                 </details>
               ))}
             </div>
