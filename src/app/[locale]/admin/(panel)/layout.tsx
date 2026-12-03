@@ -90,6 +90,7 @@ export default async function AdminPanelLayout({
         openMenu: t('shellMenu'),
         close: t('shellClose'),
         back: t('shellBack'),
+        backHint: t('shellBackHint'),
         signOut: t('shellSignOut'),
         signOutFailed: t('shellSignOutFailed'),
         // The count is filled in by the shell; the raw {n} must survive the round trip.

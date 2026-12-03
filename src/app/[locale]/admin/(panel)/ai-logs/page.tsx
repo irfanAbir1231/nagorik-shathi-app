@@ -10,6 +10,7 @@ import { Badge } from '@/components/primitives/Chip';
 import { Banner } from '@/components/primitives/Banner';
 import { EmptyState } from '@/components/primitives/States';
 import { formatTimeAgo } from '@/lib/format/dates';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /**
  * AI log viewer — PRD §Feature 20 ("Review AI Logs").
@@ -43,9 +44,7 @@ export default async function AdminAiLogsPage({ params }: { params: Promise<{ lo
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('aiLogs')}</h1>
-      </header>
+      <AdminPageHeader title={t('aiLogs')} />
 
       <div className="flex flex-wrap gap-2">
         {byEngine.map((entry) => (

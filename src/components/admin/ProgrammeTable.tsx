@@ -9,7 +9,10 @@ import {
 import { Link, useRouter } from '@/i18n/navigation';
 import { api, ApiError } from '@/lib/api/client';
 import { Button } from '@/components/primitives/Button';
-import { Badge, FilterChip, VerificationBadge } from '@/components/primitives/Chip';
+import {
+  StatusPill, pagerActive, pagerButton, tableCell, tableHeadCell, toolbarButton, toolbarSearch, toolbarSelect, toolbarToggle,
+  type PillTone,
+} from '@/components/admin/adminUi';
 import { ConfirmDialog } from '@/components/primitives/Sheet';
 import { useToast } from '@/components/providers/ToastProvider';
 import { formatDate } from '@/lib/format/dates';
@@ -31,6 +34,14 @@ export interface ProgrammeRow {
   readonly organizationName: string;
   readonly ruleCount: number;
 }
+
+const VERIFICATION_TONE: Record<VerificationStatus, PillTone> = {
+  verified: 'success',
+  pending_review: 'warning',
+  unverified_sample: 'warning',
+  outdated: 'error',
+  disputed: 'error',
+};
 
 /**
  * Programme table with search, filters, and the verify action.
@@ -150,118 +161,109 @@ export function ProgrammeTable({
     setPage(1);
   };
 
-  const select =
-    'min-h-11 rounded-pill border border-stroke-default bg-surface px-4 type-label-md text-text-primary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2';
-  const pagerButton =
-    'flex h-10 min-w-10 items-center justify-center rounded-xl border border-stroke-subtle px-2 type-label-md tabular text-text-secondary hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2';
-
   return (
     <div className="flex flex-col gap-4">
       {/* ----------------------------------------------------------- toolbar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="relative min-w-56 flex-1 sm:max-w-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="relative w-full min-w-48 sm:w-64">
           <span className="sr-only">{tc('search')}</span>
-          <Search size={18} className="icon pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search size={15} className="icon pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             type="search"
             value={search}
             onChange={(e) => reset(() => setSearch(e.target.value))}
             placeholder={tc('search')}
-            className="min-h-11 w-full rounded-pill border border-stroke-default bg-surface ps-11 pe-4 type-body-md text-text-primary placeholder:text-text-tertiary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            className={toolbarSearch}
           />
         </label>
 
-        <FilterChip
-          label={t('missingRules')}
-          selected={onlyMissingRules}
-          onToggle={() => reset(() => setOnlyMissingRules((v) => !v))}
-          count={items.filter((i) => i.ruleCount === 0).length}
-        />
-        <FilterChip
-          label={tt('unverifiedSample')}
-          selected={onlyUnverified}
-          onToggle={() => reset(() => setOnlyUnverified((v) => !v))}
-          count={items.filter((i) => i.verificationStatus !== 'verified').length}
-        />
+        <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-stroke-subtle lg:block" />
+
+        <button type="button" role="switch" aria-checked={onlyMissingRules} onClick={() => reset(() => setOnlyMissingRules((v) => !v))} className={toolbarToggle(onlyMissingRules)}>
+          {t('missingRules')}
+          <span className="tabular text-text-tertiary">{items.filter((i) => i.ruleCount === 0).length}</span>
+        </button>
+        <button type="button" role="switch" aria-checked={onlyUnverified} onClick={() => reset(() => setOnlyUnverified((v) => !v))} className={toolbarToggle(onlyUnverified)}>
+          {tt('unverifiedSample')}
+          <span className="tabular text-text-tertiary">{items.filter((i) => i.verificationStatus !== 'verified').length}</span>
+        </button>
 
         <div className="ms-auto flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2">
+          <label className="flex items-center">
             <span className="sr-only">{t('tableSort')}</span>
-            <select value={sort} onChange={(e) => reset(() => setSort(e.target.value as typeof sort))} className={select}>
+            <select value={sort} onChange={(e) => reset(() => setSort(e.target.value as typeof sort))} className={toolbarSelect}>
               <option value="updated">{t('sortUpdated')}</option>
               <option value="title">{t('sortTitle')}</option>
               <option value="deadline">{t('sortDeadline')}</option>
             </select>
           </label>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={visible.length === 0}
-            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-stroke-default bg-surface px-4 type-label-md text-text-primary hover:bg-surface-sunken disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-          >
-            <Download size={18} className="icon" aria-hidden="true" />
+          <button type="button" onClick={exportCsv} disabled={visible.length === 0} className={toolbarButton}>
+            <Download size={15} className="icon" aria-hidden="true" />
             {t('tableExport')}
           </button>
         </div>
       </div>
 
       {/* ------------------------------------------------------------- table */}
-      <div className="overflow-x-auto rounded-2xl border border-stroke-subtle">
-        <table className="w-full min-w-[60rem] border-collapse text-start">
-          <thead className="bg-surface-sunken">
-            <tr className="type-label-md text-text-secondary">
-              <th scope="col" className="px-5 py-3 text-start font-medium">{t('colProgramme')}</th>
-              <th scope="col" className="px-3 py-3 text-start font-medium">{t('colCategory')}</th>
-              <th scope="col" className="px-3 py-3 text-start font-medium">{t('colStatus')}</th>
-              <th scope="col" className="px-3 py-3 text-start font-medium">{t('colVerification')}</th>
-              <th scope="col" className="px-3 py-3 text-start font-medium">{t('colRules')}</th>
-              <th scope="col" className="px-3 py-3 text-start font-medium">{t('colDeadline')}</th>
-              <th scope="col" className="px-5 py-3 text-end font-medium">{t('colAction')}</th>
+      <div className="overflow-x-auto rounded-xl border border-stroke-subtle">
+        <table className="w-full min-w-[58rem] border-collapse text-start">
+          <thead className="bg-ramp-neutral-50">
+            <tr>
+              <th scope="col" className={tableHeadCell}>{t('colProgramme')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colCategory')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colStatus')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colVerification')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colRules')}</th>
+              <th scope="col" className={tableHeadCell}>{t('colDeadline')}</th>
+              <th scope="col" className={`${tableHeadCell} text-end`}>{t('colAction')}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-5 py-12 text-center type-body-md text-text-secondary">{t('tableEmpty')}</td>
+                <td colSpan={7} className="px-4 py-12 text-center text-[13px] text-text-secondary">{t('tableEmpty')}</td>
               </tr>
             ) : (
               rows.map((item) => (
-                <tr key={item.id} className="border-t border-stroke-subtle align-middle hover:bg-surface-sunken/60">
-                  <td className="max-w-80 px-5 py-4">
-                    <div className="flex items-start gap-2">
+                <tr key={item.id} className="border-t border-stroke-subtle align-middle hover:bg-ramp-neutral-50">
+                  <td className={`${tableCell} max-w-72`}>
+                    <div className="flex items-start gap-1.5">
                       <div className="min-w-0 flex-1">
-                        <p className="type-label-lg text-text-primary clamp-2">{nameOf(item)}</p>
-                        <p className="type-caption mt-0.5 truncate text-text-secondary">{item.organizationName}</p>
+                        <p className="text-[13px] font-medium text-text-primary clamp-2">{nameOf(item)}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-text-secondary">{item.organizationName}</p>
                       </div>
                       <Link
                         href={`/opportunities/${item.slug}`}
                         aria-label={`${item.title}: ${tc('viewDetails')}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-sunken hover:text-text-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
                       >
-                        <ExternalLink size={16} className="icon" aria-hidden="true" />
+                        <ExternalLink size={14} className="icon" aria-hidden="true" />
                       </Link>
                     </div>
                   </td>
-                  <td className="px-3 py-4"><Badge tone="neutral">{item.category.replace(/_/g, ' ')}</Badge></td>
-                  <td className="px-3 py-4">
-                    <Badge tone={item.status === 'open' ? 'success' : item.status === 'draft' ? 'warning' : 'neutral'}>{item.status}</Badge>
+                  <td className={tableCell}><StatusPill tone="neutral">{item.category.replace(/_/g, ' ')}</StatusPill></td>
+                  <td className={tableCell}>
+                    <StatusPill tone={item.status === 'open' ? 'success' : item.status === 'draft' ? 'warning' : 'neutral'}>{item.status}</StatusPill>
                   </td>
-                  <td className="px-3 py-4"><VerificationBadge status={item.verificationStatus} label={verificationLabel(item.verificationStatus)} /></td>
-                  <td className="px-3 py-4">
+                  <td className={tableCell}>
+                    <StatusPill tone={VERIFICATION_TONE[item.verificationStatus]}>{verificationLabel(item.verificationStatus)}</StatusPill>
+                  </td>
+                  <td className={tableCell}>
                     {item.ruleCount === 0 ? (
-                      <Badge tone="error" icon={<AlertTriangle size={16} className="icon" />}>{t('missingRules')}</Badge>
+                      <StatusPill tone="error" icon={<AlertTriangle size={12} className="icon" />}>{t('missingRules')}</StatusPill>
                     ) : (
-                      <Badge tone="neutral">{item.ruleCount} · v{item.version}</Badge>
+                      <StatusPill tone="neutral">{item.ruleCount} · v{item.version}</StatusPill>
                     )}
                   </td>
-                  <td className="px-3 py-4 type-body-md tabular text-text-secondary">
+                  <td className={`${tableCell} tabular text-text-secondary`}>
                     {item.deadline ? formatDate(new Date(item.deadline), locale, { style: 'short' }) : '—'}
                   </td>
-                  <td className="px-5 py-4 text-end">
+                  <td className={`${tableCell} text-end`}>
                     {item.verificationStatus !== 'verified' ? (
                       <Button
                         variant="secondary"
-                        size="md"
+                        size="sm"
+                        className="!my-0 !min-h-8 !min-w-0 !gap-1.5 !px-3"
                         fullWidth={false}
                         disabled={!canVerify || item.ruleCount === 0}
                         disabledReason={
@@ -274,12 +276,12 @@ export function ProgrammeTable({
                               : 'Cannot verify a programme with no rules.'
                         }
                         onClick={() => setConfirmVerify(item)}
-                        leadingIcon={<ShieldCheck size={18} className="icon" />}
+                        leadingIcon={<ShieldCheck size={15} className="icon" />}
                       >
                         {t('verifyRecord')}
                       </Button>
                     ) : (
-                      <span className="type-caption text-text-success">
+                      <span className="text-[12px] text-text-success">
                         {t('tableVerifiedOn', { date: item.lastVerifiedAt ? formatDate(new Date(item.lastVerifiedAt), locale) : t('tableNever') })}
                       </span>
                     )}
@@ -293,10 +295,10 @@ export function ProgrammeTable({
 
       {/* ------------------------------------------------------------ footer */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 type-body-md text-text-secondary">
+        <div className="flex items-center gap-3 text-[13px] text-text-secondary">
           <label className="flex items-center gap-2">
             <span>{t('tablePerPage')}</span>
-            <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }} className={select}>
+            <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }} className={toolbarSelect}>
               {[10, 25, 50].map((n) => (
                 <option key={n} value={n}>{n}</option>
               ))}
@@ -305,12 +307,12 @@ export function ProgrammeTable({
           <span className="tabular" aria-live="polite">{t('tableShowing', { from, to, total: visible.length })}</span>
         </div>
 
-        <nav aria-label={t('tableGoTo')} className="flex flex-wrap items-center gap-1.5">
+        <nav aria-label={t('tableGoTo')} className="flex flex-wrap items-center gap-1">
           <button type="button" className={pagerButton} onClick={() => setPage(1)} disabled={current === 1} aria-label={t('tableFirst')}>
-            <ChevronsLeft size={16} className="icon" aria-hidden="true" />
+            <ChevronsLeft size={14} className="icon" aria-hidden="true" />
           </button>
           <button type="button" className={pagerButton} onClick={() => setPage(current - 1)} disabled={current === 1} aria-label={t('tablePrev')}>
-            <ChevronLeft size={16} className="icon" aria-hidden="true" />
+            <ChevronLeft size={14} className="icon" aria-hidden="true" />
           </button>
           {pageWindow(current, pages).map((entry, i) =>
             entry === '…' ? (
@@ -322,22 +324,22 @@ export function ProgrammeTable({
                 onClick={() => setPage(entry)}
                 aria-label={t('tablePage', { page: entry })}
                 aria-current={entry === current ? 'page' : undefined}
-                className={`${pagerButton} ${entry === current ? '!border-transparent !bg-surface-brand !text-text-on-brand' : ''}`}
+                className={`${pagerButton} ${entry === current ? pagerActive : ''}`}
               >
                 {entry}
               </button>
             ),
           )}
           <button type="button" className={pagerButton} onClick={() => setPage(current + 1)} disabled={current === pages} aria-label={t('tableNext')}>
-            <ChevronRight size={16} className="icon" aria-hidden="true" />
+            <ChevronRight size={14} className="icon" aria-hidden="true" />
           </button>
           <button type="button" className={pagerButton} onClick={() => setPage(pages)} disabled={current === pages} aria-label={t('tableLast')}>
-            <ChevronsRight size={16} className="icon" aria-hidden="true" />
+            <ChevronsRight size={14} className="icon" aria-hidden="true" />
           </button>
         </nav>
 
         <form
-          className="flex items-center gap-2 type-body-md text-text-secondary"
+          className="flex items-center gap-2 text-[13px] text-text-secondary"
           onSubmit={(e) => {
             e.preventDefault();
             const n = Number(goTo);
@@ -351,10 +353,10 @@ export function ProgrammeTable({
             value={goTo}
             onChange={(e) => setGoTo(e.target.value.replace(/\D/g, ''))}
             inputMode="numeric"
-            className="min-h-10 w-16 rounded-xl border border-stroke-default bg-surface px-3 text-center type-label-md tabular text-text-primary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            className="h-8 w-14 rounded-lg border border-stroke-default bg-surface px-2 text-center text-[13px] tabular text-text-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
           />
-          <button type="submit" className="min-h-10 rounded-xl px-3 type-label-md text-text-link hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2">
-            {t('tableGo')}
+          <button type="submit" className="h-8 rounded-lg px-2 text-[13px] font-medium text-text-primary hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-stroke-focus">
+            {t('tableGo')} ›
           </button>
         </form>
       </div>

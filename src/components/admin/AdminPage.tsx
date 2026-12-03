@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { Num } from '@/components/primitives/Money';
 
 /**
- * Building blocks shared by the Administration pages: a page header with its
- * actions, a strip of key numbers, and a titled panel. Plain server components,
- * styled with the Nagorik Shathi web palette.
+ * Building blocks shared by the Administration pages, at the reference admin's
+ * size: a plain header, a strip of key numbers in one bordered card, and a
+ * titled panel. The page title itself is shown in the shell's top bar; the h1
+ * here stays in the document (screen-reader only) so every page keeps one.
  */
 
 export function AdminPageHeader({
@@ -16,12 +17,12 @@ export function AdminPageHeader({
   readonly description?: ReactNode;
   readonly actions?: ReactNode;
 }) {
+  // Only the screen-reader title: no empty row above the content.
+  if (!description && !actions) return <h1 className="sr-only">{title}</h1>;
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="type-heading-lg text-text-primary">{title}</h1>
-        {description ? <p className="type-body-md mt-1 text-text-secondary">{description}</p> : null}
-      </div>
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="sr-only">{title}</h1>
+      {description ? <p className="min-w-0 max-w-3xl type-body-md text-text-secondary">{description}</p> : <span />}
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
@@ -46,7 +47,7 @@ const TONE_PILL: Record<StatTone, string> = {
 export interface StatItem {
   readonly label: string;
   readonly value: number;
-  /** A short note under the number, shown as a small pill. */
+  /** A short note beside the number, shown as a small pill (the reference's "+9%"). */
   readonly hint?: string;
   readonly tone?: StatTone;
 }
@@ -54,19 +55,21 @@ export interface StatItem {
 /** Key numbers in one bordered card, divided by thin rules. */
 export function StatStrip({ items }: { readonly items: readonly StatItem[] }) {
   return (
-    <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-stroke-subtle bg-surface lg:grid-cols-5">
+    <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-stroke-subtle bg-surface lg:grid-cols-5">
       {items.map((item, i) => (
         <div
           key={item.label}
-          className={`flex flex-col gap-1 p-5 ${i > 0 ? 'border-t border-stroke-subtle lg:border-s lg:border-t-0' : ''} ${i % 2 === 1 ? 'border-s border-stroke-subtle lg:border-s' : ''}`}
+          className={`flex flex-col gap-2 px-5 py-4 ${i > 0 ? 'border-t border-stroke-subtle lg:border-s lg:border-t-0' : ''} ${i % 2 === 1 ? 'border-s border-stroke-subtle' : ''}`}
         >
-          <dt className="type-body-md text-text-secondary">{item.label}</dt>
-          <dd className={`type-display-sm tabular ${TONE_TEXT[item.tone ?? 'neutral']}`}>
-            <Num value={item.value} />
-          </dd>
-          {item.hint ? (
-            <dd className={`mt-1 w-fit rounded-pill px-2.5 py-0.5 type-label-md ${TONE_PILL[item.tone ?? 'neutral']}`}>{item.hint}</dd>
-          ) : null}
+          <dt className="text-[13px] text-text-secondary">{item.label}</dt>
+          <div className="flex items-center gap-2">
+            <dd className={`type-display-sm tabular leading-none ${TONE_TEXT[item.tone ?? 'neutral']}`}>
+              <Num value={item.value} />
+            </dd>
+            {item.hint ? (
+              <dd className={`rounded-[6px] px-1.5 py-0.5 text-[12px] font-medium leading-4 ${TONE_PILL[item.tone ?? 'neutral']}`}>{item.hint}</dd>
+            ) : null}
+          </div>
         </div>
       ))}
     </dl>
@@ -89,15 +92,15 @@ export function Panel({
   readonly flush?: boolean;
 }) {
   return (
-    <section className="flex flex-col overflow-hidden rounded-2xl border border-stroke-subtle bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stroke-subtle px-5 py-4">
+    <section className="flex flex-col overflow-hidden rounded-xl border border-stroke-subtle bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stroke-subtle px-5 py-3.5">
         <div className="min-w-0">
           <h2 className="type-heading-sm text-text-primary">{title}</h2>
-          {description ? <p className="type-body-md mt-0.5 text-text-secondary">{description}</p> : null}
+          {description ? <p className="mt-0.5 type-body-md text-text-secondary">{description}</p> : null}
         </div>
         {actions}
       </div>
-      <div className={flush ? '' : 'p-5'}>{children}</div>
+      <div className={flush ? '' : 'p-4'}>{children}</div>
     </section>
   );
 }

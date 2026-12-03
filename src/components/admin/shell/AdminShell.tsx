@@ -2,19 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowLeft, Bell, Building2, ChevronsLeft, ChevronsRight, Cpu, Database, Globe, Inbox, Landmark,
-  LayoutDashboard, LogOut, Menu, MessageSquare, MessageSquareWarning, Scale, Search, ShieldCheck, Users, X,
+  Bell, Building2, ChevronRight, ChevronsLeft, ChevronsRight, Cpu, Database, Globe, Inbox, Landmark,
+  LayoutDashboard, LogOut, Menu, MessageSquare, MessageSquareWarning, Scale, Search, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 
 /**
- * The Administration shell: a grouped sidebar, a top bar and a page-jump search.
- *
- * It replaces the citizen sidebar plus the long strip of tabs that every admin
- * page used to repeat. Palette is the Nagorik Shathi web's: deep blue for the
- * active item and primary buttons, sun yellow for markers and counts, cream
- * behind white panels.
+ * The Administration shell, at the reference admin's proportions: a 248 px
+ * sidebar (brand card, search, grouped menu, bottom card), a white panel with the
+ * page title in its top bar. Colours are the Nagorik Shathi web's: deep blue,
+ * sun yellow, cream. Sizes come from the `.admin-ui` scale in globals.css.
  */
 
 const ICONS = {
@@ -38,6 +36,8 @@ export interface ShellNavItem {
   readonly href: string;
   readonly label: string;
   readonly icon: NavIcon;
+  /** A small count shown at the end of the row (items waiting). */
+  readonly badge?: number;
 }
 export interface ShellNavGroup {
   readonly label: string;
@@ -54,6 +54,7 @@ export interface ShellLabels {
   readonly openMenu: string;
   readonly close: string;
   readonly back: string;
+  readonly backHint: string;
   readonly signOut: string;
   readonly signOutFailed: string;
   readonly bell: string;
@@ -61,7 +62,8 @@ export interface ShellLabels {
   readonly skip: string;
 }
 
-const RING = 'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2';
+const RING = 'focus-visible:outline-2 focus-visible:outline-stroke-focus focus-visible:outline-offset-2';
+const ICON_BUTTON = `relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stroke-default bg-surface text-text-secondary hover:bg-surface-sunken ${RING}`;
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -107,10 +109,8 @@ export function AdminShell({
   const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
   const current = groups.flatMap((g) => g.items).filter((i) => isActive(i.href)).sort((a, b) => b.href.length - a.href.length)[0];
 
-  // Close the drawer whenever the page changes.
   useEffect(() => setDrawer(false), [pathname]);
 
-  // Ctrl/⌘ + K opens the page search from anywhere.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -124,7 +124,7 @@ export function AdminShell({
   }, []);
 
   return (
-    <div className="flex min-h-screen gap-3 bg-canvas p-3">
+    <div className="admin-ui flex min-h-screen gap-3 bg-canvas p-3">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
@@ -134,13 +134,14 @@ export function AdminShell({
 
       {/* ------------------------------------------------ desktop sidebar */}
       <aside
-        className={`sticky top-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col rounded-2xl border border-stroke-subtle bg-surface shadow-elev-1 transition-[width] duration-moderate xl:flex ${collapsed ? 'w-[4.75rem]' : 'w-72'}`}
+        className={`sticky top-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col rounded-[14px] border border-stroke-subtle bg-ramp-neutral-50 transition-[width] duration-moderate xl:flex ${collapsed ? 'w-[4.5rem]' : 'w-[15.5rem]'}`}
       >
         <SidebarBody
           groups={groups}
           labels={labels}
           collapsed={collapsed}
           isActive={isActive}
+          bellCount={bellCount}
           onToggle={() => setCollapsed((c) => !c)}
           onSearch={() => setPalette(true)}
         />
@@ -150,20 +151,14 @@ export function AdminShell({
       {drawer ? (
         <div className="fixed inset-0 z-50 xl:hidden">
           <button type="button" aria-label={labels.close} className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} />
-          <aside className="relative flex h-full w-80 max-w-[85vw] flex-col bg-surface shadow-elev-4">
-            <button
-              type="button"
-              aria-label={labels.close}
-              onClick={() => setDrawer(false)}
-              className={`absolute end-3 top-3 flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-sunken ${RING}`}
-            >
-              <X size={20} className="icon" aria-hidden="true" />
-            </button>
+          <aside className="relative flex h-full w-[17rem] max-w-[85vw] flex-col bg-ramp-neutral-50 shadow-elev-4">
             <SidebarBody
               groups={groups}
               labels={labels}
               collapsed={false}
               isActive={isActive}
+              bellCount={bellCount}
+              onClose={() => setDrawer(false)}
               onSearch={() => {
                 setDrawer(false);
                 setPalette(true);
@@ -174,49 +169,40 @@ export function AdminShell({
       ) : null}
 
       {/* ------------------------------------------------------- main panel */}
-      <div className="flex min-w-0 flex-1 flex-col rounded-2xl border border-stroke-subtle bg-surface shadow-elev-1">
-        <header className="flex min-h-16 items-center justify-between gap-3 border-b border-stroke-subtle px-4 md:px-6">
+      <div className="flex min-w-0 flex-1 flex-col rounded-[14px] border border-stroke-subtle bg-surface">
+        <header className="flex h-[3.75rem] shrink-0 items-center justify-between gap-3 border-b border-stroke-subtle px-5 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              aria-label={labels.openMenu}
-              onClick={() => setDrawer(true)}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stroke-subtle hover:bg-surface-sunken xl:hidden ${RING}`}
-            >
-              <Menu size={20} className="icon" aria-hidden="true" />
+            <button type="button" aria-label={labels.openMenu} onClick={() => setDrawer(true)} className={`${ICON_BUTTON} xl:hidden`}>
+              <Menu size={18} className="icon" aria-hidden="true" />
             </button>
-            <p className="min-w-0 truncate type-label-lg text-text-secondary">
-              {labels.brand} <span aria-hidden="true">/</span> <span className="text-text-primary">{current?.label ?? labels.brandSub}</span>
-            </p>
+            <p className="min-w-0 truncate type-heading-lg text-text-primary">{current?.label ?? labels.brandSub}</p>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               href="/admin/moderation"
               aria-label={bellCount > 0 ? labels.bell.replace('{n}', String(bellCount)) : labels.bellNone}
-              className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stroke-subtle hover:bg-surface-sunken ${RING}`}
+              className={ICON_BUTTON}
             >
-              <Bell size={20} className="icon" aria-hidden="true" />
+              <Bell size={18} className="icon" aria-hidden="true" />
               {bellCount > 0 ? (
-                <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-sun px-1 type-caption tabular text-ramp-neutral-900">
+                <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-brand px-1 text-[10px] font-semibold leading-none tabular text-text-on-brand">
                   {bellCount > 99 ? '99+' : bellCount}
                 </span>
               ) : null}
             </Link>
             <LocaleSwitcher compact />
-            <div className="hidden items-center gap-2 rounded-pill border border-stroke-subtle py-1 pe-4 ps-1 lg:flex">
-              <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-brand type-label-md text-text-on-brand">
+            <div className="hidden h-9 items-center gap-2 rounded-lg border border-stroke-default ps-1 pe-3 lg:flex">
+              <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-md bg-surface-brand text-[11px] font-semibold text-text-on-brand">
                 {initials(user.name)}
               </span>
-              <span className="min-w-0 leading-tight">
-                <span className="block max-w-40 truncate type-label-md text-text-primary">{user.name}</span>
-                <span className="block type-caption text-text-secondary">{user.roleLabel}</span>
-              </span>
+              <span className="max-w-36 truncate text-[13px] font-medium text-text-primary">{user.name}</span>
+              <span className="rounded-[6px] bg-surface-sunken px-1.5 py-0.5 text-[11px] font-medium text-text-secondary">{user.roleLabel}</span>
             </div>
           </div>
         </header>
 
-        <main id="main" className="min-w-0 flex-1 p-4 md:p-8">
+        <main id="main" className="min-w-0 flex-1 p-5 md:p-6">
           {children}
         </main>
       </div>
@@ -233,36 +219,55 @@ function SidebarBody({
   labels,
   collapsed,
   isActive,
+  bellCount,
   onToggle,
+  onClose,
   onSearch,
 }: {
   readonly groups: readonly ShellNavGroup[];
   readonly labels: ShellLabels;
   readonly collapsed: boolean;
   readonly isActive: (href: string) => boolean;
+  readonly bellCount: number;
   readonly onToggle?: () => void;
+  readonly onClose?: () => void;
   readonly onSearch: () => void;
 }) {
   const { signOut, pending, failed } = useSignOut();
+  const row = `flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] font-medium ${collapsed ? 'justify-center' : ''} ${RING}`;
 
   return (
     <>
-      <div className="flex items-center gap-2 p-3">
-        <Link
-          href="/admin"
-          className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-stroke-subtle p-2 shadow-elev-1 hover:bg-surface-sunken ${RING}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="" className="h-10 w-10 shrink-0 rounded-lg object-contain" />
-          {!collapsed ? (
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate type-label-lg text-text-primary">{labels.brand}</span>
-              <span className="block truncate type-caption text-text-secondary">{labels.brandSub}</span>
-            </span>
-          ) : (
-            <span className="sr-only">{labels.brand}</span>
-          )}
-        </Link>
+      <div className="p-3 pb-2">
+        <div className="flex items-center gap-2 rounded-[10px] border border-stroke-subtle bg-surface p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+          <Link href="/admin" className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-md ${RING}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.png" alt="" className="h-8 w-8 shrink-0 rounded-lg bg-surface-brand-subtle object-contain p-0.5" />
+            {!collapsed ? (
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-[14px] font-semibold text-text-primary">{labels.brand}</span>
+                <span className="block truncate text-[12px] text-text-secondary">{labels.brandSub}</span>
+              </span>
+            ) : (
+              <span className="sr-only">{labels.brand}</span>
+            )}
+          </Link>
+          {onClose ? (
+            <button type="button" onClick={onClose} aria-label={labels.close} className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-surface-sunken ${RING}`}>
+              <X size={16} className="icon" aria-hidden="true" />
+            </button>
+          ) : null}
+          {onToggle && !collapsed ? (
+            <button type="button" onClick={onToggle} aria-label={labels.collapse} className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-surface-sunken ${RING}`}>
+              <ChevronsLeft size={16} className="icon" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+        {onToggle && collapsed ? (
+          <button type="button" onClick={onToggle} aria-label={labels.expand} className={`mt-2 flex h-8 w-full items-center justify-center rounded-lg text-text-secondary hover:bg-surface-sunken ${RING}`}>
+            <ChevronsRight size={16} className="icon" aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
 
       <div className="px-3">
@@ -270,43 +275,56 @@ function SidebarBody({
           type="button"
           onClick={onSearch}
           aria-label={labels.search}
-          className={`flex min-h-11 w-full items-center gap-2 rounded-xl bg-surface-sunken px-3 type-body-md text-text-secondary hover:bg-ramp-neutral-100 ${collapsed ? 'justify-center' : ''} ${RING}`}
+          className={`flex h-9 w-full items-center gap-2 rounded-lg bg-ramp-neutral-100 px-3 text-[13px] text-text-tertiary hover:bg-ramp-neutral-200 ${collapsed ? 'justify-center px-0' : ''} ${RING}`}
         >
-          <Search size={18} className="icon shrink-0" aria-hidden="true" />
+          <Search size={16} className="icon shrink-0" aria-hidden="true" />
           {!collapsed ? (
             <>
               <span className="min-w-0 flex-1 truncate text-start">{labels.search}</span>
-              <kbd className="rounded-md border border-stroke-subtle bg-surface px-1.5 type-caption">Ctrl K</kbd>
+              <kbd className="rounded-[5px] bg-surface px-1.5 text-[11px] font-medium text-text-secondary shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">Ctrl</kbd>
+              <kbd className="rounded-[5px] bg-surface px-1.5 text-[11px] font-medium text-text-secondary shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">K</kbd>
             </>
           ) : null}
         </button>
       </div>
 
-      <nav aria-label={labels.brandSub} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <nav aria-label={labels.brandSub} className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {groups.map((group) => (
-          <div key={group.label} className="mt-4 first:mt-0">
+          <div key={group.label} className="mt-5 first:mt-0">
             {!collapsed ? (
-              <p className="px-3 pb-1 type-label-md text-text-tertiary">{group.label}</p>
+              <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-text-tertiary">{group.label}</p>
             ) : (
-              <hr className="mx-3 mb-2 border-stroke-subtle" />
+              <hr className="mx-2 mb-2 border-stroke-subtle" />
             )}
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-0.5">
               {group.items.map((item) => {
                 const Icon = ICONS[item.icon];
                 const active = isActive(item.href);
+                const badge = item.href === '/admin/moderation' ? bellCount : (item.badge ?? 0);
                 return (
                   <li key={item.href} className="relative">
-                    {active ? <span aria-hidden="true" className="absolute -start-3 top-2 h-7 w-1 rounded-e-full bg-accent-sun" /> : null}
+                    {active ? <span aria-hidden="true" className="absolute -start-3 top-2 h-5 w-[3px] rounded-e-full bg-surface-brand" /> : null}
                     <Link
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       title={collapsed ? item.label : undefined}
-                      className={`flex min-h-11 items-center gap-3 rounded-xl px-3 type-label-lg transition-colors duration-fast ${collapsed ? 'justify-center' : ''} ${
-                        active ? 'bg-surface-brand text-text-on-brand shadow-elev-1' : 'text-text-secondary hover:bg-surface-sunken hover:text-text-primary'
-                      } ${RING}`}
+                      className={`${row} ${
+                        active
+                          ? 'bg-surface font-semibold text-text-primary shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)]'
+                          : 'text-text-secondary hover:bg-ramp-neutral-100 hover:text-text-primary'
+                      }`}
                     >
-                      <Icon size={20} className="icon shrink-0" aria-hidden="true" />
-                      {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : <span className="sr-only">{item.label}</span>}
+                      <Icon size={16} className="icon shrink-0" aria-hidden="true" />
+                      {!collapsed ? (
+                        <>
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                          {badge > 0 ? (
+                            <span className="rounded-[6px] bg-ramp-neutral-200 px-1.5 text-[11px] font-medium leading-5 tabular text-text-secondary">{badge}</span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span className="sr-only">{item.label}</span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -316,42 +334,44 @@ function SidebarBody({
         ))}
       </nav>
 
-      <div className="flex flex-col gap-1 border-t border-stroke-subtle p-3">
-        <Link
-          href="/nagorik-shathi"
-          title={collapsed ? labels.back : undefined}
-          className={`flex min-h-11 items-center gap-3 rounded-xl px-3 type-label-lg text-text-secondary hover:bg-surface-sunken ${collapsed ? 'justify-center' : ''} ${RING}`}
-        >
-          <ArrowLeft size={20} className="icon shrink-0" aria-hidden="true" />
-          {!collapsed ? <span className="truncate">{labels.back}</span> : <span className="sr-only">{labels.back}</span>}
-        </Link>
+      <div className="flex flex-col gap-1 p-3">
         <button
           type="button"
           onClick={() => void signOut()}
           disabled={pending}
           title={collapsed ? labels.signOut : undefined}
-          className={`flex min-h-11 items-center gap-3 rounded-xl px-3 type-label-lg text-text-secondary hover:bg-surface-sunken disabled:opacity-60 ${collapsed ? 'justify-center' : ''} ${RING}`}
+          className={`${row} text-text-secondary hover:bg-ramp-neutral-100 hover:text-text-primary disabled:opacity-60`}
         >
-          <LogOut size={20} className="icon shrink-0" aria-hidden="true" />
+          <LogOut size={16} className="icon shrink-0" aria-hidden="true" />
           {!collapsed ? <span className="truncate">{labels.signOut}</span> : <span className="sr-only">{labels.signOut}</span>}
         </button>
         {failed ? (
-          <p role="alert" className="px-3 type-caption text-text-error">
+          <p role="alert" className="px-2.5 text-[12px] text-text-error">
             {labels.signOutFailed}
           </p>
         ) : null}
-      </div>
 
-      {onToggle ? (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={collapsed ? labels.expand : labels.collapse}
-          className={`absolute -end-3 top-9 hidden h-7 w-7 items-center justify-center rounded-full border border-stroke-subtle bg-surface text-text-secondary shadow-elev-1 hover:bg-surface-sunken xl:flex ${RING}`}
+        <Link
+          href="/nagorik-shathi"
+          title={collapsed ? labels.back : undefined}
+          className={`mt-1 flex items-center gap-2.5 rounded-[10px] border border-stroke-subtle bg-surface p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-surface-sunken ${collapsed ? 'justify-center' : ''} ${RING}`}
         >
-          {collapsed ? <ChevronsRight size={16} className="icon" aria-hidden="true" /> : <ChevronsLeft size={16} className="icon" aria-hidden="true" />}
-        </button>
-      ) : null}
+          <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-sun text-ramp-neutral-900">
+            <Sparkles size={16} className="icon" />
+          </span>
+          {!collapsed ? (
+            <>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-[13px] font-semibold text-text-primary">{labels.back}</span>
+                <span className="block truncate text-[12px] text-text-secondary">{labels.backHint}</span>
+              </span>
+              <ChevronRight size={16} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
+            </>
+          ) : (
+            <span className="sr-only">{labels.back}</span>
+          )}
+        </Link>
+      </div>
     </>
   );
 }
@@ -401,10 +421,10 @@ function CommandPalette({
         if (event.target === ref.current) onClose();
       }}
       aria-label={labels.search}
-      className="m-auto mt-[12vh] w-[min(36rem,92vw)] rounded-2xl border border-stroke-subtle bg-surface p-0 shadow-elev-4 backdrop:bg-black/50"
+      className="admin-ui m-auto mt-[12vh] w-[min(34rem,92vw)] rounded-xl border border-stroke-subtle bg-surface p-0 shadow-elev-4 backdrop:bg-black/40"
     >
       <div className="flex items-center gap-3 border-b border-stroke-subtle px-4">
-        <Search size={20} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
+        <Search size={16} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
         <input
           autoFocus
           value={query}
@@ -426,15 +446,15 @@ function CommandPalette({
           }}
           placeholder={labels.searchPlaceholder}
           aria-label={labels.search}
-          className="min-h-14 min-w-0 flex-1 bg-transparent type-body-lg text-text-primary placeholder:text-text-tertiary focus:outline-none"
+          className="h-12 min-w-0 flex-1 bg-transparent text-[14px] text-text-primary placeholder:text-text-tertiary focus:outline-none"
         />
-        <button type="button" onClick={onClose} aria-label={labels.close} className={`flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-sunken ${RING}`}>
-          <X size={18} className="icon" aria-hidden="true" />
+        <button type="button" onClick={onClose} aria-label={labels.close} className={`flex h-7 w-7 items-center justify-center rounded-md hover:bg-surface-sunken ${RING}`}>
+          <X size={16} className="icon" aria-hidden="true" />
         </button>
       </div>
-      <ul className="max-h-[50vh] overflow-y-auto p-2" role="listbox" aria-label={labels.search}>
+      <ul className="max-h-[50vh] overflow-y-auto p-1.5" role="listbox" aria-label={labels.search}>
         {results.length === 0 ? (
-          <li className="px-3 py-6 text-center type-body-md text-text-secondary">{labels.noResults}</li>
+          <li className="px-3 py-6 text-center text-[13px] text-text-secondary">{labels.noResults}</li>
         ) : (
           results.map((item, i) => {
             const Icon = ICONS[item.icon];
@@ -444,11 +464,11 @@ function CommandPalette({
                   type="button"
                   onClick={() => go(item.href)}
                   onMouseEnter={() => setIndex(i)}
-                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-start type-label-lg ${i === index ? 'bg-surface-brand text-text-on-brand' : 'text-text-primary'} ${RING}`}
+                  className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-[14px] font-medium ${i === index ? 'bg-surface-brand text-text-on-brand' : 'text-text-primary'} ${RING}`}
                 >
-                  <Icon size={20} className="icon shrink-0" aria-hidden="true" />
+                  <Icon size={16} className="icon shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  <span className={`type-caption ${i === index ? 'text-text-on-brand' : 'text-text-tertiary'}`}>{item.group}</span>
+                  <span className={`text-[12px] ${i === index ? 'text-text-on-brand' : 'text-text-tertiary'}`}>{item.group}</span>
                 </button>
               </li>
             );

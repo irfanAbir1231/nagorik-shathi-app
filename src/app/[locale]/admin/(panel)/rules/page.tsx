@@ -12,6 +12,7 @@ import { Badge } from '@/components/primitives/Chip';
 import { Banner } from '@/components/primitives/Banner';
 import { Link } from '@/i18n/navigation';
 import { formatDate } from '@/lib/format/dates';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /**
  * Rule inspector — PRD §Feature 20 ("Update Rules") and §77 ("Rule Management").
@@ -50,9 +51,7 @@ export default async function AdminRulesPage({ params }: { params: Promise<{ loc
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('rules')}</h1>
-      </header>
+      <AdminPageHeader title={t('rules')} />
 
       <Banner tone="info" statusWord={tc('appName')}>
         {bn

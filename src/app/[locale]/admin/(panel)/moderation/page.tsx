@@ -6,6 +6,7 @@ import { feedback, users, opportunities, aiLogs, knowledgeReviews } from '@/lib/
 import { getFullSession, isStaff, canApproveChanges } from '@/lib/http/session';
 import { ModerationQueue } from '@/components/admin/ModerationQueue';
 import { listPendingIssues } from '@/modules/issues/issue.service';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /**
  * Review queue — the human gate PRD §34 requires.
@@ -60,9 +61,7 @@ export default async function AdminModerationPage({ params }: { params: Promise<
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('moderation')}</h1>
-      </header>
+      <AdminPageHeader title={t('moderation')} />
 
       <ModerationQueue
         feedbackItems={items.map((item) => ({

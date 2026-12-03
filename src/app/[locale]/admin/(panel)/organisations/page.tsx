@@ -8,6 +8,7 @@ import { getFullSession, isStaff } from '@/lib/http/session';
 import { Card } from '@/components/primitives/Card';
 import { Badge, VerificationBadge } from '@/components/primitives/Chip';
 import { Num } from '@/components/primitives/Money';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /** Organisation register — PRD §Feature 20 ("Manage Organizations"). */
 export default async function AdminOrganisationsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -32,12 +33,7 @@ export default async function AdminOrganisationsPage({ params }: { params: Promi
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('organizations')}</h1>
-        <p className="type-body-md mt-1 text-text-secondary">
-          <Num value={rows.length} />
-        </p>
-      </header>
+      <AdminPageHeader title={t('organizations')} description={<><Num value={rows.length} /></>} />
 
       <ul className="flex flex-col gap-3">
         {rows.map(({ organization, programmeCount }) => (

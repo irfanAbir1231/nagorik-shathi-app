@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/primitives/States';
 import { Link } from '@/i18n/navigation';
 import { formatTimeAgo } from '@/lib/format/dates';
 import { cn } from '@/lib/utils/cn';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 const TAB_KEY: Record<CandidateStatus, string> = {
   pending: 'tabPending',
@@ -46,10 +47,7 @@ export default async function CandidatesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="type-heading-lg text-text-primary">{p('candidates.title')}</h1>
-        <p className="type-body-md text-text-secondary">{p('candidates.intro')}</p>
-      </header>
+      <AdminPageHeader title={p('candidates.title')} description={p('candidates.intro')} />
 
       <Card padding="default">
         <SubmitLinkForm />

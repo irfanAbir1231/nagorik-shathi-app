@@ -7,7 +7,9 @@ import { CIVIC_ROLES, USER_ROLES, USER_STATUSES } from '@/lib/domain/enums';
 import { DISTRICTS } from '@/lib/domain/geography';
 import { NativeSelect } from '@/components/admin/AdminFields';
 import { AdminPageHeader } from '@/components/admin/AdminPage';
-import { Badge } from '@/components/primitives/Chip';
+import {
+  StatusPill, pagerActive, pagerButton, primaryButton, tableCell, tableHeadCell, toolbarSearch, toolbarSelect,
+} from '@/components/admin/adminUi';
 import { EmptyState } from '@/components/primitives/States';
 import { Link } from '@/i18n/navigation';
 import { formatTimeAgo } from '@/lib/format/dates';
@@ -55,70 +57,57 @@ export default async function AdminUsersPage({
 
   const first = result.total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
   const last = Math.min(result.total, result.page * result.pageSize);
-  const pagerLink =
-    'flex h-10 min-w-10 items-center justify-center rounded-xl border border-stroke-subtle px-2 type-label-md tabular text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2';
-  const pagerOff = 'flex h-10 min-w-10 items-center justify-center rounded-xl border border-stroke-subtle px-2 text-text-disabled opacity-40';
+  const pagerOff = `${pagerButton} pointer-events-none opacity-40`;
   const activeFilters = Object.keys(flat).filter((k) => !['q', 'sort', 'page'].includes(k)).length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <AdminPageHeader title={t('users')} description={p('users.intro')} />
-
-      <div className="flex flex-wrap gap-2">
-        {USER_ROLES.filter((r) => result.roleCounts[r]).map((role) => (
-          <Badge key={role} tone={role === 'citizen' ? 'neutral' : 'brand'}>
-            {p(`role.${role}`)}: {result.roleCounts[role]}
-          </Badge>
-        ))}
-      </div>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        title={t('users')}
+        description={p('users.intro')}
+        actions={
+          <div className="flex flex-wrap gap-1.5">
+            {USER_ROLES.filter((r) => result.roleCounts[r]).map((role) => (
+              <StatusPill key={role} tone={role === 'citizen' ? 'neutral' : 'brand'}>
+                {p(`role.${role}`)}: {result.roleCounts[role]}
+              </StatusPill>
+            ))}
+          </div>
+        }
+      />
 
       {/* ---------------------------------------------------------- toolbar */}
       <form method="get" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="relative min-w-56 flex-1 sm:max-w-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative w-full min-w-48 sm:w-72">
             <span className="sr-only">{p('users.search')}</span>
-            <Search size={18} className="icon pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-            <input
-              name="q"
-              type="search"
-              defaultValue={flat.q ?? ''}
-              placeholder={p('users.search')}
-              className="min-h-11 w-full rounded-pill border border-stroke-default bg-surface ps-11 pe-4 type-body-md text-text-primary placeholder:text-text-tertiary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-            />
+            <Search size={15} className="icon pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+            <input name="q" type="search" defaultValue={flat.q ?? ''} placeholder={p('users.search')} className={toolbarSearch} />
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center">
             <span className="sr-only">{p('users.sort')}</span>
-            <select
-              name="sort"
-              defaultValue={flat.sort ?? 'newest'}
-              className="min-h-11 rounded-pill border border-stroke-default bg-surface px-4 type-label-md text-text-primary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-            >
+            <select name="sort" defaultValue={flat.sort ?? 'newest'} className={toolbarSelect}>
               <option value="newest">{p('users.sortNewest')}</option>
               <option value="oldest">{p('users.sortOldest')}</option>
               <option value="name">{p('users.sortName')}</option>
               <option value="last_active">{p('users.sortLastActive')}</option>
             </select>
           </label>
-          <button
-            type="submit"
-            className="inline-flex min-h-11 items-center rounded-pill bg-surface-brand px-6 type-label-md text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus"
-          >
-            {p('users.apply')}
-          </button>
+          <button type="submit" className={primaryButton}>{p('users.apply')}</button>
           {Object.keys(flat).length > 0 ? (
-            <Link href="/admin/users" className="inline-flex min-h-11 items-center px-3 type-label-md text-text-link underline">
+            <Link href="/admin/users" className="inline-flex h-9 items-center px-2 text-[13px] font-medium text-text-link underline">
               {p('users.clear')}
             </Link>
           ) : null}
         </div>
 
-        <details className="group rounded-2xl border border-stroke-subtle bg-surface" open={activeFilters > 0}>
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 type-label-lg text-text-primary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2">
-            <SlidersHorizontal size={18} className="icon" aria-hidden="true" />
+        <details className="group rounded-xl border border-stroke-subtle bg-surface" open={activeFilters > 0}>
+          <summary className="flex h-10 cursor-pointer list-none items-center gap-2 px-4 text-[13px] font-medium text-text-primary focus-visible:outline-2 focus-visible:outline-stroke-focus">
+            <SlidersHorizontal size={15} className="icon" aria-hidden="true" />
             {t('tableFilters')}
-            {activeFilters > 0 ? <Badge tone="brand">{activeFilters}</Badge> : null}
+            {activeFilters > 0 ? <StatusPill tone="brand">{activeFilters}</StatusPill> : null}
           </summary>
-          <div className="grid grid-cols-1 gap-3 border-t border-stroke-subtle p-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 border-t border-stroke-subtle p-4 sm:grid-cols-2 lg:grid-cols-4">
             <NativeSelect id="role" name="role" label={p('users.role')} defaultValue={flat.role ?? ''}
               options={[any, ...USER_ROLES.map((r) => ({ value: r, label: p(`role.${r}`) }))]} />
             <NativeSelect id="status" name="status" label={p('users.status')} defaultValue={flat.status ?? ''}
@@ -141,53 +130,53 @@ export default async function AdminUsersPage({
       {result.items.length === 0 ? (
         <EmptyState title={p('users.empty')} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-stroke-subtle">
-          <table className="w-full min-w-[56rem] border-collapse text-start">
-            <thead className="bg-surface-sunken">
-              <tr className="type-label-md text-text-secondary">
-                <th scope="col" className="px-5 py-3 text-start font-medium">{t('colName')}</th>
-                <th scope="col" className="px-3 py-3 text-start font-medium">{t('colRole')}</th>
-                <th scope="col" className="px-3 py-3 text-start font-medium">{t('colStatus')}</th>
-                <th scope="col" className="px-3 py-3 text-start font-medium">{t('colDistrict')}</th>
-                <th scope="col" className="px-3 py-3 text-start font-medium">{t('colPlatform')}</th>
-                <th scope="col" className="px-3 py-3 text-start font-medium">{t('colLastActive')}</th>
-                <th scope="col" className="px-5 py-3 text-start font-medium">{t('colJoined')}</th>
+        <div className="overflow-x-auto rounded-xl border border-stroke-subtle">
+          <table className="w-full min-w-[52rem] border-collapse text-start">
+            <thead className="bg-ramp-neutral-50">
+              <tr>
+                <th scope="col" className={tableHeadCell}>{t('colName')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colRole')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colStatus')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colDistrict')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colPlatform')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colLastActive')}</th>
+                <th scope="col" className={tableHeadCell}>{t('colJoined')}</th>
               </tr>
             </thead>
             <tbody>
               {result.items.map((user) => (
-                <tr key={user.id} className="border-t border-stroke-subtle align-middle hover:bg-surface-sunken/60">
-                  <td className="px-5 py-4">
-                    <Link href={`/admin/users/${user.id}`} className="type-label-lg text-text-link underline">
+                <tr key={user.id} className="border-t border-stroke-subtle align-middle hover:bg-ramp-neutral-50">
+                  <td className={tableCell}>
+                    <Link href={`/admin/users/${user.id}`} className="text-[13px] font-medium text-text-primary hover:underline">
                       {user.name}
                     </Link>
-                    <p className="type-caption mt-0.5 tabular text-text-secondary">{user.phoneMasked}</p>
+                    <p className="mt-0.5 text-[12px] tabular text-text-secondary">{user.phoneMasked}</p>
                   </td>
-                  <td className="px-3 py-4"><Badge tone={user.role === 'citizen' ? 'neutral' : 'brand'}>{p(`role.${user.role}`)}</Badge></td>
-                  <td className="px-3 py-4">
-                    <Badge tone={user.status === 'active' ? 'success' : user.status === 'suspended' ? 'warning' : 'error'}>
+                  <td className={tableCell}><StatusPill tone={user.role === 'citizen' ? 'neutral' : 'brand'}>{p(`role.${user.role}`)}</StatusPill></td>
+                  <td className={tableCell}>
+                    <StatusPill tone={user.status === 'active' ? 'success' : user.status === 'suspended' ? 'warning' : 'error'}>
                       {p(`status.${user.status}`)}
-                    </Badge>
+                    </StatusPill>
                   </td>
-                  <td className="px-3 py-4 type-body-md text-text-secondary">{districtName(user.district)}</td>
-                  <td className="px-3 py-4">
+                  <td className={`${tableCell} text-text-secondary`}>{districtName(user.district)}</td>
+                  <td className={tableCell}>
                     <span className="flex items-center gap-3 text-text-secondary">
                       {user.platforms.includes('mobile') ? (
-                        <span className="inline-flex items-center gap-1 type-caption">
-                          <Smartphone size={16} className="icon" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 text-[12px]">
+                          <Smartphone size={14} className="icon" aria-hidden="true" />
                           {p('platform.mobile')}
                         </span>
                       ) : null}
                       {user.platforms.includes('web') ? (
-                        <span className="inline-flex items-center gap-1 type-caption">
-                          <Globe size={16} className="icon" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 text-[12px]">
+                          <Globe size={14} className="icon" aria-hidden="true" />
                           {p('platform.web')}
                         </span>
                       ) : null}
                     </span>
                   </td>
-                  <td className="px-3 py-4 type-body-md text-text-secondary">{user.lastLoginAt ? formatTimeAgo(user.lastLoginAt, lang) : p('never')}</td>
-                  <td className="px-5 py-4 type-body-md text-text-secondary">{formatTimeAgo(user.createdAt, lang)}</td>
+                  <td className={`${tableCell} text-text-secondary`}>{user.lastLoginAt ? formatTimeAgo(user.lastLoginAt, lang) : p('never')}</td>
+                  <td className={`${tableCell} text-text-secondary`}>{formatTimeAgo(user.createdAt, lang)}</td>
                 </tr>
               ))}
             </tbody>
@@ -198,20 +187,20 @@ export default async function AdminUsersPage({
       {/* ----------------------------------------------------------- footer */}
       {result.total > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="type-body-md tabular text-text-secondary" aria-live="polite">
+          <p className="text-[13px] tabular text-text-secondary" aria-live="polite">
             {t('tableShowing', { from: first, to: last, total: result.total })}
           </p>
 
-          <nav className="flex flex-wrap items-center gap-1.5" aria-label={t('tableGoTo')}>
+          <nav className="flex flex-wrap items-center gap-1" aria-label={t('tableGoTo')}>
             {result.page > 1 ? (
               <>
-                <Link href={pageHref(1)} className={pagerLink} aria-label={t('tableFirst')}><ChevronsLeft size={16} className="icon" aria-hidden="true" /></Link>
-                <Link href={pageHref(result.page - 1)} className={pagerLink} aria-label={t('tablePrev')}><ChevronLeft size={16} className="icon" aria-hidden="true" /></Link>
+                <Link href={pageHref(1)} className={pagerButton} aria-label={t('tableFirst')}><ChevronsLeft size={14} className="icon" aria-hidden="true" /></Link>
+                <Link href={pageHref(result.page - 1)} className={pagerButton} aria-label={t('tablePrev')}><ChevronLeft size={14} className="icon" aria-hidden="true" /></Link>
               </>
             ) : (
               <>
-                <span className={pagerOff} aria-hidden="true"><ChevronsLeft size={16} className="icon" /></span>
-                <span className={pagerOff} aria-hidden="true"><ChevronLeft size={16} className="icon" /></span>
+                <span className={pagerOff} aria-hidden="true"><ChevronsLeft size={14} className="icon" /></span>
+                <span className={pagerOff} aria-hidden="true"><ChevronLeft size={14} className="icon" /></span>
               </>
             )}
             {pageWindow(result.page, pages).map((entry, i) =>
@@ -223,7 +212,7 @@ export default async function AdminUsersPage({
                   href={pageHref(entry)}
                   aria-label={t('tablePage', { page: entry })}
                   aria-current={entry === result.page ? 'page' : undefined}
-                  className={`${pagerLink} ${entry === result.page ? '!border-transparent !bg-surface-brand !text-text-on-brand' : ''}`}
+                  className={`${pagerButton} ${entry === result.page ? pagerActive : ''}`}
                 >
                   {entry}
                 </Link>
@@ -231,18 +220,18 @@ export default async function AdminUsersPage({
             )}
             {result.page < pages ? (
               <>
-                <Link href={pageHref(result.page + 1)} className={pagerLink} aria-label={t('tableNext')}><ChevronRight size={16} className="icon" aria-hidden="true" /></Link>
-                <Link href={pageHref(pages)} className={pagerLink} aria-label={t('tableLast')}><ChevronsRight size={16} className="icon" aria-hidden="true" /></Link>
+                <Link href={pageHref(result.page + 1)} className={pagerButton} aria-label={t('tableNext')}><ChevronRight size={14} className="icon" aria-hidden="true" /></Link>
+                <Link href={pageHref(pages)} className={pagerButton} aria-label={t('tableLast')}><ChevronsRight size={14} className="icon" aria-hidden="true" /></Link>
               </>
             ) : (
               <>
-                <span className={pagerOff} aria-hidden="true"><ChevronRight size={16} className="icon" /></span>
-                <span className={pagerOff} aria-hidden="true"><ChevronsRight size={16} className="icon" /></span>
+                <span className={pagerOff} aria-hidden="true"><ChevronRight size={14} className="icon" /></span>
+                <span className={pagerOff} aria-hidden="true"><ChevronsRight size={14} className="icon" /></span>
               </>
             )}
           </nav>
 
-          <form method="get" className="flex items-center gap-2 type-body-md text-text-secondary">
+          <form method="get" className="flex items-center gap-2 text-[13px] text-text-secondary">
             {Object.entries(flat)
               .filter(([k]) => k !== 'page')
               .map(([k, v]) => (
@@ -256,10 +245,10 @@ export default async function AdminUsersPage({
               min={1}
               max={pages}
               inputMode="numeric"
-              className="min-h-10 w-16 rounded-xl border border-stroke-default bg-surface px-3 text-center type-label-md tabular text-text-primary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+              className="h-8 w-14 rounded-lg border border-stroke-default bg-surface px-2 text-center text-[13px] tabular text-text-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
             />
-            <button type="submit" className="min-h-10 rounded-xl px-3 type-label-md text-text-link hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2">
-              {t('tableGo')}
+            <button type="submit" className="h-8 rounded-lg px-2 text-[13px] font-medium text-text-primary hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-stroke-focus">
+              {t('tableGo')} ›
             </button>
           </form>
         </div>

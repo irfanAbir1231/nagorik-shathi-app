@@ -5,6 +5,7 @@ import { getFullSession, isStaff } from '@/lib/http/session';
 import { verifyLedgerChain } from '@/modules/ledger/ledger.service';
 import { verifyAuditChain } from '@/modules/admin/admin.service';
 import { Card, Section } from '@/components/primitives/Card';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /**
  * SJ-13/14's payoff, made visible: walks both hash chains independently and
@@ -25,9 +26,7 @@ export default async function AdminLedgerPage({ params }: { params: Promise<{ lo
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('ledgerIntegrity')}</h1>
-      </header>
+      <AdminPageHeader title={t('ledgerIntegrity')} />
 
       <Section title={t('financialLedger')}>
         <IntegrityCard intact={ledger.intact} checked={ledger.checked} reason={ledger.reason} brokenAtId={ledger.brokenAtId} />

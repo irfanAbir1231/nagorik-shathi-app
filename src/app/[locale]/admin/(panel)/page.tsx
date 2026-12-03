@@ -51,7 +51,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
     analytics.knowledge.programmes === 0 ? 0 : Math.round((analytics.knowledge.verified / analytics.knowledge.programmes) * 100);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <AdminPageHeader
         title={t('overview')}
         description={
@@ -106,7 +106,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
         </Banner>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         <Panel title={`${t('programmes')} — ${bn ? 'অবস্থা' : 'health'}`}>
           <dl className="grid grid-cols-2 gap-3">
             <Stat icon={Database} label={t('organizations')} value={analytics.knowledge.organisations} />
@@ -140,11 +140,11 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
             </dl>
 
             <dl className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-surface-sunken px-4 py-3">
+              <div className="rounded-lg border border-stroke-subtle bg-ramp-neutral-50 px-3.5 py-2.5">
                 <dt className="type-caption text-text-secondary">{bn ? 'উৎস উদ্ধৃতির হার' : 'Citation coverage'}</dt>
                 <dd className="type-heading-sm tabular text-text-primary">{analytics.ai.citationCoverage}%</dd>
               </div>
-              <div className="rounded-xl bg-surface-sunken px-4 py-3">
+              <div className="rounded-lg border border-stroke-subtle bg-ramp-neutral-50 px-3.5 py-2.5">
                 <dt className="type-caption text-text-secondary">{bn ? 'গড় আস্থা' : 'Average confidence'}</dt>
                 <dd className="type-heading-sm tabular text-text-primary">{analytics.ai.avgConfidence}%</dd>
               </div>
@@ -250,7 +250,7 @@ function Stat({
             : 'text-text-primary';
 
   return (
-    <div className="rounded-xl bg-surface-sunken px-4 py-3">
+    <div className="rounded-lg border border-stroke-subtle bg-ramp-neutral-50 px-3.5 py-2.5">
       <dt className="type-caption flex items-center gap-1.5 text-text-secondary">
         <Icon size={16} className="icon shrink-0" aria-hidden="true" />
         <span className="min-w-0 truncate">{label}</span>

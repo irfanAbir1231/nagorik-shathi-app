@@ -27,6 +27,7 @@ const labels: ShellLabels = {
   openMenu: 'Open menu',
   close: 'Close',
   back: 'Back to Nagorik Shathi',
+  backHint: 'Open the citizen site',
   signOut: 'Sign out',
   signOutFailed: 'Could not sign out.',
   bell: '{n} waiting for review',

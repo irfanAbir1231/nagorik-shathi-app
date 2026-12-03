@@ -9,6 +9,7 @@ import { Badge } from '@/components/primitives/Chip';
 import { EmptyState } from '@/components/primitives/States';
 import { RefreshButton } from '@/components/admin/RefreshButton';
 import { formatTimeAgo } from '@/lib/format/dates';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /**
  * SJ-23/48's demo aid, made visible to staff: every message `SMS_PROVIDER=demo`
@@ -31,10 +32,7 @@ export default async function SmsOutboxPage({ params }: { params: Promise<{ loca
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="type-heading-lg text-text-primary">{t('smsOutbox')}</h1>
-        <RefreshButton />
-      </header>
+      <AdminPageHeader title={t('smsOutbox')} actions={<RefreshButton />} />
 
       {env.SMS_PROVIDER !== 'demo' ? (
         <Card padding="default">

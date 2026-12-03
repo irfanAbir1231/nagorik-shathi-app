@@ -829,3 +829,126 @@
     }
   }
 }
+
+/* ==========================================================================
+   ADMINISTRATION: a compact scale for a desktop staff tool.
+
+   The citizen site uses a large type scale, 48 dp targets and big corner radii
+   (BDS). Staff work in dense tables for hours on a desktop, so everything under
+   `.admin-ui` follows the reference admin design instead: 13-14 px text, 36 px
+   controls, 8-16 px corners. Unlayered on purpose: it must beat the Tailwind
+   utilities that the shared primitives carry. Bangla keeps +1 px, because
+   conjuncts do not resolve at the smallest Latin sizes (BDS 4.2).
+   ========================================================================== */
+.admin-ui {
+  font-size: 0.875rem;
+  letter-spacing: -0.006em;
+}
+.admin-ui .type-display-lg {
+  font-size: calc(1.75rem * var(--bds-text-scale));
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.admin-ui .type-display-sm {
+  font-size: calc(1.625rem * var(--bds-text-scale));
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.admin-ui .type-heading-lg {
+  font-size: calc(1.375rem * var(--bds-text-scale));
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.admin-ui .type-heading-md {
+  font-size: calc(1.0625rem * var(--bds-text-scale));
+  line-height: 1.35;
+  font-weight: 600;
+}
+.admin-ui .type-heading-sm {
+  font-size: calc(0.9375rem * var(--bds-text-scale));
+  line-height: 1.4;
+  font-weight: 600;
+}
+.admin-ui .type-body-lg {
+  font-size: calc(0.875rem * var(--bds-text-scale));
+  line-height: 1.5;
+}
+.admin-ui .type-body-md {
+  font-size: calc(0.8125rem * var(--bds-text-scale));
+  line-height: 1.5;
+}
+.admin-ui .type-label-lg {
+  font-size: calc(0.875rem * var(--bds-text-scale));
+  line-height: 1.3;
+  font-weight: 500;
+}
+.admin-ui .type-label-md {
+  font-size: calc(0.78125rem * var(--bds-text-scale));
+  line-height: 1.3;
+  font-weight: 500;
+}
+.admin-ui .type-caption {
+  font-size: calc(0.75rem * var(--bds-text-scale));
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.admin-ui .type-display-lg:lang(bn),
+.admin-ui .type-display-sm:lang(bn),
+.admin-ui .type-heading-lg:lang(bn),
+.admin-ui .type-heading-md:lang(bn),
+.admin-ui .type-heading-sm:lang(bn) {
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+.admin-ui .type-body-lg:lang(bn),
+.admin-ui .type-label-lg:lang(bn) {
+  font-size: calc(0.9375rem * var(--bds-text-scale));
+  line-height: 1.55;
+}
+.admin-ui .type-body-md:lang(bn),
+.admin-ui .type-label-md:lang(bn) {
+  font-size: calc(0.875rem * var(--bds-text-scale));
+  line-height: 1.55;
+}
+.admin-ui .type-caption:lang(bn) {
+  font-size: calc(0.8125rem * var(--bds-text-scale));
+  line-height: 1.5;
+}
+
+/* Controls: 36 px, not 48 */
+.admin-ui .min-h-10,
+.admin-ui .min-h-11,
+.admin-ui .min-h-12,
+.admin-ui .min-h-14,
+.admin-ui .min-h-16 {
+  min-height: 2.25rem;
+}
+.admin-ui .h-11,
+.admin-ui .h-12 {
+  height: 2.25rem;
+}
+.admin-ui .w-11,
+.admin-ui .w-12 {
+  width: 2.25rem;
+}
+
+/* Corners: 8 px controls, 12 px cards, 16 px panels */
+.admin-ui .rounded-sm {
+  border-radius: 6px;
+}
+.admin-ui .rounded-md,
+.admin-ui .rounded-pill {
+  border-radius: 8px;
+}
+.admin-ui .rounded-lg {
+  border-radius: 10px;
+}
+.admin-ui .rounded-xl {
+  border-radius: 12px;
+}
+.admin-ui .rounded-2xl {
+  border-radius: 16px;
+}

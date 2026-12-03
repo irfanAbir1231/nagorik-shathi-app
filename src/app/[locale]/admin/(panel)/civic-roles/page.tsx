@@ -9,6 +9,7 @@ import { listUnions } from '@/modules/identity/identity.service';
 import { CivicRoleAssignment } from '@/components/admin/CivicRoleAssignment';
 import { DonorOrgManager } from '@/components/admin/DonorOrgManager';
 import { Section } from '@/components/primitives/Card';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /** SJ-31–34 — assigning who holds which civic title, and for which place. */
 export default async function AdminCivicRolesPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -51,9 +52,7 @@ export default async function AdminCivicRolesPage({ params }: { params: Promise<
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('civicRoles')}</h1>
-      </header>
+      <AdminPageHeader title={t('civicRoles')} />
 
       <CivicRoleAssignment
         items={rows.map((r) => ({ ...r, phone: publicPhone(r.phone) }))}

@@ -5,6 +5,7 @@ import { db } from '@/lib/db/client';
 import { serviceSources } from '@/lib/db/schema';
 import { canApproveChanges, getFullSession, isStaff } from '@/lib/http/session';
 import { SourceManager } from '@/components/admin/SourceManager';
+import { AdminPageHeader } from '@/components/admin/AdminPage';
 
 /** Government sites the discovery job watches. */
 export default async function SourcesPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -20,10 +21,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="type-heading-lg text-text-primary">{p('sources.title')}</h1>
-        <p className="type-body-md text-text-secondary">{p('sources.intro')}</p>
-      </header>
+      <AdminPageHeader title={p('sources.title')} description={p('sources.intro')} />
       <SourceManager
         canManage={canApproveChanges(session.user.role)}
         sources={sources.map((s) => ({

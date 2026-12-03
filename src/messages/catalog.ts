@@ -1192,6 +1192,7 @@ export const catalog = {
   },
 
   admin: {
+    shellBackHint: ['নাগরিকদের সাইট খুলুন', 'Open the citizen site'],
     colProgramme: ['কর্মসূচি', 'Programme'],
     colCategory: ['বিভাগ', 'Category'],
     colStatus: ['অবস্থা', 'Status'],
