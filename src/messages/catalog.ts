@@ -196,6 +196,8 @@ export const catalog = {
     joinTitle: ['আমাদের সঙ্গে কাজ করুন', 'Work with us'],
     joinBody: ['যারা এই লক্ষ্যে বিশ্বাস করেন, সেই সহযোগী, স্বেচ্ছাসেবক ও সরকারি দপ্তরকে আমরা স্বাগত জানাই।', 'We welcome partners, volunteers and public offices who share these goals.'],
     joinButton: ['যোগাযোগ করুন', 'Contact us'],
+    nsHeroTitle: ['আপনার প্রাপ্য সরকারি সহায়তা খুঁজে নিন।', 'Find the government support meant for you.'],
+    nsHeroSub: ['খুঁজুন, অথবা নিচ থেকে একটি বিষয় বেছে নিন।', 'Search, or pick a topic below.'],
     nsTabProgrammes: ['কর্মসূচি', 'Programmes'],
     nsTabLife: ['জীবনের ঘটনা', 'Life events'],
     nsTabHow: ['কীভাবে কাজ করে', 'How it works'],

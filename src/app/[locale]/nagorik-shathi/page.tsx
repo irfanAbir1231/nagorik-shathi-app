@@ -131,10 +131,10 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
 
       <main id="main" className="relative">
         {/* ------------------------------------------------------- hero */}
-        <section id="search" className="scroll-mt-24 px-4 pb-10 pt-14 text-center md:px-5 lg:pt-20">
+        <section id="search" className="scroll-mt-24 px-4 pb-10 pt-12 text-center md:px-5 lg:pt-16">
           <div className="mx-auto max-w-4xl">
-            <h1 className="type-display-sm text-text-primary lg:type-display-lg">{t('heroTitle')}</h1>
-            <p className="type-body-lg mx-auto mt-4 max-w-text text-text-secondary">{t('heroBody')}</p>
+            <h1 className="type-display-sm text-text-primary lg:type-display-lg">{t('nsHeroTitle')}</h1>
+            <p className="type-body-lg mx-auto mt-3 max-w-text text-text-secondary">{t('nsHeroSub')}</p>
 
             <form
               action={`/${locale}/opportunities`}
@@ -161,54 +161,50 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
                 {t('searchButton')}
               </button>
             </form>
-
-            {!session ? (
-              <p className="type-body-md mt-5 text-text-secondary">
-                {t('searchNewHere')}{' '}
-                <Link href="/register" className="type-label-lg text-text-link underline">
-                  {ta('createAccountLink')}
-                </Link>
-                <span aria-hidden="true"> · </span>
-                {t('searchHaveAccount')}{' '}
-                <Link href="/login" className="type-label-lg text-text-link underline">
-                  {tc('signIn')}
-                </Link>
-              </p>
-            ) : null}
           </div>
         </section>
 
         {/* -------------------------------------------- topic cards (4 + 3) */}
         <section id="programmes" aria-labelledby="browse-title" className="scroll-mt-24 px-4 pb-16 md:px-5">
           <div className="mx-auto max-w-content">
-            <h2 id="browse-title" className="type-heading-lg text-center text-text-primary">{t('nsBrowseTitle')}</h2>
-            <p className="type-body-md mt-1 text-center text-text-secondary">{t('nsBrowseBody')}</p>
+            <h2 id="browse-title" className="sr-only">{t('nsBrowseTitle')}</h2>
 
-            <ul className="mt-8 flex flex-wrap justify-center gap-5">
+            <ul className="flex flex-wrap justify-center gap-5">
               {CARDS.map(({ key, icon: Icon, color, label, desc }) => (
                 <li key={key} className="basis-full lg:basis-[calc(50%-0.625rem)] xl:basis-[calc(25%-0.9375rem)]">
                   <Link
                     href={{ pathname: '/opportunities', query: { category: key } }}
-                    className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-stroke-subtle bg-surface p-3 shadow-elev-1 transition-shadow duration-moderate hover:shadow-elev-4 ${RING}`}
+                    className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl bg-surface-brand p-4 text-white shadow-elev-2 transition-shadow duration-moderate hover:shadow-elev-4 ${RING}`}
                   >
-                    <span
-                      className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl"
-                      style={{ backgroundImage: `linear-gradient(135deg, ${color}2e, ${color}0f)` }}
-                    >
-                      <Icon size={120} strokeWidth={1.25} className="icon absolute -bottom-6 -end-4 opacity-15" style={{ color }} aria-hidden="true" />
-                      <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-surface shadow-elev-2">
-                        <Icon size={38} className="icon" style={{ color }} aria-hidden="true" />
-                      </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/landing/topics/${key}.webp`}
+                      alt=""
+                      width={720}
+                      height={900}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[600ms] group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                    <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
+
+                    <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-surface shadow-elev-2">
+                      <Icon size={24} className="icon" style={{ color }} aria-hidden="true" />
                     </span>
-                    <span className="mt-4 block px-1 type-heading-sm text-text-primary">{bn ? label.bn : label.en}</span>
-                    <span className="mt-1 block flex-1 px-1 type-body-md text-text-secondary">{t(desc)}</span>
-                    <span className="mt-4 flex items-center justify-between gap-2 px-1 pb-1">
-                      <span className="type-label-md tabular text-text-secondary">{t('catCount', { n: categoryCounts[key] ?? 0 })}</span>
-                      <span
-                        aria-hidden="true"
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-stroke-default text-text-secondary transition-colors duration-moderate group-hover:border-transparent group-hover:bg-surface-brand group-hover:text-text-on-brand"
-                      >
-                        <ArrowUpRight size={20} className="icon" />
+
+                    <span className="relative block">
+                      <span className="block type-heading-sm">{bn ? label.bn : label.en}</span>
+                      <span className="mt-1 block type-body-md text-white/85">{t(desc)}</span>
+                      <span className="mt-4 flex items-center justify-between gap-2">
+                        <span className="rounded-pill bg-white/20 px-3 py-1 type-label-md tabular backdrop-blur">
+                          {t('catCount', { n: categoryCounts[key] ?? 0 })}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur transition-colors duration-moderate group-hover:bg-accent-sun group-hover:text-ramp-neutral-900"
+                        >
+                          <ArrowUpRight size={20} className="icon" />
+                        </span>
                       </span>
                     </span>
                   </Link>
