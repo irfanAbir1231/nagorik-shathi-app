@@ -118,6 +118,7 @@ export const catalog = {
     appShotProgramme: ['নাগরিক সাথী অ্যাপে একটি কর্মসূচির পাতা ও যোগ্যতার ফলাফল', 'A programme page in the Nagorik Shathi app, with an eligibility result'],
     productOf: ['ImpactFuse Coalition-এর একটি উদ্যোগ', 'An initiative of ImpactFuse Coalition'],
     umbrellaTagline: ['নাগরিক প্রযুক্তির বৃহত্তর পরিবেশ', 'The broader civic technology ecosystem'],
+    backToShebar: ['সেবার জানালায় ফিরুন', 'Back to Shebar Janala'],
     enterApp: ['নাগরিক সাথীতে প্রবেশ করুন', 'Enter Nagorik Shathi'],
     enterAdmin: ['প্রশাসন', 'Administration'],
     heroEyebrow: ['সেবার জানালা', 'Shebar Janala'],
