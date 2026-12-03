@@ -22,9 +22,9 @@ type Localised = Record<'bn' | 'en', LegalDocument>;
 export const PRIVACY: Localised = {
   en: {
     title: 'Privacy policy',
-    updated: 'Last updated: 3 December 2026',
+    updated: 'Last updated: 29 November 2026',
     intro:
-      'This policy covers the Nagorik Shathi website and Android app. It says what we collect, why, who processes it, and how you can delete it.',
+      'This policy covers the Shebar Janala website and Android app. It says what we collect, why, who processes it, and how you can delete it.',
     sections: [
       {
         heading: 'What we collect',
@@ -92,9 +92,9 @@ export const PRIVACY: Localised = {
   },
   bn: {
     title: 'গোপনীয়তা নীতি',
-    updated: 'সর্বশেষ হালনাগাদ: ৩ ডিসেম্বর ২০২৬',
+    updated: 'সর্বশেষ হালনাগাদ: ২৯ নভেম্বর ২০২৬',
     intro:
-      'এই নীতি নাগরিক সাথীর ওয়েবসাইট ও অ্যান্ড্রয়েড অ্যাপের জন্য। আমরা কী তথ্য নিই, কেন নিই, কারা তা প্রক্রিয়া করে এবং কীভাবে মুছবেন, তা এখানে বলা আছে।',
+      'এই নীতি সেবার জানালার ওয়েবসাইট ও অ্যান্ড্রয়েড অ্যাপের জন্য। আমরা কী তথ্য নিই, কেন নিই, কারা তা প্রক্রিয়া করে এবং কীভাবে মুছবেন, তা এখানে বলা আছে।',
     sections: [
       {
         heading: 'আমরা কী তথ্য নিই',
@@ -165,8 +165,8 @@ export const PRIVACY: Localised = {
 export const DELETE_ACCOUNT: Localised = {
   en: {
     title: 'Delete your account',
-    updated: 'Nagorik Shathi website and Android app',
-    intro: 'You can delete your Nagorik Shathi account and its data. Deletion cannot be undone.',
+    updated: 'Shebar Janala website and Android app',
+    intro: 'You can delete your Shebar Janala account and its data. Deletion cannot be undone.',
     sections: [
       {
         heading: 'In the app',
@@ -194,8 +194,8 @@ export const DELETE_ACCOUNT: Localised = {
   },
   bn: {
     title: 'আপনার অ্যাকাউন্ট মুছুন',
-    updated: 'নাগরিক সাথী ওয়েবসাইট ও অ্যান্ড্রয়েড অ্যাপ',
-    intro: 'আপনি নাগরিক সাথী অ্যাকাউন্ট ও তার তথ্য মুছতে পারেন। মোছার পর আর ফেরানো যায় না।',
+    updated: 'সেবার জানালা ওয়েবসাইট ও অ্যান্ড্রয়েড অ্যাপ',
+    intro: 'আপনি সেবার জানালা অ্যাকাউন্ট ও তার তথ্য মুছতে পারেন। মোছার পর আর ফেরানো যায় না।',
     sections: [
       {
         heading: 'অ্যাপ থেকে',
