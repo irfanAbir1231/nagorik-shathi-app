@@ -593,6 +593,11 @@
   .phone-back {
     transform: translateX(-3.2rem) translateY(-0.5rem) scale(0.86) rotateY(22deg) rotateX(5deg) rotateZ(-5deg);
   }
+  /* A single phone, centred, for slides that show one screen. */
+  .phone-solo {
+    z-index: 2;
+    transform: rotateY(-14deg) rotateX(5deg) rotateZ(1deg);
+  }
   .phone-screen {
     position: relative;
     overflow: hidden;

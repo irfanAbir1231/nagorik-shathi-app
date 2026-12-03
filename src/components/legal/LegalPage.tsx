@@ -8,7 +8,7 @@ export function LegalPage({ document, contactEmail }: { document: LegalDocument;
       <header className="border-b border-stroke-subtle bg-surface">
         <div className="mx-auto flex max-w-content items-center justify-between gap-3 px-4 py-4 md:px-5">
           <div>
-            <p className="type-label-lg text-text-brand">Shebar Janala</p>
+            <p className="type-label-lg text-text-brand">Nagorik Shathi</p>
             <h1 className="type-heading-lg text-text-primary">{document.title}</h1>
           </div>
           <LocaleSwitcher />

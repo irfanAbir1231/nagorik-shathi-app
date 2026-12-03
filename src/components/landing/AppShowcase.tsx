@@ -1,9 +1,16 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Bookmark, Languages, ListChecks, Mic, Smartphone, UserCheck } from 'lucide-react';
+import { Bookmark, Droplet, Languages, ListChecks, Mic, Signal, UserCheck } from 'lucide-react';
+import { AppSlider, type AppSlide } from './AppSlider';
+import { APP_GRADIENTS } from './content';
+import { Phone, PhoneShot } from './Phone';
 
 /**
- * The Android app, shown on two 3D-styled phones (CSS only; see `.phone-3d` in
- * globals.css). The screenshots show sample data from a demo account.
+ * Full-screen slider of the apps: Nagorik Shathi, Blood Donation, Sanket.
+ *
+ * Nagorik Shathi uses its real screenshots. The other two show a placeholder
+ * screen: drop their screenshots into /public/app and swap `Placeholder` for
+ * `PhoneShot` below. Store links are not known yet, so those two show
+ * "Coming soon".
  */
 
 const FEATURES = [
@@ -14,14 +21,11 @@ const FEATURES = [
   { key: 'appFeatureAccount', icon: UserCheck },
 ] as const;
 
-function Phone({ src, alt, className }: { readonly src: string; readonly alt: string; readonly className: string }) {
+function Placeholder({ icon: Icon, label }: { readonly icon: typeof Droplet; readonly label: string }) {
   return (
-    <div className={`phone-3d ${className}`}>
-      <div className="phone-screen">
-        <div className="phone-statusbar" aria-hidden="true" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} width={640} height={1351} loading="lazy" decoding="async" />
-      </div>
+    <div className="flex aspect-[640/1351] w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-white/90 to-white/60 px-4 text-center text-ramp-neutral-700">
+      <Icon size={44} className="icon" aria-hidden="true" />
+      <span className="type-label-md">{label}</span>
     </div>
   );
 }
@@ -30,47 +34,99 @@ export async function AppShowcase() {
   const t = await getTranslations('landing');
   const bn = (await getLocale()) === 'bn';
 
-  return (
-    <section aria-labelledby="app-showcase-title" className="overflow-hidden px-4 py-12 md:px-5 lg:py-16">
-      <div className="bg-hero mx-auto grid max-w-content items-center gap-10 overflow-hidden rounded-2xl px-6 py-10 shadow-elev-4 md:px-10 lg:grid-cols-2 lg:py-14">
-        <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-pill bg-white/15 px-4 py-1.5 type-label-md text-accent-sun">
-            <Smartphone size={18} className="icon" aria-hidden="true" />
-            {t('appEyebrow')}
-          </p>
-          <h2 id="app-showcase-title" className="type-display-sm mt-4 text-white lg:type-display-lg">
-            {t('appTitle')}
-          </h2>
-          <p className="type-body-lg mt-3 max-w-text text-ramp-green-100">{t('appBody')}</p>
+  const soon = (
+    <span className="inline-flex min-h-12 items-center rounded-pill border-1.5 border-white/70 px-6 type-label-lg text-white">
+      {t('appComingSoon')}
+    </span>
+  );
 
-          <ul className="mt-6 flex flex-col gap-3">
-            {FEATURES.map(({ key, icon: Icon }) => (
-              <li key={key} className="flex items-center gap-3">
-                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-white/15 text-accent-sun">
-                  <Icon size={22} className="icon" />
-                </span>
-                <span className="type-body-lg text-white">{t(key)}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Google's own "Get it on Google Play" badge, unaltered. The negative
-              margin offsets the clear space built into the artwork. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={bn ? '/app/google-play-bn.png' : '/app/google-play-en.png'}
-            alt={bn ? 'Google Play-তে পাওয়া যায়' : 'Get it on Google Play'}
-            width={646}
-            height={250}
-            className="-ms-4 mt-4 h-auto w-56"
-          />
-        </div>
-
+  const slides: AppSlide[] = [
+    {
+      id: 'nagorik',
+      name: t('appTitle'),
+      eyebrow: t('appEyebrow'),
+      tagline: '',
+      body: t('appBody'),
+      gradient: APP_GRADIENTS.nagorik,
+      extra: (
+        <ul className="mt-6 flex flex-col gap-3">
+          {FEATURES.map(({ key, icon: Icon }) => (
+            <li key={key} className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-white/15 text-accent-sun">
+                <Icon size={22} className="icon" />
+              </span>
+              <span className="type-body-lg text-white">{t(key)}</span>
+            </li>
+          ))}
+        </ul>
+      ),
+      action: (
+        // Google's own badge, unaltered. The negative margin offsets the clear space in the artwork.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={bn ? '/app/google-play-bn.png' : '/app/google-play-en.png'}
+          alt={bn ? 'Google Play-তে পাওয়া যায়' : 'Get it on Google Play'}
+          width={646}
+          height={250}
+          className="-ms-4 h-auto w-56"
+        />
+      ),
+      stage: (
         <div className="phone-stage">
-          <Phone src="/app/nagorik-shathi-programme.webp" alt={t('appShotProgramme')} className="phone-back" />
-          <Phone src="/app/nagorik-shathi-home.webp" alt={t('appShotHome')} className="phone-front" />
+          <Phone className="phone-back">
+            <PhoneShot src="/app/nagorik-shathi-programme.webp" alt={t('appShotProgramme')} />
+          </Phone>
+          <Phone className="phone-front">
+            <PhoneShot src="/app/nagorik-shathi-home.webp" alt={t('appShotHome')} />
+          </Phone>
         </div>
-      </div>
-    </section>
+      ),
+    },
+    {
+      id: 'blood',
+      name: t('appBloodName'),
+      eyebrow: t('appComingSoon'),
+      tagline: t('appBloodTag'),
+      body: t('appBloodBody'),
+      gradient: APP_GRADIENTS.blood,
+      action: soon,
+      stage: (
+        <div className="phone-stage">
+          <Phone className="phone-solo">
+            <Placeholder icon={Droplet} label={t('appScreenshotSoon')} />
+          </Phone>
+        </div>
+      ),
+    },
+    {
+      id: 'sanket',
+      name: t('appSanketName'),
+      eyebrow: t('appComingSoon'),
+      tagline: t('appSanketTag'),
+      body: t('appSanketBody'),
+      gradient: APP_GRADIENTS.sanket,
+      action: soon,
+      stage: (
+        <div className="phone-stage">
+          <Phone className="phone-solo">
+            <Placeholder icon={Signal} label={t('appScreenshotSoon')} />
+          </Phone>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <AppSlider
+      slides={slides}
+      labels={{
+        region: t('appsTitle'),
+        prev: t('appsPrev'),
+        next: t('appsNext'),
+        pause: t('appsPause'),
+        play: t('appsPlay'),
+        goTo: slides.map((s) => t('appsGoTo', { name: s.name })),
+      }}
+    />
   );
 }

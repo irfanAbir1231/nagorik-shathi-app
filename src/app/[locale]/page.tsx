@@ -11,6 +11,9 @@ import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 import { Card, Section } from '@/components/primitives/Card';
 import { AppShowcase } from '@/components/landing/AppShowcase';
+import { HeroSlider } from '@/components/landing/HeroSlider';
+import { ImpactMetrics, type Metric } from '@/components/landing/ImpactMetrics';
+import { METRICS, STORIES } from '@/components/landing/content';
 import { Num } from '@/components/primitives/Money';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
@@ -74,8 +77,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
   const t = await getTranslations('landing');
   const tc = await getTranslations('common');
-  const tTransparency = await getTranslations('transparency');
-  const tUssdDemo = await getTranslations('ussdDemo');
 
   const [events, categoryCounts, session] = await Promise.all([
     db
@@ -94,20 +95,39 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
   const totalProgrammes = Object.values(categoryCounts).reduce((a, b) => a + b, 0);
 
+  // Placeholder figures except `programmes`, which is the real database count.
+  const metrics: Metric[] = [
+    { key: 'people', value: METRICS.people, suffix: '+', label: t('metricPeople') },
+    { key: 'districts', value: METRICS.districts, suffix: t('metricOf64'), label: t('metricDistricts') },
+    { key: 'savings', value: METRICS.savingsCrore, prefix: '৳', unit: t('metricCrore'), label: t('metricSavings') },
+    { key: 'programmes', value: totalProgrammes, label: t('metricProgrammes') },
+    { key: 'guides', value: METRICS.guides, suffix: '+', label: t('metricGuides') },
+    { key: 'languages', value: METRICS.languages, label: t('metricLanguages') },
+  ];
+
   return (
     <div className="min-h-screen bg-canvas">
       {/* ---------------------------------------------------------- header */}
       <header className="sticky top-0 z-appbar border-b border-stroke-subtle bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-appbar max-w-content items-center justify-between gap-3 px-4 md:px-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt={tc('appName')} className="h-14 w-auto" />
+          <div className="flex min-w-0 items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt={tc('umbrellaName')} className="h-12 w-auto sm:h-14" />
+          </div>
           <div className="flex items-center gap-2">
             <LocaleSwitcher compact />
             <Link
-              href={session ? '/dashboard' : '/login'}
-              className="inline-flex min-h-12 items-center rounded-md px-4 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+              href="/admin/login"
+              className="hidden min-h-12 items-center rounded-md px-3 type-label-lg text-text-secondary hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 lg:inline-flex"
             >
-              {session ? tc('viewAll') : tc('signIn')}
+              {t('enterAdmin')}
+            </Link>
+            <Link
+              href={session ? '/dashboard' : '/login'}
+              className="inline-flex min-h-12 items-center whitespace-nowrap rounded-pill bg-surface-brand px-4 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 lg:px-5"
+            >
+              <span className="lg:hidden">{tc('appName')}</span>
+              <span className="hidden lg:inline">{t('enterApp')}</span>
             </Link>
           </div>
         </div>
@@ -115,16 +135,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <main id="main">
         {/* ------------------------------------------------------- hero */}
-        <section className="bg-hero rounded-b-2xl px-4 py-14 shadow-elev-3 md:px-5 lg:py-20">
-          <div className="mx-auto max-w-content">
-            <div className="max-w-text">
+        <section className="bg-hero rounded-b-2xl px-4 py-12 shadow-elev-3 md:px-5 lg:py-16">
+          <div className="mx-auto grid max-w-content items-center gap-10 lg:grid-cols-2">
+            <div className="min-w-0">
               <p className="inline-flex rounded-pill bg-white/15 px-4 py-1.5 type-label-md text-accent-sun">{tc('tagline')}</p>
               <h1 className="type-display-sm mt-3 text-white lg:type-display-lg">{t('heroTitle')}</h1>
               <p className="type-body-lg mt-4 text-ramp-green-100">{t('heroBody')}</p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href={session ? '/chat' : '/register'}
+                  href={session ? '/chat' : { pathname: '/login', query: { next: '/chat' } }}
                   className="inline-flex min-h-16 items-center justify-center gap-2 rounded-pill bg-accent-sun px-7 type-label-lg text-ramp-neutral-900 shadow-elev-3 hover:bg-accent-lime focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
                 >
                   {t('startConversation')}
@@ -143,8 +163,41 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 {bn ? 'কর্মসূচি, ৬৪ জেলা, ২ ভাষা।' : 'programmes · 64 districts · 2 languages.'}
               </p>
             </div>
+
+            <div className="min-w-0">
+              <HeroSlider
+                slides={STORIES.map((story) => ({
+                  src: story.src,
+                  name: t(`story${story.id}Name`),
+                  place: t(`story${story.id}Place`),
+                  text: t(`story${story.id}Text`),
+                }))}
+                labels={{
+                  region: t('storiesLabel'),
+                  prev: t('storyPrev'),
+                  next: t('storyNext'),
+                  pause: t('storyPause'),
+                  play: t('storyPlay'),
+                  goTo: STORIES.map((story) => t('storyGoTo', { n: story.id })),
+                  note: t('storiesNote'),
+                }}
+              />
+              <p className="type-caption mt-2 text-ramp-green-100">{t('storiesNote')}</p>
+            </div>
           </div>
         </section>
+
+        {/* ----------------------------------------------------- metrics */}
+        <section aria-labelledby="impact-title" className="mx-auto max-w-content px-4 py-10 md:px-5">
+          <h2 id="impact-title" className="type-heading-lg text-text-primary">{t('metricsTitle')}</h2>
+          <div className="mt-6">
+            <ImpactMetrics metrics={metrics} />
+          </div>
+          <p className="type-caption mt-3 text-text-secondary">{t('metricsNote')}</p>
+        </section>
+
+        {/* ------------------------------------------------ app slider */}
+        <AppShowcase />
 
         {/* ------------------------------------------------ life events */}
         <section className="mx-auto max-w-content px-4 py-10 md:px-5">
@@ -199,9 +252,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </ol>
           </div>
         </section>
-
-        {/* ------------------------------------------------- mobile app */}
-        <AppShowcase />
 
         {/* -------------------------------------------------- categories */}
         <Section
@@ -288,7 +338,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <div className="bg-hero mx-auto flex max-w-content flex-col items-start gap-5 rounded-xl p-7 shadow-elev-3 md:p-10">
             <h2 className="type-heading-lg text-white measure">{t('heroTitle')}</h2>
             <Link
-              href={session ? '/chat' : '/register'}
+              href={session ? '/chat' : { pathname: '/login', query: { next: '/chat' } }}
               className="inline-flex min-h-16 items-center justify-center gap-2 rounded-pill bg-accent-sun px-7 type-label-lg text-ramp-neutral-900 hover:bg-accent-lime focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
             >
               {t('startConversation')}
@@ -302,31 +352,48 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <footer className="border-t border-stroke-subtle bg-surface px-4 py-8 md:px-5">
         <div className="mx-auto flex max-w-content flex-col gap-5">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-            {(['footerAbout', 'footerContact', 'footerPrivacy', 'footerTerms', 'footerSupport'] as const).map((key) => (
-              <Link
-                key={key}
-                href="/about"
-                className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-              >
-                {t(key)}
-              </Link>
-            ))}
             <Link
-              href="/transparency"
+              href="/about"
               className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
             >
-              {tTransparency('title')}
+              {t('footerAbout')}
             </Link>
             <Link
-              href="/ussd-demo"
+              href="/contact"
               className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
             >
-              {tUssdDemo('title')}
+              {t('footerContact')}
+            </Link>
+            <Link
+              href="/support"
+              className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            >
+              {t('footerSupport')}
+            </Link>
+            <Link
+              href="/terms"
+              className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            >
+              {t('footerTerms')}
+            </Link>
+            <Link
+              href="/privacy"
+              className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            >
+              {t('footerPrivacy')}
+            </Link>
+            <Link
+              href="/admin/login"
+              className="type-body-md inline-flex min-h-12 items-center text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            >
+              {t('enterAdmin')}
             </Link>
           </nav>
-          <p className="border-t border-stroke-subtle pt-5 text-center type-label-md text-text-secondary">
-            {t('productOf')}
-          </p>
+          <div className="border-t border-stroke-subtle pt-5 text-center">
+            <p className="type-label-lg text-text-primary">{tc('umbrellaName')}</p>
+            <p className="type-label-md text-text-secondary">{t('umbrellaTagline')}</p>
+            <p className="type-label-md mt-2 text-text-secondary">{t('productOf')}</p>
+          </div>
         </div>
       </footer>
     </div>

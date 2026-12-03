@@ -26,12 +26,16 @@ export function SignInForm({
   googleClientId,
   emailEnabled,
   otpFlows,
+  variant = 'citizen',
 }: {
   readonly nextPath?: string;
   readonly googleClientId: string | null;
   readonly emailEnabled: boolean;
   readonly otpFlows: boolean;
+  /** `admin` is the staff screen: no sign-up, no code sign-in, lands on /admin. */
+  readonly variant?: 'citizen' | 'admin';
 }) {
+  const admin = variant === 'admin';
   const t = useTranslations('auth');
   const tv = useTranslations('voice');
   const locale = useLocale() as AppLocale;
@@ -47,7 +51,7 @@ export function SignInForm({
 
   const isEmail = emailEnabled && looksLikeEmail(identifier);
   // Sanitised: this is where the browser goes the moment sign-in succeeds.
-  const destination = safeNextPath(nextPath, '/dashboard') as '/dashboard';
+  const destination = safeNextPath(nextPath, admin ? '/admin' : '/dashboard') as '/dashboard';
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -112,9 +116,9 @@ export function SignInForm({
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-5">
       <div>
-        <h1 className="type-heading-lg text-text-primary">{t('welcomeBack')}</h1>
+        <h1 className="type-heading-lg text-text-primary">{admin ? t('adminSignInTitle') : t('welcomeBack')}</h1>
         <p className="type-body-md mt-1 text-text-secondary">
-          {emailEnabled ? t('signInEither') : t('signInPhoneOnly')}
+          {admin ? t('adminSignInBody') : emailEnabled ? t('signInEither') : t('signInPhoneOnly')}
         </p>
       </div>
 
@@ -224,7 +228,7 @@ export function SignInForm({
           {t('signInButton')}
         </Button>
 
-        {otpFlows ? (
+        {otpFlows && !admin ? (
           <Link
             href={{ pathname: '/login', query: { method: 'code' } }}
             className="type-label-md inline-flex min-h-12 items-center justify-center text-text-link underline"
@@ -234,7 +238,7 @@ export function SignInForm({
         ) : null}
       </form>
 
-      {emailEnabled || otpFlows ? (
+      {!admin && (emailEnabled || otpFlows) ? (
         <p className="type-body-md text-center text-text-secondary">
           {t('newHere')}{' '}
           <Link href="/register" className="text-text-link underline">

@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { ShieldCheck, ShieldAlert, Landmark, Flag, AlertTriangle } from 'lucide-react';
 import { getPublicTransparencyData } from '@/modules/oversight/oversight.service';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
@@ -15,6 +16,8 @@ import { Num, Money } from '@/components/primitives/Money';
  * amounts, elected officials' names, never a citizen's name, NID, or phone).
  */
 export default async function TransparencyPage({ params }: { params: Promise<{ locale: string }> }) {
+  // Hidden: shows demo data / a no-login simulator. See docs/web-status-and-alignment.md (S1, S3).
+  notFound();
   const { locale } = await params;
   setRequestLocale(locale);
   const bn = locale === 'bn';

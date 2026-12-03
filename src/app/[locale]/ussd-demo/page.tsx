@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 import { UssdSimulator } from '@/components/ussd/UssdSimulator';
 
@@ -10,6 +11,8 @@ import { UssdSimulator } from '@/components/ussd/UssdSimulator';
  * capability the real, secret-gated aggregator callback lacks.
  */
 export default async function UssdDemoPage({ params }: { params: Promise<{ locale: string }> }) {
+  // Hidden: shows demo data / a no-login simulator. See docs/web-status-and-alignment.md (S1, S3).
+  notFound();
   const { locale } = await params;
   setRequestLocale(locale);
 

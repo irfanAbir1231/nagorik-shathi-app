@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { LayoutDashboard, Database, Building2, Scale, MessageSquareWarning, Cpu, Users, Landmark, ShieldCheck, MessageSquare, Inbox, Globe } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
+import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
 
 /**
  * Admin section navigation.
@@ -12,7 +13,7 @@ import { cn } from '@/lib/utils/cn';
  * already occupies the left edge on desktop, and nesting two levels of vertical
  * navigation would breach BDS §79's three-level maximum.
  */
-const ITEMS = [
+const ALL_ITEMS = [
   { href: '/admin', key: 'overview', icon: LayoutDashboard },
   { href: '/admin/candidates', key: 'navCandidates', icon: Inbox, portal: true },
   { href: '/admin/users', key: 'users', icon: Users },
@@ -26,6 +27,10 @@ const ITEMS = [
   { href: '/admin/sources', key: 'navSources', icon: Globe, portal: true },
   { href: '/admin/sms-outbox', key: 'smsOutbox', icon: MessageSquare },
 ] as const;
+
+/** Civic roles and the SMS outbox run on demo data (see lib/config/features.ts). */
+const PROTOTYPE_ITEMS: readonly string[] = ['/admin/civic-roles', '/admin/sms-outbox'];
+const ITEMS = SHOW_PROTOTYPE_FEATURES ? ALL_ITEMS : ALL_ITEMS.filter((item) => !PROTOTYPE_ITEMS.includes(item.href));
 
 export function AdminNav() {
   const t = useTranslations('admin');

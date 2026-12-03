@@ -50,6 +50,13 @@ const PROTECTED = [
 /** Paths a signed-in citizen should be redirected away from. */
 const AUTH_ONLY = ['/login', '/register', '/forgot-pin'];
 
+/**
+ * The staff sign-in screen. It sits under /admin by URL but must be reachable
+ * without a session, so it is carved out of the /admin guard. The page itself
+ * redirects an already-signed-in staff member on to /admin.
+ */
+const ADMIN_LOGIN = '/admin/login';
+
 function stripLocale(pathname: string): { locale: string | null; rest: string } {
   const match = pathname.match(/^\/(bn|en)(\/.*)?$/);
   if (!match) return { locale: null, rest: pathname };
@@ -67,7 +74,8 @@ export default async function middleware(request: NextRequest) {
   const { locale, rest } = stripLocale(pathname);
   const activeLocale = locale ?? routing.defaultLocale;
 
-  const needsAuth = PROTECTED.some((p) => rest === p || rest.startsWith(`${p}/`));
+  const isAdminLogin = rest === ADMIN_LOGIN || rest.startsWith(`${ADMIN_LOGIN}/`);
+  const needsAuth = !isAdminLogin && PROTECTED.some((p) => rest === p || rest.startsWith(`${p}/`));
   const isAuthPage = AUTH_ONLY.some((p) => rest === p || rest.startsWith(`${p}/`));
 
   if (!needsAuth && !isAuthPage) return response;
@@ -109,7 +117,8 @@ export default async function middleware(request: NextRequest) {
     }
 
     const url = request.nextUrl.clone();
-    url.pathname = `/${activeLocale}/login`;
+    // Staff areas have their own sign-in screen.
+    url.pathname = `/${activeLocale}${rest === '/admin' || rest.startsWith('/admin/') ? ADMIN_LOGIN : '/login'}`;
     // Preserve the destination so the citizen lands where they intended after
     // signing in, rather than on a generic dashboard.
     url.search = '';

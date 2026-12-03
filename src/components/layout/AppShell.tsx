@@ -29,6 +29,8 @@ import { TEXT_SCALES, type UserRole, type CivicRole } from '@/lib/domain/enums';
  * low-vision users.
  */
 
+import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
+
 interface NavItem {
   readonly href: string;
   readonly labelKey: string;
@@ -44,12 +46,17 @@ const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/saved', labelKey: 'saved', icon: Bookmark },
 ];
 
-const SECONDARY_NAV: readonly NavItem[] = [
+/** Demo-data features: shown only when SHOW_PROTOTYPE_FEATURES is on. */
+const PROTOTYPE_NAV: readonly NavItem[] = [
   { href: '/nearby', labelKey: 'nearby', icon: MapPin },
   { href: '/issues', labelKey: 'issues', icon: MessageSquareWarning },
   { href: '/budget', labelKey: 'budget', icon: Landmark },
   { href: '/entitlements', labelKey: 'entitlements', icon: HandCoins },
   { href: '/identity', labelKey: 'identity', icon: ShieldCheck },
+];
+
+const SECONDARY_NAV: readonly NavItem[] = [
+  ...(SHOW_PROTOTYPE_FEATURES ? PROTOTYPE_NAV : []),
   { href: '/notifications', labelKey: 'notifications', icon: Bell },
   { href: '/profile', labelKey: 'profile', icon: User },
   { href: '/settings', labelKey: 'settings', icon: Settings },
@@ -164,28 +171,28 @@ export function AppShell({
                 badge={item.href === '/notifications' ? unreadCount : undefined}
               />
             ))}
-            {civicRole === 'upazila_officer' ? (
+            {SHOW_PROTOTYPE_FEATURES && (civicRole === 'upazila_officer') ? (
               <SidebarLink
                 item={{ href: '/officer', labelKey: 'officer', icon: ClipboardCheck }}
                 active={isActive('/officer')}
                 label={t('officer')}
               />
             ) : null}
-            {civicRole !== 'none' ? (
+            {SHOW_PROTOTYPE_FEATURES && (civicRole !== 'none') ? (
               <SidebarLink
                 item={{ href: '/leader', labelKey: 'leader', icon: Landmark }}
                 active={isActive('/leader')}
                 label={t('leader')}
               />
             ) : null}
-            {civicRole === 'union_chairman' || civicRole === 'union_staff' ? (
+            {SHOW_PROTOTYPE_FEATURES && (civicRole === 'union_chairman' || civicRole === 'union_staff') ? (
               <SidebarLink
                 item={{ href: '/beneficiaries', labelKey: 'beneficiaries', icon: Users }}
                 active={isActive('/beneficiaries')}
                 label={t('beneficiaries')}
               />
             ) : null}
-            {isDonor ? (
+            {SHOW_PROTOTYPE_FEATURES && (isDonor) ? (
               <SidebarLink
                 item={{ href: '/donor', labelKey: 'donor', icon: HandCoins }}
                 active={isActive('/donor')}

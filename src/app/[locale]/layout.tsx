@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/config/site';
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
@@ -68,6 +69,7 @@ export async function generateMetadata({
   const landing = await getTranslations({ locale: active, namespace: 'landing' });
 
   return {
+    metadataBase: new URL(siteUrl),
     title: {
       default: `${t('appName')} — ${t('tagline')}`,
       template: `%s · ${t('appName')}`,
@@ -78,6 +80,15 @@ export async function generateMetadata({
       icon: '/icon.png',
       apple: '/apple-icon.png',
     },
+    openGraph: {
+      type: 'website',
+      siteName: t('appName'),
+      title: `${t('appName')}: ${t('tagline')}`,
+      description: landing('heroBody'),
+      locale: active === 'bn' ? 'bn_BD' : 'en_BD',
+      images: [{ url: '/logo.png', alt: t('umbrellaName') }],
+    },
+    twitter: { card: 'summary', title: t('appName'), description: landing('heroBody') },
     formatDetection: { telephone: true, address: false, email: false },
     alternates: {
       languages: {

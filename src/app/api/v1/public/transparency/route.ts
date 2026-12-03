@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { ok, handle } from '@/lib/http/response';
 import { getPublicTransparencyData } from '@/modules/oversight/oversight.service';
 
@@ -8,7 +9,11 @@ import { getPublicTransparencyData } from '@/modules/oversight/oversight.service
  * `getPublicTransparencyData` returns has already been vetted as PII-safe —
  * see the doc comment on that function.
  */
+const HIDDEN = true;
+
 export async function GET() {
+  // Hidden: the data behind it is demo data (status doc S3).
+  if (HIDDEN) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   return handle(async () => {
     const data = await getPublicTransparencyData();
     return ok(data);

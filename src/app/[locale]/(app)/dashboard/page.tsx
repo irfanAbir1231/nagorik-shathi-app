@@ -9,6 +9,7 @@ import { conversations, timelineEvents, opportunities, actionPlanTasks, actionPl
 import { getFullSession } from '@/lib/http/session';
 import { listOpportunities } from '@/modules/opportunities/opportunity.service';
 import { listSaved, savedCounts, syncTimelineDeadlines } from '@/modules/citizen/citizen.service';
+import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
 import { listMyIssues } from '@/modules/issues/issue.service';
 import { toEligibilityProfile, profileCompleteness, suggestNextFields } from '@/modules/eligibility/profile-mapper';
 import { fieldLabel } from '@/modules/eligibility/engine';
@@ -108,7 +109,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     { href: '/opportunities?category=healthcare', label: t('findHealthcare'), icon: HeartPulse },
     { href: '/opportunities?category=social_welfare', label: t('findBenefits'), icon: HandHeart },
     { href: '/opportunities?category=employment', label: t('findJobs'), icon: Briefcase },
-    { href: '/nearby', label: t('findNearby'), icon: MapPin },
+    ...(SHOW_PROTOTYPE_FEATURES ? [{ href: '/nearby', label: t('findNearby'), icon: MapPin }] : []),
   ];
 
   return (
@@ -320,7 +321,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       </Section>
 
       {/* -------------------------------------------------- my reports */}
-      {myIssues.length > 0 ? (
+      {SHOW_PROTOTYPE_FEATURES && myIssues.length > 0 ? (
         <Section
           title={ti('myReports')}
           action={<Link href="/issues?mine=1" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>}

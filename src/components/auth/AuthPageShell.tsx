@@ -24,7 +24,14 @@ import { VoiceProvider } from '@/components/providers/VoiceProvider';
  * sheet, because there are no commands to run on a login form. The one control
  * that uses it is the dictation button beside the number and code fields.
  */
-export async function AuthPageShell({ children }: { readonly children: ReactNode }) {
+export async function AuthPageShell({
+  children,
+  admin = false,
+}: {
+  readonly children: ReactNode;
+  /** Staff sign-in: shows "Administration" under the app name instead of the tagline. */
+  readonly admin?: boolean;
+}) {
   const tc = await getTranslations('common');
 
   return (
@@ -51,8 +58,8 @@ export async function AuthPageShell({ children }: { readonly children: ReactNode
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.png" alt="" className="h-16 w-16 shrink-0 rounded-lg bg-white object-contain p-1.5 shadow-elev-3" />
             <div className="min-w-0">
-              <p className="type-heading-md">{tc('appName')}</p>
-              <p className="type-body-md text-ramp-green-100">{tc('tagline')}</p>
+              <p className="type-heading-md">{admin ? `${tc('appName')} · ${tc('adminName')}` : tc('appName')}</p>
+              <p className="type-body-md text-ramp-green-100">{admin ? tc('umbrellaName') : tc('tagline')}</p>
             </div>
           </div>
           <div className="flex w-full max-w-form justify-center rounded-xl border border-stroke-subtle bg-surface p-5 shadow-elev-4 md:p-7">

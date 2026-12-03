@@ -222,3 +222,278 @@ export const DELETE_ACCOUNT: Localised = {
     contactMissing: 'অনুরোধ পাঠানোর ঠিকানা এখানে প্রকাশ করা হবে।',
   },
 };
+
+/* ------------------------------------------------------------------------
+ * Public information pages linked from the landing-page footer.
+ * They state only what is true of the product today: no address, phone number
+ * or company registration is invented. The contact email comes from the
+ * SUPPORT_EMAIL setting; without it the page says so.
+ * ---------------------------------------------------------------------- */
+
+export const ABOUT: Localised = {
+  en: {
+    title: 'About Nagorik Shathi',
+    updated: 'Part of Shebar Janala, an initiative of ImpactFuse Coalition',
+    intro:
+      'Nagorik Shathi helps people in Bangladesh find the government support they may be entitled to, and understand how to apply, in Bangla or English.',
+    sections: [
+      {
+        heading: 'What it does',
+        list: [
+          'Lets you describe your situation and shows programmes that may fit, with the reason.',
+          'Shows the documents you are likely to need and the steps to apply.',
+          'Lets you save programmes and keep track of your plan.',
+          'Works on the website and the Android app, with one account for both.',
+        ],
+      },
+      {
+        heading: 'Who is behind it',
+        text: [
+          'Nagorik Shathi is the citizen-facing part of Shebar Janala, a civic technology effort by ImpactFuse Coalition. Administration is the staff area used to review and maintain the information.',
+        ],
+      },
+      {
+        heading: 'What it is not',
+        text: [
+          'Nagorik Shathi is not a government service and cannot approve or pay any benefit. Programme details come from public sources and can be out of date or incomplete. Always confirm with the office that runs the programme before you apply.',
+        ],
+      },
+    ],
+    contactHeading: 'Contact',
+    contactMissing: 'A contact address will be published here.',
+  },
+  bn: {
+    title: 'নাগরিক সাথী সম্পর্কে',
+    updated: 'সেবার জানালার অংশ, ImpactFuse Coalition-এর একটি উদ্যোগ',
+    intro:
+      'নাগরিক সাথী বাংলাদেশের মানুষকে সরকারি সহায়তা খুঁজে পেতে এবং কীভাবে আবেদন করতে হবে তা বুঝতে সাহায্য করে, বাংলা বা ইংরেজিতে।',
+    sections: [
+      {
+        heading: 'এটি কী করে',
+        list: [
+          'আপনার পরিস্থিতি বললে কোন কর্মসূচি মিলতে পারে তা কারণসহ দেখায়।',
+          'কোন কাগজপত্র লাগতে পারে এবং আবেদনের ধাপ কী, তা জানায়।',
+          'কর্মসূচি সংরক্ষণ করে আপনার পরিকল্পনা মনে রাখতে দেয়।',
+          'ওয়েবসাইট ও অ্যান্ড্রয়েড অ্যাপে একই অ্যাকাউন্টে কাজ করে।',
+        ],
+      },
+      {
+        heading: 'এর পেছনে কারা',
+        text: [
+          'নাগরিক সাথী সেবার জানালার নাগরিক-মুখী অংশ। সেবার জানালা ImpactFuse Coalition-এর একটি নাগরিক প্রযুক্তি উদ্যোগ। প্রশাসন হলো কর্মীদের অংশ, যেখানে তথ্য যাচাই ও হালনাগাদ করা হয়।',
+        ],
+      },
+      {
+        heading: 'এটি যা নয়',
+        text: [
+          'নাগরিক সাথী সরকারি সেবা নয় এবং কোনো সুবিধা অনুমোদন বা প্রদান করতে পারে না। কর্মসূচির তথ্য প্রকাশ্য উৎস থেকে নেওয়া, তাই পুরোনো বা অসম্পূর্ণ হতে পারে। আবেদনের আগে কর্মসূচি পরিচালনাকারী দপ্তরে নিশ্চিত হয়ে নিন।',
+        ],
+      },
+    ],
+    contactHeading: 'যোগাযোগ',
+    contactMissing: 'যোগাযোগের ঠিকানা এখানে প্রকাশ করা হবে।',
+  },
+};
+
+export const CONTACT: Localised = {
+  en: {
+    title: 'Contact us',
+    updated: 'Nagorik Shathi · Shebar Janala',
+    intro: 'Write to us about the service, a mistake in a programme, or a request about your account.',
+    sections: [
+      {
+        heading: 'What to include',
+        list: [
+          'What you were trying to do.',
+          'The programme name, if it is about a programme.',
+          'Do not send your PIN or password. We never need them.',
+        ],
+      },
+      {
+        heading: 'For urgent help',
+        text: ['Nagorik Shathi is not an emergency service. In an emergency, call 999.'],
+      },
+    ],
+    contactHeading: 'Email',
+    contactMissing: 'A contact address will be published here.',
+  },
+  bn: {
+    title: 'যোগাযোগ করুন',
+    updated: 'নাগরিক সাথী · সেবার জানালা',
+    intro: 'সেবা নিয়ে, কোনো কর্মসূচির ভুল তথ্য নিয়ে, বা আপনার অ্যাকাউন্ট সংক্রান্ত অনুরোধ জানাতে আমাদের লিখুন।',
+    sections: [
+      {
+        heading: 'কী লিখবেন',
+        list: [
+          'আপনি কী করতে চাইছিলেন।',
+          'কর্মসূচি নিয়ে হলে কর্মসূচির নাম।',
+          'আপনার পিন বা পাসওয়ার্ড পাঠাবেন না। আমাদের এগুলো কখনো লাগে না।',
+        ],
+      },
+      {
+        heading: 'জরুরি সাহায্য',
+        text: ['নাগরিক সাথী জরুরি সেবা নয়। জরুরি অবস্থায় ৯৯৯-এ ফোন করুন।'],
+      },
+    ],
+    contactHeading: 'ইমেইল',
+    contactMissing: 'যোগাযোগের ঠিকানা এখানে প্রকাশ করা হবে।',
+  },
+};
+
+export const SUPPORT: Localised = {
+  en: {
+    title: 'Support',
+    updated: 'Nagorik Shathi · Shebar Janala',
+    intro: 'Answers to the most common problems.',
+    sections: [
+      {
+        heading: 'I cannot sign in',
+        list: [
+          'Check that you are using the same mobile number or email you registered with.',
+          'A PIN is 4 to 6 digits. An email account uses a password.',
+          'Forgot your PIN? Use “Forgotten your PIN?” on the sign-in page. For an email account, use “Forgot your password?”.',
+        ],
+      },
+      {
+        heading: 'A programme looks wrong or out of date',
+        text: [
+          'Use “Report incorrect information” on the programme page. A person reviews every report. Please also confirm with the office that runs the programme.',
+        ],
+      },
+      {
+        heading: 'I do not understand an answer',
+        text: ['Ask again in simpler words, or in the other language. You can switch between Bangla and English at any time.'],
+      },
+      {
+        heading: 'I want to delete my account',
+        text: ['See the “Delete your account” page, or email us from the address below.'],
+      },
+    ],
+    contactHeading: 'Still stuck? Email us',
+    contactMissing: 'A support address will be published here.',
+  },
+  bn: {
+    title: 'সহায়তা',
+    updated: 'নাগরিক সাথী · সেবার জানালা',
+    intro: 'সবচেয়ে সাধারণ সমস্যার উত্তর।',
+    sections: [
+      {
+        heading: 'সাইন ইন করতে পারছি না',
+        list: [
+          'নিবন্ধনের সময় যে মোবাইল নম্বর বা ইমেইল দিয়েছিলেন, সেটিই দিচ্ছেন কি না দেখুন।',
+          'পিন ৪ থেকে ৬ সংখ্যার। ইমেইল অ্যাকাউন্টে পাসওয়ার্ড লাগে।',
+          'পিন ভুলে গেলে সাইন ইন পাতার “পিন ভুলে গেছেন?” চাপুন। ইমেইল অ্যাকাউন্টে “পাসওয়ার্ড ভুলে গেছেন?” চাপুন।',
+        ],
+      },
+      {
+        heading: 'কোনো কর্মসূচির তথ্য ভুল বা পুরোনো মনে হচ্ছে',
+        text: [
+          'কর্মসূচির পাতায় “ভুল তথ্য জানান” চাপুন। প্রতিটি অভিযোগ একজন মানুষ দেখেন। কর্মসূচি পরিচালনাকারী দপ্তরেও নিশ্চিত হয়ে নিন।',
+        ],
+      },
+      {
+        heading: 'কোনো উত্তর বুঝতে পারছি না',
+        text: ['সহজ কথায়, বা অন্য ভাষায় আবার জিজ্ঞেস করুন। যেকোনো সময় বাংলা ও ইংরেজি বদলাতে পারবেন।'],
+      },
+      {
+        heading: 'আমার অ্যাকাউন্ট মুছতে চাই',
+        text: ['“আপনার অ্যাকাউন্ট মুছুন” পাতা দেখুন, অথবা নিচের ঠিকানায় ইমেইল করুন।'],
+      },
+    ],
+    contactHeading: 'তবুও সমস্যা? ইমেইল করুন',
+    contactMissing: 'সহায়তার ঠিকানা এখানে প্রকাশ করা হবে।',
+  },
+};
+
+export const TERMS: Localised = {
+  en: {
+    title: 'Terms of use',
+    updated: 'Last updated: 3 December 2026',
+    intro: 'By using the Nagorik Shathi website or app you agree to these terms.',
+    sections: [
+      {
+        heading: 'What the service gives you',
+        text: [
+          'Nagorik Shathi gives guidance about government programmes. It is not a government service. It cannot approve, deny or pay any benefit, and an answer from it is not a decision by any authority.',
+        ],
+      },
+      {
+        heading: 'Accuracy',
+        text: [
+          'Programme details come from public sources and may be out of date or incomplete. Eligibility results are an estimate. Confirm with the office that runs the programme before you rely on them or apply.',
+        ],
+      },
+      {
+        heading: 'Your account',
+        list: [
+          'Give true information about yourself.',
+          'Keep your PIN or password private. You are responsible for what is done with your account.',
+          'Do not use someone else’s account or identity.',
+        ],
+      },
+      {
+        heading: 'Use of the service',
+        list: [
+          'Do not try to break, overload or gain access to parts of the service that are not meant for you.',
+          'Do not post false reports or abusive content.',
+          'We may suspend an account that breaks these terms.',
+        ],
+      },
+      {
+        heading: 'Your information',
+        text: ['How we handle your information is described in the Privacy policy.'],
+      },
+      {
+        heading: 'Changes',
+        text: ['We may update these terms. The date above shows the latest version. Using the service after a change means you accept it.'],
+      },
+    ],
+    contactHeading: 'Questions about these terms',
+    contactMissing: 'A contact address will be published here.',
+  },
+  bn: {
+    title: 'ব্যবহারের শর্তাবলি',
+    updated: 'সর্বশেষ হালনাগাদ: ৩ ডিসেম্বর ২০২৬',
+    intro: 'নাগরিক সাথী ওয়েবসাইট বা অ্যাপ ব্যবহার করলে আপনি এই শর্তগুলো মেনে নিচ্ছেন।',
+    sections: [
+      {
+        heading: 'সেবা থেকে আপনি কী পান',
+        text: [
+          'নাগরিক সাথী সরকারি কর্মসূচি নিয়ে দিকনির্দেশনা দেয়। এটি সরকারি সেবা নয়। এটি কোনো সুবিধা অনুমোদন, বাতিল বা প্রদান করতে পারে না, এবং এর উত্তর কোনো কর্তৃপক্ষের সিদ্ধান্ত নয়।',
+        ],
+      },
+      {
+        heading: 'তথ্যের নির্ভুলতা',
+        text: [
+          'কর্মসূচির তথ্য প্রকাশ্য উৎস থেকে নেওয়া, তাই পুরোনো বা অসম্পূর্ণ হতে পারে। যোগ্যতার ফলাফল একটি ধারণামাত্র। এর ওপর নির্ভর করার বা আবেদনের আগে কর্মসূচি পরিচালনাকারী দপ্তরে নিশ্চিত হয়ে নিন।',
+        ],
+      },
+      {
+        heading: 'আপনার অ্যাকাউন্ট',
+        list: [
+          'নিজের সম্পর্কে সত্য তথ্য দিন।',
+          'পিন বা পাসওয়ার্ড গোপন রাখুন। অ্যাকাউন্টে যা করা হয়, তার দায় আপনার।',
+          'অন্যের অ্যাকাউন্ট বা পরিচয় ব্যবহার করবেন না।',
+        ],
+      },
+      {
+        heading: 'সেবা ব্যবহার',
+        list: [
+          'সেবা ভাঙার, অতিরিক্ত চাপ দেওয়ার বা আপনার জন্য নয় এমন অংশে ঢোকার চেষ্টা করবেন না।',
+          'মিথ্যা অভিযোগ বা আপত্তিকর লেখা দেবেন না।',
+          'এই শর্ত ভাঙলে আমরা অ্যাকাউন্ট স্থগিত করতে পারি।',
+        ],
+      },
+      {
+        heading: 'আপনার তথ্য',
+        text: ['আপনার তথ্য আমরা কীভাবে সামলাই, তা গোপনীয়তা নীতিতে বলা আছে।'],
+      },
+      {
+        heading: 'পরিবর্তন',
+        text: ['আমরা এই শর্ত বদলাতে পারি। ওপরের তারিখ সর্বশেষ সংস্করণ দেখায়। পরিবর্তনের পরও সেবা ব্যবহার করলে সেটি মেনে নেওয়া হয়েছে ধরা হবে।'],
+      },
+    ],
+    contactHeading: 'এই শর্ত নিয়ে প্রশ্ন',
+    contactMissing: 'যোগাযোগের ঠিকানা এখানে প্রকাশ করা হবে।',
+  },
+};

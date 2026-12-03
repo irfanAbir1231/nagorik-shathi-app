@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { ok, readJson, handle } from '@/lib/http/response';
 import { normalisePhone } from '@/lib/format/numerals';
@@ -29,7 +29,11 @@ const bodySchema = z.object({
   text: z.string().default(''),
 });
 
+const HIDDEN = true;
+
 export async function POST(request: NextRequest) {
+  // Hidden until the simulator requires a sign-in (status doc S1): it trusts any phone number.
+  if (HIDDEN) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   return handle(async () => {
     const body = bodySchema.parse(await readJson(request));
     const phone = normalisePhone(body.phoneNumber) ?? body.phoneNumber;
