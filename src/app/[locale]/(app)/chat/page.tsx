@@ -70,7 +70,7 @@ export default async function ChatPage({
 
       {/* Conversation history. On mobile it sits below the chat rather than
           behind a hamburger, which BDS §9.5 bans for primary navigation. */}
-      <aside className="flex flex-col gap-3 xl:sticky xl:top-28 xl:order-first xl:self-start">
+      <aside className="flex flex-col gap-3 xl:sticky xl:top-28 xl:order-first xl:max-h-[calc(100dvh-9rem)] xl:self-start xl:overflow-y-auto">
         <h2 className="type-heading-sm text-text-primary">{t('history')}</h2>
         {conversations.length === 0 ? (
           <Card padding="compact">

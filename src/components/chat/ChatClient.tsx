@@ -156,11 +156,16 @@ export function ChatClient({
   const lastAssistantMessage = [...messages].reverse().find((m) => m.role === 'assistant');
   useVoiceReadable(() => lastAssistantMessage?.content ?? '');
 
-  const scrollToEnd = useCallback(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, []);
-
-  useEffect(scrollToEnd, [messages, scrollToEnd]);
+  // Follow the conversation as it grows. Not on first load and not on an empty
+  // chat: scrolling the whole page to the end of an empty transcript threw the
+  // visitor past the history and suggestions to the bottom of the page.
+  const shownMessages = useRef(initialMessages.length);
+  useEffect(() => {
+    if (messages.length > shownMessages.current) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+    shownMessages.current = messages.length;
+  }, [messages]);
 
   const turn = useMutation({
     mutationFn: (message: string) =>
