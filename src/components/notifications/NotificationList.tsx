@@ -131,105 +131,147 @@ export function NotificationList({
     },
   });
 
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const shown = filter === 'unread' ? rows.filter((r) => !r.read) : rows;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        {unread > 0 ? (
-          <Badge tone="error">{t('unreadCount', { count: unread })}</Badge>
-        ) : (
-          <span className="type-body-md text-text-secondary">{tc('none')}</span>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <ReadAloud text={spokenUnread} />
-          <Button
-            variant="secondary"
-            size="md"
-            fullWidth={false}
-            disabled={unread === 0}
-            disabledReason={tc('none')}
-            loading={markRead.isPending}
-            loadingLabel={tc('loading')}
-            onClick={() => markRead.mutate({ all: true })}
-            leadingIcon={<CheckCheck size={20} className="icon" />}
-          >
-            {t('markAllRead')}
-          </Button>
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label={t('title')} className="flex gap-2">
+            {(['all', 'unread'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+                className={cn(
+                  'inline-flex min-h-12 items-center gap-2 rounded-pill border px-5 type-label-md',
+                  'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
+                  filter === value
+                    ? 'border-transparent bg-surface-brand text-text-on-brand'
+                    : 'border-stroke bg-surface text-text-primary hover:bg-surface-sunken',
+                )}
+              >
+                {value === 'all' ? tc('all') : t('filterUnread')}
+                {value === 'unread' ? <span className="tabular">{unread}</span> : null}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ReadAloud text={spokenUnread} />
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth={false}
+              className="!rounded-pill"
+              disabled={unread === 0}
+              disabledReason={tc('none')}
+              loading={markRead.isPending}
+              loadingLabel={tc('loading')}
+              onClick={() => markRead.mutate({ all: true })}
+              leadingIcon={<CheckCheck size={20} className="icon" />}
+            >
+              {t('markAllRead')}
+            </Button>
+          </div>
         </div>
+
+        {shown.length === 0 ? (
+          <p className="type-body-lg rounded-xl border border-stroke-subtle bg-surface p-5 text-text-secondary">{t('emptyTitle')}</p>
+        ) : (
+          <ul className="divide-y divide-stroke-subtle overflow-hidden rounded-xl border border-stroke-subtle bg-surface">
+            {shown.map((notification) => {
+              const Icon = TYPE_ICONS[notification.type] ?? Bell;
+              const title = locale === 'bn' ? notification.titleBn : notification.title;
+              const body = locale === 'bn' ? notification.bodyBn : notification.body;
+
+              const content = (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg',
+                      notification.read ? 'bg-surface-sunken text-text-secondary' : 'bg-surface-brand text-text-on-brand',
+                    )}
+                  >
+                    <Icon size={24} className="icon" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-start justify-between gap-3">
+                      <span
+                        className={cn(
+                          'type-body-lg block',
+                          notification.read ? 'text-text-secondary' : 'type-strong text-text-primary',
+                        )}
+                      >
+                        {title}
+                      </span>
+                      <span className="type-caption shrink-0 pt-1 text-text-secondary">
+                        {formatTimeAgo(new Date(notification.createdAt), locale)}
+                      </span>
+                    </span>
+                    <span className="type-body-md mt-0.5 block text-text-secondary">{body}</span>
+                    {!notification.read ? (
+                      <span className="type-label-md mt-2 inline-flex items-center gap-1.5 text-text-brand">
+                        <span aria-hidden="true" className="h-2 w-2 rounded-pill bg-surface-brand" />
+                        {t('unreadCount', { count: 1 })}
+                      </span>
+                    ) : null}
+                  </span>
+                  {notification.actionUrl ? (
+                    <ArrowRight size={20} className="icon mt-3 shrink-0 text-text-secondary rtl:rotate-180" aria-hidden="true" />
+                  ) : null}
+                </>
+              );
+
+              const className = cn(
+                'flex min-h-20 w-full items-start gap-4 px-5 py-4 text-start',
+                'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]',
+                notification.read ? 'hover:bg-surface-sunken' : 'bg-surface-brand-subtle hover:brightness-95',
+              );
+
+              return (
+                <li key={notification.id}>
+                  {notification.actionUrl ? (
+                    <Link
+                      href={notification.actionUrl}
+                      className={className}
+                      onClick={() => {
+                        if (!notification.read) markRead.mutate({ ids: [notification.id] });
+                      }}
+                    >
+                      {content}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className={cn(className, 'w-full')}
+                      onClick={() => {
+                        if (!notification.read) markRead.mutate({ ids: [notification.id] });
+                      }}
+                    >
+                      {content}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
-      <ul className="flex flex-col gap-2">
-        {rows.map((notification) => {
-          const Icon = TYPE_ICONS[notification.type] ?? Bell;
-          const title = locale === 'bn' ? notification.titleBn : notification.title;
-          const body = locale === 'bn' ? notification.bodyBn : notification.body;
-
-          const content = (
-            <>
-              <span
-                aria-hidden="true"
-                className={cn('mt-0.5 shrink-0', notification.read ? 'text-text-secondary' : 'text-ramp-green-600')}
-              >
-                <Icon size={24} className="icon" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span
-                  className={cn(
-                    'type-body-lg block',
-                    notification.read ? 'text-text-secondary' : 'type-strong text-text-primary',
-                  )}
-                >
-                  {title}
-                </span>
-                <span className="type-body-md mt-0.5 block text-text-secondary">{body}</span>
-                <span className="type-caption mt-1 block text-text-tertiary">
-                  {formatTimeAgo(new Date(notification.createdAt), locale)}
-                </span>
-              </span>
-              {!notification.read ? (
-                <span
-                  aria-label={t('unreadCount', { count: 1 })}
-                  className="mt-2 h-2.5 w-2.5 shrink-0 rounded-pill bg-ramp-green-600"
-                />
-              ) : null}
-              {notification.actionUrl ? (
-                <ArrowRight size={20} className="icon mt-1 shrink-0 text-text-secondary" aria-hidden="true" />
-              ) : null}
-            </>
-          );
-
-          const className = cn(
-            'flex min-h-18 w-full items-start gap-3 rounded-lg border bg-surface px-4 py-3 text-start shadow-elev-1',
-            'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
-            notification.read ? 'border-stroke-subtle' : 'border-stroke-brand bg-surface-brand-subtle',
-          );
-
-          return (
-            <li key={notification.id}>
-              {notification.actionUrl ? (
-                <Link
-                  href={notification.actionUrl}
-                  className={className}
-                  onClick={() => {
-                    if (!notification.read) markRead.mutate({ ids: [notification.id] });
-                  }}
-                >
-                  {content}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className={className}
-                  onClick={() => {
-                    if (!notification.read) markRead.mutate({ ids: [notification.id] });
-                  }}
-                >
-                  {content}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <aside className="rounded-xl border border-stroke-subtle bg-surface p-5 xl:sticky xl:top-28">
+        <h2 className="type-heading-sm text-text-primary">{t('prefsTitle')}</h2>
+        <p className="type-body-md mt-2 text-text-secondary">{t('prefsBody')}</p>
+        <Link
+          href="/settings#notifications"
+          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-pill border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+        >
+          {t('prefsLink')}
+          <ArrowRight size={18} className="icon rtl:rotate-180" aria-hidden="true" />
+        </Link>
+      </aside>
     </div>
   );
 }

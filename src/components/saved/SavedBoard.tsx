@@ -10,7 +10,7 @@ import { Card } from '@/components/primitives/Card';
 import { Tabs } from '@/components/primitives/Tabs';
 import { Badge, VerificationBadge } from '@/components/primitives/Chip';
 import { Money } from '@/components/primitives/Money';
-import { Select } from '@/components/primitives/Select';
+import { categoryStyle } from '@/lib/ui/category-style';
 import { IconButton } from '@/components/primitives/IconButton';
 import { ConfirmDialog } from '@/components/primitives/Sheet';
 import { useToast } from '@/components/providers/ToastProvider';
@@ -55,6 +55,7 @@ export function SavedBoard({
   const t = useTranslations('saved');
   const tc = useTranslations('common');
   const te = useTranslations('errors');
+  const tt = useTranslations('trust');
   const locale = useLocale() as 'bn' | 'en';
   const toast = useToast();
 
@@ -126,71 +127,97 @@ export function SavedBoard({
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('title')} variant="underline" />
 
       {visible.length === 0 ? (
-        <Card padding="default">
-          <p className="type-body-lg text-text-secondary">{t('emptyTitle')}</p>
-        </Card>
+        <p className="type-body-lg rounded-xl border border-stroke-subtle bg-surface p-5 text-text-secondary">{t('emptyTitle')}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-stroke-subtle overflow-hidden rounded-xl border border-stroke-subtle bg-surface">
           {visible.map((entry) => {
             const deadline = entry.opportunity.deadline ? new Date(entry.opportunity.deadline) : null;
             const urgency = deadlineUrgency(deadline);
+            const cat = categoryStyle(entry.opportunity.category);
+            const CatIcon = cat.icon;
+            const title = locale === 'bn' ? entry.opportunity.titleBn : entry.opportunity.title;
             return (
-              <li key={entry.savedId}>
-                <Card padding="default" className="flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="type-heading-sm text-text-primary">
-                        <Link
-                          href={`/opportunities/${entry.opportunity.slug}`}
-                          className="hover:text-text-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-                        >
-                          {locale === 'bn' ? entry.opportunity.titleBn : entry.opportunity.title}
-                        </Link>
-                      </h3>
-                      <p className="type-body-md mt-1 text-text-secondary">
-                        {locale === 'bn' ? entry.organization.nameBn : entry.organization.name}
-                      </p>
+              <li key={entry.savedId} className="grid grid-cols-[minmax(0,1fr)] gap-4 p-5 xl:grid-cols-[minmax(0,1fr)_13rem_12rem_auto] xl:items-center">
+                <div className="flex min-w-0 items-start gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
+                    style={{ backgroundColor: `${cat.color}1F`, color: cat.color }}
+                  >
+                    <CatIcon size={26} className="icon" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="type-label-md" style={{ color: cat.color }}>{cat.label[locale]}</p>
+                    <h3 className="type-heading-sm text-text-primary">
+                      <Link
+                        href={`/opportunities/${entry.opportunity.slug}`}
+                        className="hover:text-text-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                      >
+                        {title}
+                      </Link>
+                    </h3>
+                    <p className="type-body-md mt-0.5 text-text-secondary">
+                      {locale === 'bn' ? entry.organization.nameBn : entry.organization.name}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <VerificationBadge
+                        status={entry.opportunity.verificationStatus}
+                        label={
+                          entry.opportunity.verificationStatus === 'verified'
+                            ? tt('verified')
+                            : entry.opportunity.verificationStatus === 'unverified_sample'
+                              ? tt('unverifiedSample')
+                              : entry.opportunity.verificationStatus === 'pending_review'
+                                ? tt('pendingReview')
+                                : entry.opportunity.verificationStatus === 'outdated'
+                                  ? tt('outdated')
+                                  : tt('disputed')
+                        }
+                      />
+                      {entry.opportunity.benefitAmount !== null ? (
+                        <Money amount={entry.opportunity.benefitAmount} size="label" />
+                      ) : null}
                     </div>
-                    {/* Its own 48 dp target with clear separation — §5.5. */}
-                    <IconButton
-                      label={t('removeSaved')}
-                      onClick={() => setConfirmRemove(entry)}
-                      icon={<Trash2 size={20} className="icon text-text-error" />}
-                    />
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <VerificationBadge
-                      status={entry.opportunity.verificationStatus}
-                      label={entry.opportunity.verificationStatus === 'verified' ? tc('yes') : tc('unknown')}
-                    />
-                    {entry.opportunity.benefitAmount !== null ? (
-                      <Money amount={entry.opportunity.benefitAmount} size="label" />
-                    ) : null}
-                    {deadline ? (
-                      <Badge tone={urgency === 'critical' || urgency === 'expired' ? 'error' : urgency === 'soon' ? 'warning' : 'neutral'}>
-                        <CalendarClock size={16} className="icon" aria-hidden="true" />
-                        {formatDate(deadline, locale, { style: 'short' })} · {formatRelativeDay(deadline, locale)}
-                      </Badge>
-                    ) : null}
-                  </div>
+                <select
+                  aria-label={`${t('changeStatus')}: ${title}`}
+                  value={entry.status}
+                  onChange={(event) => updateStatus.mutate({ savedId: entry.savedId, status: event.target.value as SavedStatus })}
+                  className="min-h-12 w-full rounded-pill border-1.5 border-stroke bg-surface px-4 type-label-md text-text-primary focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                >
+                  {SAVED_STATUSES.map((status) => (
+                    <option key={status} value={status}>{statusLabels[status]}</option>
+                  ))}
+                </select>
 
-                  <Select
-                    label={t('changeStatus')}
-                    value={entry.status as SavedStatus}
-                    onChange={(status) => updateStatus.mutate({ savedId: entry.savedId, status })}
-                    placeholder={t('statusInterested')}
-                    options={SAVED_STATUSES.map((s) => ({ value: s, label: statusLabels[s] }))}
-                  />
+                <div>
+                  {deadline ? (
+                    <Badge tone={urgency === 'critical' || urgency === 'expired' ? 'error' : urgency === 'soon' ? 'warning' : 'neutral'}>
+                      <CalendarClock size={16} className="icon" aria-hidden="true" />
+                      {formatDate(deadline, locale, { style: 'short' })} · {formatRelativeDay(deadline, locale)}
+                    </Badge>
+                  ) : (
+                    <span className="type-body-md text-text-secondary">{tc('noDeadline')}</span>
+                  )}
+                </div>
 
+                <div className="flex items-center gap-2">
                   <Link
                     href={`/opportunities/${entry.opportunity.slug}`}
-                    className="inline-flex min-h-12 items-center gap-2 type-label-lg text-text-link underline focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
                   >
                     {tc('viewDetails')}
-                    <ArrowRight size={20} className="icon" aria-hidden="true" />
+                    <ArrowRight size={18} className="icon rtl:rotate-180" aria-hidden="true" />
                   </Link>
-                </Card>
+                  {/* Its own 48 dp target with clear separation, §5.5. */}
+                  <IconButton
+                    label={t('removeSaved')}
+                    onClick={() => setConfirmRemove(entry)}
+                    icon={<Trash2 size={20} className="icon text-text-error" />}
+                  />
+                </div>
               </li>
             );
           })}

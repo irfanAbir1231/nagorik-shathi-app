@@ -34,8 +34,8 @@ export default async function SavedPage({ params }: { params: Promise<{ locale: 
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title={t('title')} />
+    <div className="flex flex-col gap-10">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       {saved.length === 0 ? (
         <EmptyState

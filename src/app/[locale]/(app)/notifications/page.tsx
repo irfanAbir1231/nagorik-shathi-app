@@ -22,7 +22,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       {items.length === 0 ? (
         <EmptyState
