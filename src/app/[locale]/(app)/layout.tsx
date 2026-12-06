@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { AppShell } from '@/components/layout/AppShell';
 import { VoiceProvider } from '@/components/providers/VoiceProvider';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { unreadCount } from '@/modules/citizen/citizen.service';
 
 /**
@@ -24,7 +24,7 @@ export default async function AppLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSession();
+  const session = await getFullSessionOnce();
   if (!session) redirect(`/${locale}/login`);
 
   const unread = await unreadCount(session.userId);

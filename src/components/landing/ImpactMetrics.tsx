@@ -50,14 +50,20 @@ function CountUp({ value, locale }: { readonly value: number; readonly locale: s
   return <span ref={ref}>{format(shown)}</span>;
 }
 
-/** The impact strip: big counters with a label each. */
+/** The impact strip: large numbers with a label each, divided by thin rules. */
 export function ImpactMetrics({ metrics }: { readonly metrics: readonly Metric[] }) {
   const locale = useLocale();
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-      {metrics.map((m) => (
-        <div key={m.key} className="flex flex-col gap-1 rounded-xl border border-stroke-subtle bg-surface p-4 shadow-elev-1">
-          <dd className="order-1 type-heading-lg tabular text-text-brand">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-x-0">
+      {metrics.map((m, i) => (
+        <div key={m.key} className="relative flex flex-col gap-1 lg:border-s lg:border-stroke-subtle lg:ps-8 lg:first:border-s-0 lg:first:ps-0">
+          {i > 0 ? (
+            <span aria-hidden="true" className="absolute -start-2.5 top-1 hidden items-center gap-0.5 lg:flex">
+              <span className="h-3 w-3 rounded-full bg-accent-sun" />
+              <span className="h-3 w-1.5 rounded-e-full bg-surface-brand" />
+            </span>
+          ) : null}
+          <dd className="order-1 type-display-sm tabular text-text-primary">
             {m.prefix ? <span>{m.prefix} </span> : null}
             <CountUp value={m.value} locale={locale} />
             {m.suffix ? <span className="type-heading-sm"> {m.suffix}</span> : null}

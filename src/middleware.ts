@@ -121,8 +121,12 @@ export default async function middleware(request: NextRequest) {
     url.pathname = `/${activeLocale}${rest === '/admin' || rest.startsWith('/admin/') ? ADMIN_LOGIN : '/login'}`;
     // Preserve the destination so the citizen lands where they intended after
     // signing in, rather than on a generic dashboard.
+    // Keep the query string (a search, a filter) so it survives sign-in.
+    const kept = new URLSearchParams(request.nextUrl.search);
+    kept.delete('renewed');
+    const wanted = kept.size > 0 ? `?${kept.toString()}` : '';
     url.search = '';
-    url.searchParams.set('next', rest);
+    url.searchParams.set('next', `${rest}${wanted}`);
     return NextResponse.redirect(url);
   }
 

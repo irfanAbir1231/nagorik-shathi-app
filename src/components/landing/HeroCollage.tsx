@@ -1,0 +1,64 @@
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
+
+/**
+ * Three photos with one slanted corner each, and a turning round badge that
+ * opens Nagorik Shathi. The slant is a clip-path on top of the rounded corners.
+ */
+
+const SHAPES = {
+  // Slanted top-left corner.
+  a: '[clip-path:polygon(18%_0,100%_0,100%_100%,0_100%,0_18%)]',
+  // Slanted bottom-left corner.
+  b: '[clip-path:polygon(0_0,100%_0,100%_100%,16%_100%,0_84%)]',
+  // Slanted top-right corner.
+  c: '[clip-path:polygon(0_0,84%_0,100%_16%,100%_100%,0_100%)]',
+} as const;
+
+function Shot({ src, className, shape }: { readonly src: string; readonly className: string; readonly shape: string }) {
+  return (
+    <div className={`absolute overflow-hidden rounded-[1.75rem] bg-ramp-neutral-200 shadow-elev-2 ${shape} ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" width={700} height={466} loading="eager" decoding="async" className="h-full w-full object-cover" />
+    </div>
+  );
+}
+
+export function HeroCollage({
+  photos,
+  badgeText,
+  href,
+}: {
+  readonly photos: readonly [string, string, string];
+  readonly badgeText: string;
+  readonly href: string;
+}) {
+  return (
+    <div className="relative mx-auto aspect-[1/0.95] w-full max-w-[34rem]">
+      <Shot src={photos[0]} shape={SHAPES.b} className="start-0 top-[16%] h-[62%] w-[44%]" />
+      <Shot src={photos[1]} shape={SHAPES.a} className="end-0 top-0 h-[48%] w-[53%]" />
+      <Shot src={photos[2]} shape={SHAPES.c} className="end-0 bottom-0 h-[48%] w-[53%]" />
+
+      <Link
+        href={href}
+        aria-label={badgeText}
+        className="absolute start-[26%] top-[58%] flex h-28 w-28 items-center justify-center rounded-full bg-surface-brand shadow-elev-3 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 md:h-32 md:w-32"
+      >
+        <svg viewBox="0 0 120 120" className="badge-spin absolute inset-0 h-full w-full" aria-hidden="true">
+          <defs>
+            <path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+          </defs>
+          {/* textLength spreads one copy of the words evenly around the whole circle (2π·44 ≈ 276). */}
+          <text className="fill-white" fontSize="11" fontWeight="600">
+            <textPath href="#badge-circle" textLength="270" lengthAdjust="spacing">{`${badgeText} • `}</textPath>
+          </text>
+        </svg>
+        <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-sun text-ramp-neutral-900">
+          <ArrowRight size={22} className="icon" aria-hidden="true" />
+        </span>
+      </Link>
+
+      <Sparkles size={34} className="icon absolute bottom-[6%] start-[40%] text-accent-sun drop-shadow" aria-hidden="true" />
+    </div>
+  );
+}

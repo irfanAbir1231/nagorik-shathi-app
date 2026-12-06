@@ -31,3 +31,15 @@ export const APP_GRADIENTS: Record<AppSlideId, string> = {
   blood: 'linear-gradient(115deg, rgb(110 20 38) 0%, rgb(166 38 62) 70%, rgb(204 76 96) 100%)',
   sanket: 'linear-gradient(115deg, rgb(38 34 92) 0%, rgb(72 62 150) 70%, rgb(112 98 190) 100%)',
 };
+
+/** What the scrolling band names: the kinds of support Nagorik Shathi helps people find. */
+export const TICKER: readonly { readonly bn: string; readonly en: string }[] = [
+  { bn: 'বৃত্তি ও শিক্ষা', en: 'Scholarships and education' },
+  { bn: 'চিকিৎসা', en: 'Healthcare' },
+  { bn: 'ভাতা ও সামাজিক সহায়তা', en: 'Allowances and social support' },
+  { bn: 'কৃষি', en: 'Agriculture' },
+  { bn: 'ব্যবসা ও উদ্যোগ', en: 'Business and enterprise' },
+  { bn: 'আইনি সহায়তা', en: 'Legal aid' },
+  { bn: 'কাজ ও প্রশিক্ষণ', en: 'Work and training' },
+  { bn: 'দুর্যোগ সহায়তা', en: 'Disaster support' },
+];

@@ -56,4 +56,11 @@ describe('middleware: /admin/login', () => {
     const res = await run('/en/admin', 'administrator');
     expect(location(res)).toBeNull();
   });
+
+  it('keeps a search or filter through sign-in, and drops the renew marker', async () => {
+    const res = await run('/en/opportunities?q=widow+allowance&renewed=1');
+    const url = new URL(location(res) ?? '');
+    expect(url.pathname).toBe('/en/login');
+    expect(url.searchParams.get('next')).toBe('/opportunities?q=widow+allowance');
+  });
 });

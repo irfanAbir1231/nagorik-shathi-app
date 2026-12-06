@@ -105,7 +105,7 @@ export function CivicRoleAssignment({
             </div>
 
             {canManage && editingId !== row.id ? (
-              <Button variant="tertiary" size="md" onClick={() => startEditing(row)}>
+              <Button fullWidth={false} variant="tertiary" size="md" onClick={() => startEditing(row)}>
                 {t('assignCivicRole')}
               </Button>
             ) : null}
@@ -144,7 +144,7 @@ export function CivicRoleAssignment({
                   />
                 ) : null}
                 <div className="flex gap-2">
-                  <Button
+                  <Button fullWidth={false}
                     variant="primary"
                     size="md"
                     loading={assign.isPending}
@@ -154,7 +154,7 @@ export function CivicRoleAssignment({
                   >
                     {tc('save')}
                   </Button>
-                  <Button variant="tertiary" size="md" onClick={() => setEditingId(null)}>
+                  <Button fullWidth={false} variant="tertiary" size="md" onClick={() => setEditingId(null)}>
                     {tc('cancel')}
                   </Button>
                 </div>
