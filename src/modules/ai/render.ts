@@ -119,7 +119,7 @@ const PROVENANCE_TAG: Record<string, string> = {
 };
 
 const VERIFICATION_TAG: Record<string, string> = {
-  unverified_sample: 'UNVERIFIED SAMPLE DATA',
+  unverified_sample: 'NOT YET VERIFIED',
   pending_review: 'PENDING REVIEW — NOT YET VERIFIED',
   outdated: 'OUTDATED — MAY HAVE CHANGED',
   disputed: 'DISPUTED — DO NOT PRESENT AS FACT',
