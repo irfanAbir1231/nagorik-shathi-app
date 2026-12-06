@@ -156,13 +156,19 @@ export function ChatClient({
   const lastAssistantMessage = [...messages].reverse().find((m) => m.role === 'assistant');
   useVoiceReadable(() => lastAssistantMessage?.content ?? '');
 
-  // Follow the conversation as it grows. Not on first load and not on an empty
-  // chat: scrolling the whole page to the end of an empty transcript threw the
-  // visitor past the history and suggestions to the bottom of the page.
+  // Follow the conversation as it grows, without throwing the reader about.
+  //  - not on first load, and not on an empty chat;
+  //  - your own message: only enough to keep it in view;
+  //  - the assistant's answer: to the TOP of the answer. An answer can run to
+  //    several programme cards, and landing at its end meant scrolling back up to
+  //    read it from the start.
   const shownMessages = useRef(initialMessages.length);
   useEffect(() => {
     if (messages.length > shownMessages.current) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      const latest = messages[messages.length - 1];
+      const answer = latest && latest.role === 'assistant' ? document.getElementById(`msg-${latest.id}`) : null;
+      if (answer) answer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
     shownMessages.current = messages.length;
   }, [messages]);
@@ -326,13 +332,14 @@ export function ChatClient({
 
         {/* `system` rows are the citizen's fact confirmations — records, not dialogue. */}
         {messages.filter((message) => message.role !== 'system').map((message) => (
-          <MessageBubble
-            key={message.id}
-            message={message}
-            locale={locale}
-            conversationId={conversationId}
-            onFeedback={(kind) => feedback.mutate({ messageId: message.id, kind })}
-          />
+          <div key={message.id} id={`msg-${message.id}`} className="scroll-mt-28">
+            <MessageBubble
+              message={message}
+              locale={locale}
+              conversationId={conversationId}
+              onFeedback={(kind) => feedback.mutate({ messageId: message.id, kind })}
+            />
+          </div>
         ))}
 
         {turn.isPending ? (
@@ -359,7 +366,7 @@ export function ChatClient({
           </Banner>
         ) : null}
 
-        <div ref={endRef} />
+        <div ref={endRef} className="scroll-mb-32" />
       </div>
 
       {/* --------------------------------------------------- suggestions */}
