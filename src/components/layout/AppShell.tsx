@@ -30,7 +30,7 @@ import { TEXT_SCALES, type UserRole, type CivicRole } from '@/lib/domain/enums';
  * low-vision users.
  */
 
-import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
+import { SHOW_NEARBY, SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
 
 interface NavItem {
   readonly href: string;
@@ -43,13 +43,13 @@ const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/dashboard', labelKey: 'home', icon: Home },
   { href: '/chat', labelKey: 'chat', icon: MessageCircle },
   { href: '/opportunities', labelKey: 'opportunities', icon: LayoutGrid },
+  ...(SHOW_NEARBY ? [{ href: '/nearby', labelKey: 'nearby', icon: MapPin } as NavItem] : []),
   { href: '/timeline', labelKey: 'timeline', icon: CalendarDays },
   { href: '/saved', labelKey: 'saved', icon: Bookmark },
 ];
 
 /** Demo-data features: shown only when SHOW_PROTOTYPE_FEATURES is on. */
 const PROTOTYPE_NAV: readonly NavItem[] = [
-  { href: '/nearby', labelKey: 'nearby', icon: MapPin },
   { href: '/issues', labelKey: 'issues', icon: MessageSquareWarning },
   { href: '/budget', labelKey: 'budget', icon: Landmark },
   { href: '/entitlements', labelKey: 'entitlements', icon: HandCoins },
@@ -215,7 +215,7 @@ export function AppShell({
         <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-3 px-4 md:px-5 lg:px-8">
           <BrandMark />
 
-          <nav aria-label={t('mainNavigation')} className="hidden items-center gap-1 xl:flex">
+          <nav aria-label={t('mainNavigation')} className="hidden items-center gap-1 min-[1200px]:flex">
             {PRIMARY_NAV.map((item) => (
               <TopNavLink key={item.href} href={item.href} active={isActive(item.href)} label={t(item.labelKey)} />
             ))}
@@ -226,7 +226,7 @@ export function AppShell({
             {bell}
 
             {/* Desktop: language + account menu. */}
-            <div className="hidden xl:flex xl:items-center xl:gap-2">
+            <div className="hidden min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-2">
               <LocaleSwitcher compact />
               <div ref={accountRef} className="relative">
                 <button
@@ -292,7 +292,7 @@ export function AppShell({
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-stroke px-3 type-label-md text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 xl:hidden"
+              className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-stroke px-3 type-label-md text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 min-[1200px]:hidden"
             >
               {menuOpen ? <X size={22} className="icon" aria-hidden="true" /> : <Menu size={22} className="icon" aria-hidden="true" />}
               <span>{t('menu')}</span>
@@ -301,7 +301,7 @@ export function AppShell({
         </div>
 
         {menuOpen ? (
-          <div id="mobile-menu" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-stroke-subtle bg-surface xl:hidden">
+          <div id="mobile-menu" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-stroke-subtle bg-surface min-[1200px]:hidden">
             <nav aria-label={t('mainNavigation')} className="mx-auto flex max-w-[1200px] flex-col gap-1 px-4 py-3 md:px-5">
               {PRIMARY_NAV.map((item) => {
                 const Icon = item.icon;
@@ -438,7 +438,7 @@ function TopNavLink({ href, active, label }: { readonly href: string; readonly a
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative inline-flex min-h-12 items-center px-4 type-label-lg transition-colors duration-fast',
+        'relative inline-flex min-h-12 items-center whitespace-nowrap px-3 type-label-lg transition-colors duration-fast min-[1400px]:px-4',
         'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]',
         active ? 'text-text-brand' : 'text-text-secondary hover:text-text-primary',
       )}

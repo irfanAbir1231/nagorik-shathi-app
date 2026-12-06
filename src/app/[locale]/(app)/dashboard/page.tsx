@@ -9,7 +9,7 @@ import { conversations, timelineEvents, opportunities, actionPlanTasks, actionPl
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listOpportunities } from '@/modules/opportunities/opportunity.service';
 import { listSaved, savedCounts, syncTimelineDeadlines } from '@/modules/citizen/citizen.service';
-import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
+import { SHOW_NEARBY, SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
 import { listMyIssues } from '@/modules/issues/issue.service';
 import { toEligibilityProfile, profileCompleteness, suggestNextFields } from '@/modules/eligibility/profile-mapper';
 import { fieldLabel } from '@/modules/eligibility/engine';
@@ -116,7 +116,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     { href: '/opportunities?category=healthcare', label: t('findHealthcare'), icon: HeartPulse, color: '#D9485F' },
     { href: '/opportunities?category=social_welfare', label: t('findBenefits'), icon: HandHeart, color: '#C2185B' },
     { href: '/opportunities?category=employment', label: t('findJobs'), icon: Briefcase, color: '#00838F' },
-    ...(SHOW_PROTOTYPE_FEATURES
+    ...(SHOW_NEARBY
       ? [{ href: '/nearby', label: t('findNearby'), icon: MapPin, color: '#E07A1F' }]
       : [{ href: '/opportunities', label: tc('viewAll'), icon: LayoutGrid, color: '#6B4FBB' }]),
   ];
