@@ -6,8 +6,7 @@ import { Phone, PhoneLand, PhoneShot } from './Phone';
 
 /**
  * Full-screen slider of the apps, advancing by itself: Nagorik Shathi, Rokto AI
- * (blood donation) and Sanket, each shown on real screenshots. Store links are not
- * known, so the availability pill says "Coming soon".
+ * (blood donation) and Sanket, each shown on real screenshots.
  */
 
 const FEATURES = [
@@ -26,11 +25,6 @@ export async function AppShowcase() {
   const bn = (await getLocale()) === 'bn';
 
   // A function, not one shared element: each slide gets its own copy.
-  const soon = () => (
-    <span className="inline-flex min-h-12 items-center rounded-pill border-1.5 border-white/70 px-6 type-label-lg text-white">
-      {t('appComingSoon')}
-    </span>
-  );
 
   const slides: AppSlide[] = [
     {
@@ -65,10 +59,10 @@ export async function AppShowcase() {
       ),
       stage: (
         <div className="phone-stage">
-          <Phone className="phone-back">
+          <Phone key="back" className="phone-back">
             <PhoneShot src="/app/nagorik-shathi-programme.webp" alt={t('appShotProgramme')} />
           </Phone>
-          <Phone className="phone-front">
+          <Phone key="front" className="phone-front">
             <PhoneShot src="/app/nagorik-shathi-home.webp" alt={t('appShotHome')} />
           </Phone>
         </div>
@@ -81,16 +75,15 @@ export async function AppShowcase() {
       tagline: t('appBloodTag'),
       body: t('appBloodBody'),
       gradient: APP_GRADIENTS.blood,
-      action: soon(),
       stage: (
         <div className="phone-stage phone-trio">
-          <Phone className="phone-left">
+          <Phone key="left" className="phone-left">
             <PhoneShot src="/app/rokto-donor.webp" alt={t('appShotRoktoDonor')} width={485} height={1017} />
           </Phone>
-          <Phone className="phone-right">
+          <Phone key="right" className="phone-right">
             <PhoneShot src="/app/rokto-requester.webp" alt={t('appShotRoktoRequester')} width={738} height={1548} />
           </Phone>
-          <Phone className="phone-center">
+          <Phone key="center" className="phone-center">
             <PhoneShot src="/app/rokto-voice.webp" alt={t('appShotRoktoVoice')} width={738} height={1548} />
           </Phone>
         </div>
@@ -106,20 +99,20 @@ export async function AppShowcase() {
       chips: SANKET_ACTIVITIES,
       facts: t('appSanketFacts'),
       note: t('appSanketNote'),
-      action: soon(),
       stage: (
         <div className="phone-stage">
-          <Phone className="phone-back">
+          <Phone key="back" className="phone-back">
             <PhoneShot src="/app/sanket-details.webp" alt={t('appShotSanketDetails')} width={738} height={1548} />
           </Phone>
-          <Phone className="phone-front">
+          <Phone key="front" className="phone-front">
             <PhoneShot src="/app/sanket-home.webp" alt={t('appShotSanketHome')} width={738} height={1548} />
           </Phone>
-          <PhoneLand>
+          <PhoneLand key="land">
             <PhoneShot src="/app/sanket-activity.webp" alt={t('appShotSanketActivity')} width={1200} height={579} />
           </PhoneLand>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            key="mascot"
             src="/app/sanket-mascot.webp"
             alt={t('appSanketMascot')}
             width={900}

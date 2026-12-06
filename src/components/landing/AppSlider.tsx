@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useCarousel } from './useCarousel';
 
@@ -20,8 +20,8 @@ export interface AppSlide {
   readonly note?: string;
   /** The phone(s), already built on the server. */
   readonly stage: ReactNode;
-  /** Store badge or "coming soon" pill. */
-  readonly action: ReactNode;
+  /** Store badge, when the app has one. */
+  readonly action?: ReactNode;
 }
 
 export interface AppSliderLabels {
@@ -132,7 +132,7 @@ export function AppSlider({ slides, labels }: { readonly slides: readonly AppSli
                 <h2 className="type-display-sm mt-4 lg:type-display-lg">{slide.name}</h2>
                 {slide.tagline ? <p className="type-heading-sm mt-3 text-white/90">{slide.tagline}</p> : null}
                 <p className="type-body-lg mt-3 max-w-text text-white/80">{slide.body}</p>
-                {slide.extra}
+                {slide.extra ? <Fragment key="extra">{slide.extra}</Fragment> : null}
                 {slide.chips && slide.chips.length > 0 ? (
                   <ul className="mt-5 flex max-w-text flex-wrap gap-2">
                     {slide.chips.map((chip) => (
@@ -146,9 +146,9 @@ export function AppSlider({ slides, labels }: { readonly slides: readonly AppSli
                 {slide.note ? (
                   <p className="mt-3 max-w-text rounded-lg border border-white/25 bg-black/15 px-4 py-3 type-body-md">{slide.note}</p>
                 ) : null}
-                <div className="mt-6">{slide.action}</div>
+                {slide.action ? <div key="action" className="mt-6">{slide.action}</div> : null}
               </div>
-              {slide.stage}
+              <Fragment key="stage">{slide.stage}</Fragment>
             </div>
           </article>
         ))}
