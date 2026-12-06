@@ -101,9 +101,9 @@ export function OpportunityListClient({
   };
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className={compact ? 'flex flex-col gap-3' : 'grid gap-4 xl:grid-cols-2'}>
       {items.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} className="min-w-0">
           <OpportunityCard
             item={item}
             onSave={handleSave}

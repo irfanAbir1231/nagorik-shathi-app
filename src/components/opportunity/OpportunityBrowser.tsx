@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Search, SlidersHorizontal, Inbox } from 'lucide-react';
+import { categoryStyle } from '@/lib/ui/category-style';
+import { cn } from '@/lib/utils/cn';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { TextField } from '@/components/primitives/TextField';
 import { FilterChip } from '@/components/primitives/Chip';
@@ -24,19 +26,40 @@ import type { EligibilityOutcome, OpportunityCategory } from '@/lib/domain/enums
  * Android is unstyleable and small-targeted.
  */
 
-const CATEGORY_LABELS: Record<string, { bn: string; en: string }> = {
-  scholarship: { bn: 'বৃত্তি', en: 'Scholarships' },
-  healthcare: { bn: 'চিকিৎসা', en: 'Healthcare' },
-  social_welfare: { bn: 'ভাতা', en: 'Allowances' },
-  agriculture: { bn: 'কৃষি', en: 'Agriculture' },
-  business: { bn: 'ব্যবসা', en: 'Business' },
-  legal_aid: { bn: 'আইনি সহায়তা', en: 'Legal aid' },
-  employment: { bn: 'কাজ', en: 'Employment' },
-  financial: { bn: 'ব্যাংক ও ঋণ', en: 'Finance' },
-  training: { bn: 'প্রশিক্ষণ', en: 'Training' },
-  disaster: { bn: 'দুর্যোগ', en: 'Disaster' },
-  research: { bn: 'গবেষণা', en: 'Research' },
-};
+/** A category filter: dot in the category colour; filled with it when selected. */
+function CategoryChip({
+  category, label, count, selected, onToggle,
+}: {
+  readonly category: string;
+  readonly label: string;
+  readonly count: number;
+  readonly selected: boolean;
+  readonly onToggle: () => void;
+}) {
+  const { color } = categoryStyle(category);
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={selected}
+      onClick={onToggle}
+      style={selected ? { backgroundColor: color, borderColor: color } : undefined}
+      className={cn(
+        'inline-flex min-h-12 shrink-0 items-center gap-2 rounded-pill border px-4 type-label-md',
+        'transition-colors duration-fast ease-standard focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
+        selected ? 'text-white' : 'border-stroke bg-surface text-text-primary hover:bg-surface-sunken',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="h-2.5 w-2.5 rounded-pill"
+        style={{ backgroundColor: selected ? '#fff' : color }}
+      />
+      <span>{label}</span>
+      <span className={cn('tabular', selected ? 'text-white/85' : 'text-text-secondary')} aria-hidden="true">{count}</span>
+    </button>
+  );
+}
 
 export function OpportunityBrowser({
   items,
@@ -134,7 +157,7 @@ export function OpportunityBrowser({
           clearLabel={tc('close')}
           containerClassName="flex-1"
         />
-        <Button type="submit" size="lg" fullWidth={false} className="mb-6" loading={pending} loadingLabel={tc('loading')}>
+        <Button type="submit" size="lg" fullWidth={false} className="mb-8 !rounded-pill" loading={pending} loadingLabel={tc('loading')}>
           {tc('search')}
         </Button>
       </form>
@@ -165,9 +188,10 @@ export function OpportunityBrowser({
         {Object.entries(categoryCounts)
           .sort((a, b) => b[1] - a[1])
           .map(([category, count]) => (
-            <FilterChip
+            <CategoryChip
               key={category}
-              label={CATEGORY_LABELS[category] ? CATEGORY_LABELS[category]![locale] : category}
+              category={category}
+              label={categoryStyle(category).label[locale]}
               count={count}
               selected={activeCategories.includes(category as OpportunityCategory)}
               onToggle={() => toggleCategory(category)}

@@ -2,6 +2,7 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import { Building2, CalendarClock, Bookmark, BookmarkCheck, ArrowRight } from 'lucide-react';
+import { categoryStyle } from '@/lib/ui/category-style';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
 import { Card } from '@/components/primitives/Card';
@@ -92,26 +93,43 @@ export function OpportunityCard({
         ? null
         : item.eligibility.topReason;
 
+  const cat = categoryStyle(item.category);
+  const CatIcon = cat.icon;
+
   return (
-    <Card padding={compact ? 'compact' : 'default'} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="type-heading-sm min-w-0 flex-1 text-text-primary">
-          <Link
-            href={`/opportunities/${item.slug}`}
-            className="rounded-sm hover:text-text-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-          >
-            {title}
-          </Link>
-        </h3>
-        <EligibilityPill outcome={item.eligibility.outcome} label={outcomeLabel[item.eligibility.outcome]} />
+    <Card padding="none" className="flex h-full flex-col gap-3 overflow-hidden !rounded-xl">
+      <div aria-hidden="true" className="h-1.5 w-full" style={{ backgroundColor: cat.color }} />
+      <div className={cn('flex flex-1 flex-col gap-3', compact ? 'px-4 pb-4' : 'px-5 pb-5')}>
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
+          style={{ backgroundColor: `${cat.color}1F`, color: cat.color }}
+        >
+          <CatIcon size={26} className="icon" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <p className="type-label-md" style={{ color: cat.color }}>
+              {cat.label[locale]}
+            </p>
+            <EligibilityPill outcome={item.eligibility.outcome} label={outcomeLabel[item.eligibility.outcome]} />
+          </div>
+          <h3 className="type-heading-sm text-text-primary">
+            <Link
+              href={`/opportunities/${item.slug}`}
+              className="rounded-sm hover:text-text-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            >
+              {title}
+            </Link>
+          </h3>
+          <p className="type-body-md mt-0.5 flex items-center gap-1.5 text-text-secondary">
+            <Building2 size={16} className="icon shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate">{org}</span>
+          </p>
+        </div>
       </div>
-
-      <p className="type-body-md flex items-center gap-1.5 text-text-secondary">
-        <Building2 size={18} className="icon shrink-0" aria-hidden="true" />
-        <span className="min-w-0 truncate">{org}</span>
-      </p>
-
-      {!compact ? <p className="type-body-lg text-text-primary clamp-3">{summary}</p> : null}
+      {!compact ? <p className="type-body-md text-text-secondary clamp-2">{summary}</p> : null}
 
       {/* The "why" line. */}
       {reason ? (
@@ -135,7 +153,7 @@ export function OpportunityCard({
         </p>
       ) : null}
 
-      <dl className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <dl className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-surface-sunken px-4 py-3">
         {item.benefitAmount !== null ? (
           <div>
             <dt className="type-caption text-text-secondary">{tc('amount')}</dt>
@@ -219,7 +237,7 @@ export function OpportunityCard({
       <div className="mt-1 flex items-stretch gap-3">
         <Link
           href={`/opportunities/${item.slug}`}
-          className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-md bg-ramp-green-600 px-6 type-label-lg text-text-on-brand hover:bg-ramp-green-700 active:bg-ramp-green-800 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+          className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
         >
           {t('detailOverview')}
           <ArrowRight size={20} className="icon" aria-hidden="true" />
@@ -234,7 +252,7 @@ export function OpportunityCard({
             loadingLabel={tc('loading')}
             onClick={() => onSave(item.id)}
             aria-pressed={Boolean(item.saved)}
-            className="w-14 px-0"
+            className="w-14 !rounded-pill px-0"
             leadingIcon={
               item.saved ? (
                 <BookmarkCheck size={24} className="icon" />
@@ -246,6 +264,7 @@ export function OpportunityCard({
             <span className="sr-only">{item.saved ? tc('saved') : tc('save')}</span>
           </Button>
         ) : null}
+      </div>
       </div>
     </Card>
   );
