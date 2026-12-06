@@ -31,7 +31,7 @@ export default async function EntitlementsPage({ params }: { params: Promise<{ l
           </Banner>
           <Link
             href="/identity"
-            className="inline-flex min-h-14 w-fit items-center justify-center gap-2 rounded-md bg-ramp-green-600 px-6 type-label-lg text-text-on-brand hover:bg-ramp-green-700"
+            className="inline-flex min-h-14 w-fit items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90"
           >
             {t('verifyNow')}
           </Link>

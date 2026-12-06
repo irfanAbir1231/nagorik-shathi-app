@@ -6,6 +6,7 @@ import { listBeneficiariesForUnion } from '@/modules/entitlements/entitlement.se
 import { isUnionOfficialOf } from '@/modules/civic/roles';
 import { EmptyState } from '@/components/primitives/States';
 import { BeneficiaryFeed } from '@/components/beneficiaries/BeneficiaryFeed';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 /**
  * SJ-14 — the enrolment side of the beneficiary/entitlement/disbursement
@@ -28,9 +29,7 @@ export default async function BeneficiariesPage({ params }: { params: Promise<{ 
   if (!unionId || !isUnionOfficialOf(session.user, unionId)) {
     return (
       <div className="flex flex-col gap-6">
-        <header>
-          <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        </header>
+        <PageHeader title={t('title')} />
         <EmptyState title={t('notOfficial')} icon={<HandCoins size={64} className="icon" strokeWidth={1.5} />} />
       </div>
     );
@@ -40,10 +39,7 @@ export default async function BeneficiariesPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-      </header>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       <BeneficiaryFeed
         items={items.map((b) => ({

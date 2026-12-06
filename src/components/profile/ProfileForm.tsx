@@ -266,7 +266,7 @@ export function ProfileForm({
       ) : null}
 
       {/* ------------------------------------------------------ personal */}
-      <Section title={t('sectionPersonal')}>
+      <Section id="personal" title={t('sectionPersonal')}>
         <Card padding="default" className="flex flex-col gap-5">
           <DateOfBirthField
             label={t('dobLabel')}
@@ -301,7 +301,7 @@ export function ProfileForm({
       </Section>
 
       {/* ------------------------------------------------------ location */}
-      <Section title={t('sectionLocation')}>
+      <Section id="location" title={t('sectionLocation')}>
         <Card padding="default">
           <Select
             label={locale === 'bn' ? 'আপনার জেলা' : 'Your district'}
@@ -323,7 +323,7 @@ export function ProfileForm({
       </Section>
 
       {/* --------------------------------------------------- work & income */}
-      <Section title={t('sectionWork')}>
+      <Section id="work" title={t('sectionWork')}>
         <Card padding="default" className="flex flex-col gap-5">
           <Select
             label={t('occupationLabel')}
@@ -374,7 +374,7 @@ export function ProfileForm({
       </Section>
 
       {/* ----------------------------------------------------- education */}
-      <Section title={t('sectionEducation')}>
+      <Section id="education" title={t('sectionEducation')}>
         <Card padding="default" className="flex flex-col gap-5">
           <Select
             label={t('educationLabel')}
@@ -419,7 +419,7 @@ export function ProfileForm({
       </Section>
 
       {/* -------------------------------------------------------- family */}
-      <Section title={t('sectionFamily')}>
+      <Section id="family" title={t('sectionFamily')}>
         <Card padding="default" className="flex flex-col gap-5">
           <TextField
             label={t('householdLabel')}
@@ -451,7 +451,7 @@ export function ProfileForm({
       </Section>
 
       {/* ------------------------------------------------- land & farming */}
-      <Section title={t('sectionLand')}>
+      <Section id="land" title={t('sectionLand')}>
         <Card padding="default" className="flex flex-col gap-5">
           <TextField
             label={t('landLabel')}
@@ -485,7 +485,7 @@ export function ProfileForm({
       </Section>
 
       {/* ------------------------------------------------------- health */}
-      <Section title={t('sectionHealth')}>
+      <Section id="health" title={t('sectionHealth')}>
         <Card padding="default" className="flex flex-col gap-5">
           {/* Consent is explained BEFORE the switch (BDS §80). */}
           <InfoPanel title={t('healthConsentTitle')}>{t('healthConsentBody')}</InfoPanel>
@@ -542,7 +542,7 @@ export function ProfileForm({
       </Section>
 
       {/* ----------------------------------------------------- documents */}
-      <Section title={t('sectionDocuments')}>
+      <Section id="documents" title={t('sectionDocuments')}>
         <Card padding="default" className="flex flex-col gap-3">
           <CheckboxRow
             checked={state.hasNid === true}

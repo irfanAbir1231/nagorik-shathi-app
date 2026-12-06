@@ -45,7 +45,7 @@ export default async function SavedPage({ params }: { params: Promise<{ locale: 
           action={
             <Link
               href="/opportunities"
-              className="inline-flex min-h-14 w-full items-center justify-center rounded-md bg-ramp-green-600 px-6 type-label-lg text-text-on-brand hover:bg-ramp-green-700 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+              className="inline-flex min-h-14 w-full items-center justify-center rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
             >
               {t('exploreButton')}
             </Link>

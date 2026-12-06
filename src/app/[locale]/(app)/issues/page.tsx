@@ -5,6 +5,7 @@ import { listUnionFeed, listMyIssues } from '@/modules/issues/issue.service';
 import { Link } from '@/i18n/navigation';
 import { Banner } from '@/components/primitives/Banner';
 import { IssueFeed } from '@/components/issues/IssueFeed';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function IssuesPage({
   params,
@@ -27,15 +28,13 @@ export default async function IssuesPage({
   if (!unionId) {
     return (
       <div className="flex flex-col gap-6">
-        <header>
-          <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        </header>
+        <PageHeader title={t('title')} />
         <Banner tone="warning" statusWord={bn ? 'যাচাই প্রয়োজন' : 'Verification needed'}>
           {t('needsVerification')}
         </Banner>
         <Link
           href="/identity"
-          className="inline-flex min-h-14 w-fit items-center justify-center gap-2 rounded-md bg-ramp-green-600 px-6 type-label-lg text-text-on-brand hover:bg-ramp-green-700"
+          className="inline-flex min-h-14 w-fit items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90"
         >
           {t('verifyNow')}
         </Link>
@@ -50,10 +49,7 @@ export default async function IssuesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-      </header>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       <IssueFeed
         items={items.map(({ issue, reporterName }) => ({

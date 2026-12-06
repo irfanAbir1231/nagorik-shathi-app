@@ -6,6 +6,7 @@ import { getDonorPortalData } from '@/modules/oversight/oversight.service';
 import { Card, Section } from '@/components/primitives/Card';
 import { EmptyState } from '@/components/primitives/States';
 import { Money, Num } from '@/components/primitives/Money';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 /**
  * SJ-27 — the Donor Portal. Exit criterion: "a donor sees real disbursement
@@ -25,9 +26,7 @@ export default async function DonorPage({ params }: { params: Promise<{ locale: 
   if (!session.user.donorOrgId) {
     return (
       <div className="flex flex-col gap-6">
-        <header>
-          <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        </header>
+        <PageHeader title={t('title')} />
         <EmptyState title={t('notDonor')} icon={<HeartHandshake size={64} className="icon" strokeWidth={1.5} />} />
       </div>
     );
@@ -38,10 +37,7 @@ export default async function DonorPage({ params }: { params: Promise<{ locale: 
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{bn ? data.org?.nameBn : data.org?.name}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-      </header>
+      <PageHeader title={(bn ? data.org?.nameBn : data.org?.name) ?? ''} subtitle={t('subtitle')} />
 
       {data.programs.length === 0 ? (
         <EmptyState title={t('noScopes')} icon={<HeartHandshake size={64} className="icon" strokeWidth={1.5} />} />

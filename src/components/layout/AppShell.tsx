@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Home, MessageCircle, LayoutGrid, CalendarDays, Bookmark,
   Bell, User, Settings, Shield, MapPin, LogOut, HelpCircle, MessageSquareWarning, ShieldCheck,
-  Landmark, HandCoins, ClipboardCheck, Users,
+  Landmark, HandCoins, ClipboardCheck, Users, ChevronDown, Menu, X,
 } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
@@ -132,9 +132,75 @@ export function AppShell({
 
   const isStaff = userRole === 'moderator' || userRole === 'administrator' || userRole === 'super_admin';
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const tl = useTranslations('landing');
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  // Any navigation closes both menus.
+  useEffect(() => {
+    setMenuOpen(false);
+    setAccountOpen(false);
+  }, [pathname]);
+
+  // Escape and a click outside close the account menu.
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) setAccountOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [accountOpen]);
+
+  /** Links that used to sit in the sidebar's second group, now in the account menu. */
+  const accountLinks: { href: string; label: string; icon: typeof Home }[] = [
+    { href: '/profile', label: t('profile'), icon: User },
+    { href: '/settings', label: t('settings'), icon: Settings },
+    ...(SHOW_PROTOTYPE_FEATURES ? PROTOTYPE_NAV.map((i) => ({ href: i.href, label: t(i.labelKey), icon: i.icon })) : []),
+    ...(SHOW_PROTOTYPE_FEATURES && civicRole === 'upazila_officer'
+      ? [{ href: '/officer', label: t('officer'), icon: ClipboardCheck }]
+      : []),
+    ...(SHOW_PROTOTYPE_FEATURES && civicRole !== 'none' ? [{ href: '/leader', label: t('leader'), icon: Landmark }] : []),
+    ...(SHOW_PROTOTYPE_FEATURES && (civicRole === 'union_chairman' || civicRole === 'union_staff')
+      ? [{ href: '/beneficiaries', label: t('beneficiaries'), icon: Users }]
+      : []),
+    ...(SHOW_PROTOTYPE_FEATURES && isDonor ? [{ href: '/donor', label: t('donor'), icon: HandCoins }] : []),
+    ...(isStaff ? [{ href: '/admin', label: t('admin'), icon: Shield }] : []),
+  ];
+
+  const bell = (
+    <Link
+      href="/notifications"
+      aria-label={`${t('notifications')}${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
+      className={cn(
+        'relative inline-flex h-12 w-12 items-center justify-center rounded-pill text-text-primary hover:bg-surface-sunken',
+        'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
+        isActive('/notifications') && 'bg-surface-brand-subtle text-text-brand',
+      )}
+    >
+      <Bell size={24} className="icon" aria-hidden="true" />
+      {unreadCount > 0 ? (
+        <span
+          aria-hidden="true"
+          className="absolute end-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-pill bg-ramp-error-600 px-1 type-caption tabular text-white"
+        >
+          {unreadCount > 9 ? '9+' : unreadCount}
+        </span>
+      ) : null}
+    </Link>
+  );
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas">
       {/* Keyboard users must be able to bypass the navigation. */}
       <a
         href="#main"
@@ -143,204 +209,196 @@ export function AppShell({
         {t('skipToContent')}
       </a>
 
-      {/* ---------- desktop sidebar ---------- */}
-      <aside
-        className="fixed inset-y-0 start-0 z-appbar hidden w-64 flex-col border-e border-stroke-subtle bg-surface lg:flex"
-        aria-label={t('mainNavigation')}
-      >
-        <div className="flex h-appbar items-center gap-3 border-b border-stroke-subtle px-5">
+      {/* ------------------------------------------------------ site header */}
+      <header className="sticky top-0 z-appbar border-b border-stroke-subtle bg-surface/95 pt-safe backdrop-blur">
+        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-3 px-4 md:px-5 lg:px-8">
           <BrandMark />
-        </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 [scrollbar-width:thin]">
-          <ul className="flex flex-col gap-1">
+          <nav aria-label={t('mainNavigation')} className="hidden items-center gap-1 xl:flex">
             {PRIMARY_NAV.map((item) => (
-              <SidebarLink key={item.href} item={item} active={isActive(item.href)} label={t(item.labelKey)} />
+              <TopNavLink key={item.href} href={item.href} active={isActive(item.href)} label={t(item.labelKey)} />
             ))}
-          </ul>
+          </nav>
 
-          <hr className="my-3 border-stroke-subtle" />
+          <div className="flex items-center gap-1 sm:gap-2">
+            <VoiceButton compact />
+            {bell}
 
-          <ul className="flex flex-col gap-1">
-            {SECONDARY_NAV.map((item) => (
-              <SidebarLink
-                key={item.href}
-                item={item}
-                active={isActive(item.href)}
-                label={t(item.labelKey)}
-                badge={item.href === '/notifications' ? unreadCount : undefined}
-              />
-            ))}
-            {SHOW_PROTOTYPE_FEATURES && (civicRole === 'upazila_officer') ? (
-              <SidebarLink
-                item={{ href: '/officer', labelKey: 'officer', icon: ClipboardCheck }}
-                active={isActive('/officer')}
-                label={t('officer')}
-              />
-            ) : null}
-            {SHOW_PROTOTYPE_FEATURES && (civicRole !== 'none') ? (
-              <SidebarLink
-                item={{ href: '/leader', labelKey: 'leader', icon: Landmark }}
-                active={isActive('/leader')}
-                label={t('leader')}
-              />
-            ) : null}
-            {SHOW_PROTOTYPE_FEATURES && (civicRole === 'union_chairman' || civicRole === 'union_staff') ? (
-              <SidebarLink
-                item={{ href: '/beneficiaries', labelKey: 'beneficiaries', icon: Users }}
-                active={isActive('/beneficiaries')}
-                label={t('beneficiaries')}
-              />
-            ) : null}
-            {SHOW_PROTOTYPE_FEATURES && (isDonor) ? (
-              <SidebarLink
-                item={{ href: '/donor', labelKey: 'donor', icon: HandCoins }}
-                active={isActive('/donor')}
-                label={t('donor')}
-              />
-            ) : null}
-            {isStaff ? (
-              <SidebarLink
-                item={{ href: '/admin', labelKey: 'admin', icon: Shield }}
-                active={isActive('/admin')}
-                label={t('admin')}
-              />
-            ) : null}
-          </ul>
-        </nav>
+            {/* Desktop: language + account menu. */}
+            <div className="hidden xl:flex xl:items-center xl:gap-2">
+              <LocaleSwitcher compact />
+              <div ref={accountRef} className="relative">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className="flex min-h-12 items-center gap-2 rounded-pill border border-stroke-subtle bg-surface py-1 ps-1 pe-3 hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 items-center justify-center rounded-pill bg-surface-brand type-label-md text-text-on-brand"
+                  >
+                    {userName.trim().charAt(0)}
+                  </span>
+                  <span className="type-label-md hidden max-w-[9rem] truncate text-text-primary 2xl:block">{userName}</span>
+                  <ChevronDown size={18} className="icon text-text-secondary" aria-hidden="true" />
+                </button>
+                {accountOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute end-0 top-full mt-2 w-72 rounded-xl border border-stroke-subtle bg-surface p-2 shadow-elev-4"
+                  >
+                    <p className="type-label-md truncate px-3 py-2 text-text-secondary">{userName}</p>
+                    {accountLinks.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          role="menuitem"
+                          className="flex min-h-12 items-center gap-3 rounded-md px-3 type-label-lg text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]"
+                        >
+                          <Icon size={22} className="icon shrink-0" aria-hidden="true" />
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        voice.showHelp();
+                      }}
+                      className="flex min-h-12 w-full items-center gap-3 rounded-md px-3 type-label-lg text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]"
+                    >
+                      <HelpCircle size={22} className="icon shrink-0" aria-hidden="true" />
+                      {tv('helpTitle')}
+                    </button>
+                    <hr className="my-1 border-stroke-subtle" />
+                    <form action="/api/v1/auth/session" method="post">
+                      <SignOutButton />
+                    </form>
+                  </div>
+                ) : null}
+              </div>
+            </div>
 
-        <div className="border-t border-stroke-subtle p-3">
-          {/* Voice sits with navigation, not hidden in settings: it IS a way to
-              navigate, and burying it makes it undiscoverable for the people who
-              need it most. */}
-          <VoiceButton className="w-full" />
-          <button
-            type="button"
-            onClick={voice.showHelp}
-            className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-pill px-4 type-label-md text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-          >
-            <HelpCircle size={22} className="icon shrink-0" aria-hidden="true" />
-            {tv('helpTitle')}
-          </button>
-          <LocaleSwitcher className="mt-1" />
-          <div className="mt-3 flex items-center gap-3 rounded-pill bg-surface-sunken py-1.5 ps-1.5 pe-1">
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-surface-brand type-label-md text-text-on-brand"
+            {/* Below 905px: a labelled Menu button (an unlabelled hamburger is banned, BDS §9.5). */}
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-stroke px-3 type-label-md text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 xl:hidden"
             >
-              {userName.trim().charAt(0)}
-            </span>
-            <span className="type-label-md min-w-0 flex-1 truncate text-text-primary">{userName}</span>
-            <form action="/api/v1/auth/session" method="post">
-              <SignOutButton compact />
-            </form>
+              {menuOpen ? <X size={22} className="icon" aria-hidden="true" /> : <Menu size={22} className="icon" aria-hidden="true" />}
+              <span>{t('menu')}</span>
+            </button>
           </div>
         </div>
-      </aside>
 
-      {/* ---------- mobile app bar ---------- */}
-      <header className="sticky top-0 z-appbar flex h-appbar items-center justify-between gap-3 border-b border-stroke-subtle bg-surface px-4 pt-safe lg:hidden">
-        {title ? (
-          <h1 className="type-heading-sm min-w-0 flex-1 truncate text-text-primary">{title}</h1>
-        ) : (
-          <BrandMark />
-        )}
-        <div className="flex shrink-0 items-center gap-1">
-          <LocaleSwitcher compact />
-          <Link
-            href="/notifications"
-            aria-label={`${t('notifications')}${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
-            className="relative inline-flex h-12 w-12 items-center justify-center rounded-pill text-text-primary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-          >
-            <Bell size={24} className="icon" aria-hidden="true" />
-            {unreadCount > 0 ? (
-              <span
-                aria-hidden="true"
-                className="absolute end-2 top-2 flex h-5 min-w-5 items-center justify-center rounded-pill bg-ramp-error-600 px-1 type-caption tabular text-white"
+        {menuOpen ? (
+          <div id="mobile-menu" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-stroke-subtle bg-surface xl:hidden">
+            <nav aria-label={t('mainNavigation')} className="mx-auto flex max-w-[1200px] flex-col gap-1 px-4 py-3 md:px-5">
+              {PRIMARY_NAV.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-14 items-center gap-3 rounded-lg px-3 type-label-lg',
+                      active ? 'bg-surface-brand text-text-on-brand' : 'text-text-primary hover:bg-surface-sunken',
+                    )}
+                  >
+                    <Icon size={24} className="icon shrink-0" aria-hidden="true" />
+                    {t(item.labelKey)}
+                  </Link>
+                );
+              })}
+              <hr className="my-2 border-stroke-subtle" />
+              {accountLinks.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive(item.href) ? 'page' : undefined}
+                    className="flex min-h-12 items-center gap-3 rounded-lg px-3 type-label-lg text-text-primary hover:bg-surface-sunken"
+                  >
+                    <Icon size={22} className="icon shrink-0" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  voice.showHelp();
+                }}
+                className="flex min-h-12 items-center gap-3 rounded-lg px-3 type-label-lg text-text-primary hover:bg-surface-sunken"
               >
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            ) : null}
-          </Link>
-        </div>
+                <HelpCircle size={22} className="icon shrink-0" aria-hidden="true" />
+                {tv('helpTitle')}
+              </button>
+              <div className="py-2">
+                <LocaleSwitcher />
+              </div>
+              <div className="flex items-center gap-3 rounded-lg bg-surface-sunken px-3 py-2">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-surface-brand type-label-md text-text-on-brand"
+                >
+                  {userName.trim().charAt(0)}
+                </span>
+                <span className="type-label-md min-w-0 flex-1 truncate text-text-primary">{userName}</span>
+                <form action="/api/v1/auth/session" method="post">
+                  <SignOutButton compact />
+                </form>
+              </div>
+            </nav>
+          </div>
+        ) : null}
       </header>
 
-      {/* ---------- main ---------- */}
-      <main
-        id="main"
-        className={cn(
-          'mx-auto w-full max-w-content px-4 py-5 lg:ps-72 lg:pe-8 md:px-5',
-          hideBottomNav ? 'pb-4' : 'pb-24 lg:pb-8',
-        )}
-      >
+      {/* ------------------------------------------------------------- main */}
+      <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 md:px-5 lg:px-8 lg:py-10">
         {children}
       </main>
-
-      {/**
-       * Mobile microphone.
-       *
-       * Floating above the bottom navigation rather than inside it: the bottom bar
-       * is capped at five items (BDS §1.1 law 12), and a sixth squeezed in would
-       * shrink every target below the 48 dp minimum. Positioned clear of the nav
-       * and the safe-area inset so a thumb cannot hit both at once.
-       */}
-      <div
-        className={cn(
-          'fixed inset-x-0 z-appbar flex justify-end px-4 lg:hidden',
-          hideBottomNav ? 'bottom-4 pb-safe' : 'bottom-bottomnav mb-3 pb-safe',
-        )}
-      >
-        <VoiceButton />
-      </div>
 
       {/* Listening, confirmation, correction, error and help surfaces. */}
       <VoiceSheet />
 
-      {/* ---------- mobile bottom nav ---------- */}
-      {hideBottomNav ? null : (
-        <nav
-          aria-label={t('mainNavigation')}
-          className="fixed inset-x-0 bottom-0 z-appbar rounded-t-xl border-t border-stroke-subtle bg-surface pb-safe shadow-elev-4 lg:hidden"
-        >
-          <ul className="flex h-bottomnav items-stretch">
-            {PRIMARY_NAV.map((item) => {
-              const active = isActive(item.href);
-              const Icon = item.icon;
-              return (
-                <li key={item.href} className="flex-1">
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'relative flex h-full flex-col items-center justify-center gap-0.5 px-1',
-                      'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]',
-                      active ? 'font-semibold text-text-primary' : 'text-text-secondary',
-                    )}
-                  >
-                    {/* Cue 3: the icon sits in a sun-yellow pill when active. */}
-                    <span
-                      className={cn(
-                        'flex h-8 w-14 items-center justify-center rounded-pill transition-colors duration-fast',
-                        active ? 'bg-accent-sun text-ramp-neutral-900' : '',
-                      )}
-                    >
-                      <Icon
-                        size={24}
-                        className="icon"
-                        aria-hidden="true"
-                        // Cue 1: the icon fills when active.
-                        {...(active ? { fill: 'currentColor', strokeWidth: 1.5 } : {})}
-                      />
-                    </span>
-                    {/* Cue 2: a visible label, always. Never icon-only. */}
-                    <span className="type-label-md text-center leading-tight">{t(item.labelKey)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      {/* ----------------------------------------------------------- footer */}
+      <footer className="mt-8 bg-surface-brand py-10 text-white">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 md:px-5 lg:px-8">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
+            {(
+              [
+                ['/about', 'footerAbout'],
+                ['/contact', 'footerContact'],
+                ['/support', 'footerSupport'],
+                ['/terms', 'footerTerms'],
+                ['/privacy', 'footerPrivacy'],
+              ] as const
+            ).map(([href, key]) => (
+              <Link key={href} href={href} className="type-body-md inline-flex min-h-12 items-center underline focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2">
+                {tl(key)}
+              </Link>
+            ))}
+          </nav>
+          <div className="border-t border-white/25 pt-6">
+            <p className="type-label-lg">{tc('appName')}</p>
+            <p className="type-label-md text-white/80">{tc('tagline')}</p>
+            <p className="type-label-md mt-2 text-white/80">{tl('productOf')}</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -348,53 +406,30 @@ export function AppShell({
 function BrandMark() {
   const t = useTranslations('common');
   return (
-    <Link href="/dashboard" className="flex items-center rounded-md focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2">
+    <Link
+      href="/dashboard"
+      className="flex shrink-0 items-center rounded-md focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt={t('appName')} className="h-14 w-auto" />
+      <img src="/logo.png" alt={t('appName')} className="h-12 w-auto" />
     </Link>
   );
 }
 
-function SidebarLink({
-  item,
-  active,
-  label,
-  badge,
-}: {
-  readonly item: NavItem;
-  readonly active: boolean;
-  readonly label: string;
-  readonly badge?: number;
-}) {
-  const Icon = item.icon;
+function TopNavLink({ href, active, label }: { readonly href: string; readonly active: boolean; readonly label: string }) {
   return (
-    <li>
-      <Link
-        href={item.href}
-        aria-current={active ? 'page' : undefined}
-        className={cn(
-          'flex min-h-12 items-center gap-3 rounded-pill px-4 type-label-lg',
-          'transition-colors duration-fast ease-standard',
-          'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
-          active
-            ? 'bg-surface-brand text-text-on-brand shadow-elev-2'
-            : 'text-text-primary hover:bg-surface-sunken active:bg-ramp-neutral-100',
-        )}
-      >
-        <Icon
-          size={24}
-          className="icon shrink-0"
-          aria-hidden="true"
-          {...(active ? { fill: 'currentColor', strokeWidth: 1.5 } : {})}
-        />
-        <span className="min-w-0 flex-1">{label}</span>
-        {badge && badge > 0 ? (
-          <span className="flex h-6 min-w-6 items-center justify-center rounded-pill bg-ramp-error-600 px-1.5 type-caption tabular text-white">
-            {badge > 99 ? '99+' : badge}
-          </span>
-        ) : null}
-      </Link>
-    </li>
+    <Link
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'relative inline-flex min-h-12 items-center px-4 type-label-lg transition-colors duration-fast',
+        'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]',
+        active ? 'text-text-brand' : 'text-text-secondary hover:text-text-primary',
+      )}
+    >
+      {label}
+      {active ? <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-[3px] rounded-pill bg-surface-brand" /> : null}
+    </Link>
   );
 }
 

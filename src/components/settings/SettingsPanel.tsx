@@ -132,14 +132,14 @@ export function SettingsPanel({
   return (
     <div className="flex flex-col gap-6">
       {/* ------------------------------------------------------ language */}
-      <Section title={tc('language')}>
+      <Section id="language" title={tc('language')}>
         <Card padding="default">
           <LocaleSwitcher />
         </Card>
       </Section>
 
       {/* ---------------------------------------------------- appearance */}
-      <Section title={t('appearance')}>
+      <Section id="appearance" title={t('appearance')}>
         <Card padding="default" className="flex flex-col gap-5">
           <RadioGroup
             name="theme"
@@ -204,7 +204,7 @@ export function SettingsPanel({
       </Section>
 
       {/* ------------------------------------------------- accessibility */}
-      <Section title={t('accessibility')}>
+      <Section id="accessibility" title={t('accessibility')}>
         <Card padding="none" className="divide-y divide-stroke-subtle">
           <SwitchRow
             checked={preferences.reduceMotion}
@@ -231,7 +231,7 @@ export function SettingsPanel({
       </Section>
 
       {/* ------------------------------------------------- notifications */}
-      <Section title={t('notifications')}>
+      <Section id="notifications" title={t('notifications')}>
         <Card padding="none" className="divide-y divide-stroke-subtle">
           <SwitchRow
             checked={notify.notifyDeadlines}
@@ -281,7 +281,7 @@ export function SettingsPanel({
       </Section>
 
       {/* --------------------------------------------------- devices */}
-      <Section title={t('sessions')}>
+      <Section id="sessions" title={t('sessions')}>
         <Card padding="default" className="flex flex-col gap-3">
           <ul className="flex flex-col gap-2">
             {sessions.slice(0, 5).map((s) => (
@@ -312,7 +312,7 @@ export function SettingsPanel({
       </Section>
 
       {/* --------------------------------------------------- privacy */}
-      <Section title={t('privacy')}>
+      <Section id="privacy" title={t('privacy')}>
         <Card padding="default" className="flex flex-col gap-4">
           <InfoPanel title={t('exportData')}>{t('exportDataBody')}</InfoPanel>
           <Button
