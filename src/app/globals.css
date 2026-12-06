@@ -964,3 +964,51 @@
   height: 1.125rem;
   margin-top: 0.125rem;
 }
+
+/* Three phones: one in front, one turned away on each side. */
+@layer components {
+  .phone-trio .phone-3d {
+    width: 10.5rem;
+  }
+  .phone-trio .phone-center {
+    z-index: 3;
+    transform: translateY(-0.5rem) rotateY(-4deg) rotateX(4deg);
+  }
+  .phone-trio .phone-left {
+    z-index: 1;
+    transform: translateX(-6.2rem) translateY(1.2rem) scale(0.88) rotateY(24deg) rotateX(4deg) rotateZ(-3deg);
+  }
+  .phone-trio .phone-right {
+    z-index: 1;
+    transform: translateX(6.2rem) translateY(1.2rem) scale(0.88) rotateY(-24deg) rotateX(4deg) rotateZ(3deg);
+  }
+  @media (min-width: 905px) {
+    .phone-trio .phone-3d {
+      width: 13.5rem;
+    }
+    .phone-trio .phone-left {
+      transform: translateX(-8.6rem) translateY(1.5rem) scale(0.88) rotateY(24deg) rotateX(4deg) rotateZ(-3deg);
+    }
+    .phone-trio .phone-right {
+      transform: translateX(8.6rem) translateY(1.5rem) scale(0.88) rotateY(-24deg) rotateX(4deg) rotateZ(3deg);
+    }
+  }
+
+  /* A phone held sideways, for the landscape activity screens. */
+  .phone-3d.phone-land {
+    width: 12.5rem;
+    padding: 0.4rem;
+    border-radius: 1.5rem;
+    z-index: 4;
+    transform: translateX(5.2rem) translateY(6.2rem) rotateY(-14deg) rotateX(4deg) rotateZ(-2deg);
+  }
+  .phone-land .phone-screen {
+    border-radius: 1.15rem;
+  }
+  @media (min-width: 905px) {
+    .phone-3d.phone-land {
+      width: 18rem;
+      transform: translateX(11rem) translateY(6.5rem) rotateY(-14deg) rotateX(4deg) rotateZ(-2deg);
+    }
+  }
+}

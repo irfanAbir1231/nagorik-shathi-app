@@ -8,7 +8,8 @@ import { HeroCollage } from '@/components/landing/HeroCollage';
 import { ImpactMetrics, type Metric } from '@/components/landing/ImpactMetrics';
 import { Ticker } from '@/components/landing/Ticker';
 import { GoalsSection, Heading, Mark, MissionSection, ProcessSection, ValuesSection, WorkIntro } from '@/components/landing/OrgSections';
-import { METRICS, STORIES, TICKER } from '@/components/landing/content';
+import { COMMUNITY_PHOTO, METRICS, TICKER, USER_PHOTOS } from '@/components/landing/content';
+import { IntroVideo } from '@/components/landing/IntroVideo';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
 
@@ -119,8 +120,15 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
 
             <div className="min-w-0">
-              <HeroCollage photos={[STORIES[0].src, STORIES[1].src, STORIES[2].src]} badgeText={t('heroMission')} href="#mission" />
-              <p className="type-caption mt-3 text-center text-text-secondary">{t('storiesNote')}</p>
+              <HeroCollage
+                photos={[
+                  { ...USER_PHOTOS.youngMan, alt: t('photoYoungMan') },
+                  { ...USER_PHOTOS.olderMan, alt: t('photoOlderMan') },
+                  { src: COMMUNITY_PHOTO },
+                ]}
+                badgeText={t('heroMission')}
+                href="#mission"
+              />
             </div>
           </div>
         </section>
@@ -144,20 +152,15 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
 
             <div className="mt-10 grid items-center gap-10 lg:grid-cols-2">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {[STORIES[3], STORIES[0]].map((story, i) => (
-                  <figure key={story.id} className={`relative overflow-hidden rounded-xl shadow-elev-2 ${i === 1 ? 'sm:mt-8' : ''}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={story.src} alt="" width={700} height={466} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
-                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-12 text-white">
-                      <p className="type-body-md">“{t(`story${story.id}Text`)}”</p>
-                      <p className="type-label-md mt-1 text-accent-sun">
-                        {t(`story${story.id}Name`)} · {t(`story${story.id}Place`)}
-                      </p>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
+              <figure className="min-w-0">
+                <IntroVideo
+                  src="/app/app-users.mp4"
+                  poster="/app/app-users-poster.webp"
+                  playLabel={t('videoPlay')}
+                  title={t('videoTitle')}
+                />
+                <figcaption className="type-body-md mx-auto mt-4 max-w-[19rem] text-center text-text-secondary">{t('videoCaption')}</figcaption>
+              </figure>
 
               <div className="min-w-0">
                 <p className="type-body-lg max-w-text text-text-secondary">{t('aboutBody')}</p>

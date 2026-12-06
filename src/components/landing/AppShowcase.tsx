@@ -1,16 +1,12 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Bookmark, Droplet, Languages, ListChecks, Mic, Signal, UserCheck } from 'lucide-react';
+import { Bookmark, Languages, ListChecks, Mic, UserCheck } from 'lucide-react';
 import { AppSlider, type AppSlide } from './AppSlider';
 import { APP_GRADIENTS } from './content';
-import { Phone, PhoneShot } from './Phone';
+import { Phone, PhoneLand, PhoneShot } from './Phone';
 
 /**
- * Full-screen slider of the apps: Nagorik Shathi, Blood Donation, Sanket.
- *
- * Nagorik Shathi uses its real screenshots. The other two show a placeholder
- * screen: drop their screenshots into /public/app and swap `Placeholder` for
- * `PhoneShot` below. Store links are not known yet, so those two show
- * "Coming soon".
+ * Full-screen slider of the apps, advancing by itself: Nagorik Shathi, Rokto AI
+ * (blood donation) and Sanket, each shown on real screenshots.
  */
 
 const FEATURES = [
@@ -21,24 +17,14 @@ const FEATURES = [
   { key: 'appFeatureAccount', icon: UserCheck },
 ] as const;
 
-function Placeholder({ icon: Icon, label }: { readonly icon: typeof Droplet; readonly label: string }) {
-  return (
-    <div className="flex aspect-[640/1351] w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-white/90 to-white/60 px-4 text-center text-ramp-neutral-700">
-      <Icon size={44} className="icon" aria-hidden="true" />
-      <span className="type-label-md">{label}</span>
-    </div>
-  );
-}
+/** The six guided play activities in a Sanket session (product names, shown as written in the app). */
+const SANKET_ACTIVITIES = ['Social Story', 'Name Response', 'Follow My Look', 'Bubble Trail', 'Copy Me', 'Switch It'] as const;
 
 export async function AppShowcase() {
   const t = await getTranslations('landing');
   const bn = (await getLocale()) === 'bn';
 
-  const soon = (
-    <span className="inline-flex min-h-12 items-center rounded-pill border-1.5 border-white/70 px-6 type-label-lg text-white">
-      {t('appComingSoon')}
-    </span>
-  );
+  // A function, not one shared element: each slide gets its own copy.
 
   const slides: AppSlide[] = [
     {
@@ -73,10 +59,10 @@ export async function AppShowcase() {
       ),
       stage: (
         <div className="phone-stage">
-          <Phone className="phone-back">
+          <Phone key="back" className="phone-back">
             <PhoneShot src="/app/nagorik-shathi-programme.webp" alt={t('appShotProgramme')} />
           </Phone>
-          <Phone className="phone-front">
+          <Phone key="front" className="phone-front">
             <PhoneShot src="/app/nagorik-shathi-home.webp" alt={t('appShotHome')} />
           </Phone>
         </div>
@@ -85,15 +71,20 @@ export async function AppShowcase() {
     {
       id: 'blood',
       name: t('appBloodName'),
-      eyebrow: t('appComingSoon'),
+      eyebrow: t('appBloodEyebrow'),
       tagline: t('appBloodTag'),
       body: t('appBloodBody'),
       gradient: APP_GRADIENTS.blood,
-      action: soon,
       stage: (
-        <div className="phone-stage">
-          <Phone className="phone-solo">
-            <Placeholder icon={Droplet} label={t('appScreenshotSoon')} />
+        <div className="phone-stage phone-trio">
+          <Phone key="left" className="phone-left">
+            <PhoneShot src="/app/rokto-donor.webp" alt={t('appShotRoktoDonor')} width={485} height={1017} />
+          </Phone>
+          <Phone key="right" className="phone-right">
+            <PhoneShot src="/app/rokto-requester.webp" alt={t('appShotRoktoRequester')} width={738} height={1548} />
+          </Phone>
+          <Phone key="center" className="phone-center">
+            <PhoneShot src="/app/rokto-voice.webp" alt={t('appShotRoktoVoice')} width={738} height={1548} />
           </Phone>
         </div>
       ),
@@ -101,16 +92,35 @@ export async function AppShowcase() {
     {
       id: 'sanket',
       name: t('appSanketName'),
-      eyebrow: t('appComingSoon'),
+      eyebrow: t('appSanketEyebrow'),
       tagline: t('appSanketTag'),
       body: t('appSanketBody'),
       gradient: APP_GRADIENTS.sanket,
-      action: soon,
+      chips: SANKET_ACTIVITIES,
+      facts: t('appSanketFacts'),
+      note: t('appSanketNote'),
       stage: (
         <div className="phone-stage">
-          <Phone className="phone-solo">
-            <Placeholder icon={Signal} label={t('appScreenshotSoon')} />
+          <Phone key="back" className="phone-back">
+            <PhoneShot src="/app/sanket-details.webp" alt={t('appShotSanketDetails')} width={738} height={1548} />
           </Phone>
+          <Phone key="front" className="phone-front">
+            <PhoneShot src="/app/sanket-home.webp" alt={t('appShotSanketHome')} width={738} height={1548} />
+          </Phone>
+          <PhoneLand key="land">
+            <PhoneShot src="/app/sanket-activity.webp" alt={t('appShotSanketActivity')} width={1200} height={579} />
+          </PhoneLand>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key="mascot"
+            src="/app/sanket-mascot.webp"
+            alt={t('appSanketMascot')}
+            width={900}
+            height={874}
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none absolute -top-2 end-0 z-[5] h-auto w-24 drop-shadow-[0_10px_14px_rgb(0_0_0/0.35)] xl:w-36"
+          />
         </div>
       ),
     },

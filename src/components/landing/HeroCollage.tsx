@@ -15,11 +15,28 @@ const SHAPES = {
   c: '[clip-path:polygon(0_0,84%_0,100%_16%,100%_100%,0_100%)]',
 } as const;
 
-function Shot({ src, className, shape }: { readonly src: string; readonly className: string; readonly shape: string }) {
+export interface CollagePhoto {
+  readonly src: string;
+  /** Empty for decorative pictures. */
+  readonly alt?: string;
+  /** CSS object-position, to keep the face in frame when the box crops the picture. */
+  readonly position?: string;
+}
+
+function Shot({ photo, className, shape }: { readonly photo: CollagePhoto; readonly className: string; readonly shape: string }) {
   return (
     <div className={`absolute overflow-hidden rounded-[1.75rem] bg-ramp-neutral-200 shadow-elev-2 ${shape} ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" width={700} height={466} loading="eager" decoding="async" className="h-full w-full object-cover" />
+      <img
+        src={photo.src}
+        alt={photo.alt ?? ''}
+        width={700}
+        height={466}
+        loading="eager"
+        decoding="async"
+        className="h-full w-full object-cover"
+        style={photo.position ? { objectPosition: photo.position } : undefined}
+      />
     </div>
   );
 }
@@ -29,15 +46,15 @@ export function HeroCollage({
   badgeText,
   href,
 }: {
-  readonly photos: readonly [string, string, string];
+  readonly photos: readonly [CollagePhoto, CollagePhoto, CollagePhoto];
   readonly badgeText: string;
   readonly href: string;
 }) {
   return (
     <div className="relative mx-auto aspect-[1/0.95] w-full max-w-[34rem]">
-      <Shot src={photos[0]} shape={SHAPES.b} className="start-0 top-[16%] h-[62%] w-[44%]" />
-      <Shot src={photos[1]} shape={SHAPES.a} className="end-0 top-0 h-[48%] w-[53%]" />
-      <Shot src={photos[2]} shape={SHAPES.c} className="end-0 bottom-0 h-[48%] w-[53%]" />
+      <Shot photo={photos[0]} shape={SHAPES.b} className="start-0 top-[16%] h-[62%] w-[44%]" />
+      <Shot photo={photos[1]} shape={SHAPES.a} className="end-0 top-0 h-[48%] w-[53%]" />
+      <Shot photo={photos[2]} shape={SHAPES.c} className="end-0 bottom-0 h-[48%] w-[53%]" />
 
       <Link
         href={href}
