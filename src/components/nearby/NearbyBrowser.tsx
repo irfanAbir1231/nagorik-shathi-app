@@ -1,13 +1,13 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import {
   MapPin, Phone, Clock, Navigation, Building2, Hospital, Scale, Sprout,
   GraduationCap, Landmark, Shield, Flame, Mail, Pill, Map as MapIcon, ExternalLink,
 } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { Card } from '@/components/primitives/Card';
+import { cn } from '@/lib/utils/cn';
 import { Select } from '@/components/primitives/Select';
 import { Banner } from '@/components/primitives/Banner';
 import { Badge, FilterChip, VerificationBadge } from '@/components/primitives/Chip';
@@ -178,10 +178,22 @@ export function NearbyBrowser({
 
   const osmCount = osm.kind === 'ok' ? osm.count : 0;
 
+  // A taller map beside the list on wide screens; a short one above it on phones.
+  const [mapHeight, setMapHeight] = useState(320);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 905px)');
+    const update = () => setMapHeight(query.matches ? 560 : 320);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  const showMap = mapEnabled && places.length > 0;
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {/* ---------------------------------------------------- filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-3 rounded-xl border border-stroke-subtle bg-surface p-4 lg:flex-row lg:items-end md:p-5">
         <Select
           label={t('title')}
           value={activeDistrict}
@@ -202,7 +214,7 @@ export function NearbyBrowser({
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle disabled:cursor-not-allowed disabled:text-text-disabled focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 sm:mb-6"
+          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-text-disabled focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 lg:mb-6"
         >
           <Navigation size={20} className="icon" aria-hidden="true" />
           {locating ? t('locating') : t('useMyLocation')}
@@ -215,72 +227,8 @@ export function NearbyBrowser({
         </Banner>
       ) : null}
 
-      {/* ---------------------------------------------------- the map */}
-      {mapEnabled && places.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-3">
-            <p className="type-label-md text-text-secondary">
-              {osm.kind === 'ok' && osmCount > 0
-                ? t('osmCount', { count: localiseDigits(String(osmCount), numerals) })
-                : t('mapLabel')}
-            </p>
-            {/* Dismissible: on a metered connection the tiles are the most
-                expensive thing on the page, and the list works without them. */}
-            <button
-              type="button"
-              onClick={() => setMapVisible((v) => !v)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-md px-3 type-label-md text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-            >
-              <MapIcon size={20} className="icon" aria-hidden="true" />
-              {mapVisible ? t('hideMap') : t('showMap')}
-            </button>
-          </div>
-
-          {mapVisible ? (
-            <MapView
-              markers={markers}
-              centre={reference}
-              reference={reference}
-              referenceLabel={reference.kind === 'gps' ? t('yourLocation') : t('districtCentre')}
-              selectedId={selectedId}
-              onSelect={(id) => {
-                setSelectedId(id);
-                // Scroll the matching card into view: tapping a pin must lead to
-                // the address and phone number, not just a highlighted dot.
-                document.getElementById(`place-${id}`)?.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'center',
-                });
-              }}
-            />
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* ---------------------------------------------------- type filter */}
-      {types.length > 1 ? (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar md:-mx-5 md:px-5">
-          <FilterChip label={t('typeAll')} selected={activeType === ''} onToggle={() => apply({ type: '' })} />
-          {types.map((type) => (
-            <FilterChip
-              key={type}
-              label={placeLabel(type, locale)}
-              selected={activeType === type}
-              onToggle={() => apply({ type: activeType === type ? '' : type })}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {widenedToDivision ? (
-        <p className="type-body-md text-text-secondary">
-          {locale === 'bn'
-            ? 'এই জেলায় কম তথ্য আছে, তাই আশপাশের জেলাও দেখানো হচ্ছে।'
-            : 'Few records in this district, so nearby districts are included.'}
-        </p>
-      ) : null}
-
       {/* ---- provenance, stated once at the top rather than implied ---- */}
+      <div className="grid gap-3 lg:grid-cols-2">
       {osm.kind === 'unavailable' ? (
         <Banner tone="warning" statusWord={tc('unknown')}>
           {t('osmUnavailable')}
@@ -303,130 +251,198 @@ export function NearbyBrowser({
           ) : null}
         </Banner>
       ) : null}
+      </div>
 
-      {/* ---------------------------------------------------- the list */}
-      {pending ? (
-        <SkeletonList count={3} />
-      ) : places.length === 0 ? (
-        <EmptyState icon={<MapPin size={64} className="icon" strokeWidth={1.5} />} title={t('emptyTitle')} />
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {places.map((place) => {
-            const Icon = TYPE_ICONS[place.type] ?? Building2;
-            const selected = selectedId === place.id;
-            return (
-              <li key={place.id} id={`place-${place.id}`}>
-                <Card
-                  padding="default"
-                  className={cnCard(selected)}
-                >
-                  <div className="flex items-start gap-3">
-                    <span aria-hidden="true" className="mt-0.5 shrink-0 text-ramp-green-600">
-                      <Icon size={24} className="icon" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="type-heading-sm text-text-primary">
-                        {locale === 'bn' ? place.nameBn : place.name}
-                      </h3>
-                      <p className="type-body-md mt-1 text-text-secondary">
-                        {placeLabel(place.type, locale)}
-                        {place.address ? ` · ${locale === 'bn' ? place.addressBn : place.address}` : ''}
-                      </p>
-                    </div>
-                    {place.distanceKm !== null ? (
-                      <Badge tone="neutral">
-                        {tc('approximate')} {localiseDigits(String(place.distanceKm), numerals)} {tc('km')}
-                      </Badge>
-                    ) : null}
-                  </div>
+      {/* ---------------------------------------------------- type filter */}
+      {types.length > 1 ? (
+        <div className="flex flex-wrap gap-2">
+          <FilterChip label={t('typeAll')} selected={activeType === ''} onToggle={() => apply({ type: '' })} />
+          {types.map((type) => (
+            <FilterChip
+              key={type}
+              label={placeLabel(type, locale)}
+              selected={activeType === type}
+              onToggle={() => apply({ type: activeType === type ? '' : type })}
+            />
+          ))}
+        </div>
+      ) : null}
 
-                  {place.emergency ? (
-                    <p className="type-label-md text-text-error">{t('emergencyDept')}</p>
-                  ) : null}
+      {widenedToDivision ? (
+        <p className="type-body-md text-text-secondary">
+          {locale === 'bn'
+            ? 'এই জেলায় কম তথ্য আছে, তাই আশপাশের জেলাও দেখানো হচ্ছে।'
+            : 'Few records in this district, so nearby districts are included.'}
+        </p>
+      ) : null}
 
-                  {place.officeHours ? (
-                    <p className="type-body-md flex items-start gap-2 text-text-primary">
-                      <Clock size={18} className="icon mt-0.5 shrink-0 text-text-secondary" aria-hidden="true" />
-                      <span>
-                        <strong>{t('officeHours')}: </strong>
-                        {locale === 'bn' ? place.officeHoursBn : place.officeHours}
-                      </span>
-                    </p>
-                  ) : null}
-
-                  {/* ---- where this record came from ---- */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {place.source === 'osm' ? (
-                      <Badge tone="info">{t('sourceOsm')}</Badge>
-                    ) : (
-                      <VerificationBadge
-                        status={place.verificationStatus ?? 'unverified_sample'}
-                        label={
-                          place.verificationStatus === 'verified' ? tt('verified') : tt('unverifiedSample')
-                        }
-                      />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10">
+        {/* ---------------------------------------------------- the list */}
+        <div className="flex min-w-0 flex-col gap-3 xl:order-first">
+          {pending ? (
+            <SkeletonList count={3} />
+          ) : places.length === 0 ? (
+            <EmptyState icon={<MapPin size={64} className="icon" strokeWidth={1.5} />} title={t('emptyTitle')} />
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {places.map((place) => {
+                const Icon = TYPE_ICONS[place.type] ?? Building2;
+                const selected = selectedId === place.id;
+                return (
+                  <li
+                    key={place.id}
+                    id={`place-${place.id}`}
+                    className={cn(
+                      'flex flex-col gap-4 rounded-xl border bg-surface p-5',
+                      selected ? 'border-stroke-focus ring-2 ring-stroke-focus' : 'border-stroke-subtle',
                     )}
-                    {place.district ? (
-                      <Badge tone="neutral">{districtLabel(place.district, locale)}</Badge>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    {place.phone ? (
-                      <a
-                        href={`tel:${place.phone}`}
-                        className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-md bg-ramp-green-600 px-5 type-label-lg text-text-on-brand hover:bg-ramp-green-700 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                  >
+                    <div className="flex items-start gap-4">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg',
+                          place.emergency ? 'bg-ramp-error-100 text-ramp-error-700' : 'bg-surface-brand-subtle text-text-brand',
+                        )}
                       >
-                        <Phone size={20} className="icon" aria-hidden="true" />
-                        {t('callOffice')} {place.phone}
-                      </a>
+                        <Icon size={26} className="icon" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="type-label-md text-text-brand">{placeLabel(place.type, locale)}</p>
+                        <h3 className="type-heading-sm text-text-primary">{locale === 'bn' ? place.nameBn : place.name}</h3>
+                        {place.address ? (
+                          <p className="type-body-md mt-1 flex items-start gap-1.5 text-text-secondary">
+                            <MapPin size={16} className="icon mt-1 shrink-0" aria-hidden="true" />
+                            <span>{locale === 'bn' ? place.addressBn : place.address}</span>
+                          </p>
+                        ) : null}
+                      </div>
+                      {place.distanceKm !== null ? (
+                        <span className="shrink-0 rounded-pill bg-surface-sunken px-3 py-1 type-label-md tabular text-text-primary">
+                          {tc('approximate')} {localiseDigits(String(place.distanceKm), numerals)} {tc('km')}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {place.emergency ? (
+                      <p className="type-label-md text-text-error">{t('emergencyDept')}</p>
                     ) : null}
-                    {/* Directions go to OpenStreetMap, not Google Maps: the
-                        coordinates came from OSM and its own router can show them
-                        without an account. */}
-                    <a
-                      href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}#map=16/${place.lat}/${place.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-md border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-                    >
-                      <Navigation size={20} className="icon" aria-hidden="true" />
-                      {t('getDirections')}
-                    </a>
-                    {place.website ? (
+
+                    {place.officeHours ? (
+                      <p className="type-body-md flex items-start gap-2 text-text-primary">
+                        <Clock size={18} className="icon mt-0.5 shrink-0 text-text-secondary" aria-hidden="true" />
+                        <span>
+                          <strong>{t('officeHours')}: </strong>
+                          {locale === 'bn' ? place.officeHoursBn : place.officeHours}
+                        </span>
+                      </p>
+                    ) : null}
+
+                    {/* ---- where this record came from ---- */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {place.source === 'osm' ? (
+                        <Badge tone="info">{t('sourceOsm')}</Badge>
+                      ) : (
+                        <VerificationBadge
+                          status={place.verificationStatus ?? 'unverified_sample'}
+                          label={place.verificationStatus === 'verified' ? tt('verified') : tt('unverifiedSample')}
+                        />
+                      )}
+                      {place.district ? <Badge tone="neutral">{districtLabel(place.district, locale)}</Badge> : null}
+                    </div>
+
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                      {place.phone ? (
+                        <a
+                          href={`tel:${place.phone}`}
+                          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-surface-brand px-5 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                        >
+                          <Phone size={20} className="icon" aria-hidden="true" />
+                          {t('callOffice')} {place.phone}
+                        </a>
+                      ) : null}
+                      {/* Directions go to OpenStreetMap, not Google Maps: the
+                          coordinates came from OSM and its own router can show them
+                          without an account. */}
                       <a
-                        href={place.website}
+                        href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}#map=16/${place.lat}/${place.lng}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
                       >
-                        <ExternalLink size={20} className="icon" aria-hidden="true" />
-                        {t('website')}
+                        <Navigation size={20} className="icon" aria-hidden="true" />
+                        {t('getDirections')}
                       </a>
-                    ) : null}
-                  </div>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                      {place.website ? (
+                        <a
+                          href={place.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-1.5 border-stroke px-5 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                        >
+                          <ExternalLink size={20} className="icon" aria-hidden="true" />
+                          {t('website')}
+                        </a>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
-      {/* The distance note names its reference point, because the same number
-          means different things from a GPS fix and from a district centroid. */}
-      <p className="type-caption text-text-tertiary">
-        {reference.kind === 'gps' ? t('distanceFromYou') : t('distanceFromDistrict')}
-      </p>
+          {/* The distance note names its reference point, because the same number
+              means different things from a GPS fix and from a district centroid. */}
+          <p className="type-caption text-text-secondary">
+            {reference.kind === 'gps' ? t('distanceFromYou') : t('distanceFromDistrict')}
+          </p>
+        </div>
+
+        {/* ---------------------------------------------------- the map */}
+        {showMap ? (
+          <div className="flex flex-col gap-2 xl:sticky xl:top-28 xl:order-last">
+            <div className="flex items-center justify-between gap-3">
+              <p className="type-label-md text-text-secondary">
+                {osm.kind === 'ok' && osmCount > 0
+                  ? t('osmCount', { count: localiseDigits(String(osmCount), numerals) })
+                  : t('mapLabel')}
+              </p>
+              {/* Dismissible: on a metered connection the tiles are the most
+                  expensive thing on the page, and the list works without them. */}
+              <button
+                type="button"
+                onClick={() => setMapVisible((v) => !v)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-pill px-4 type-label-md text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+              >
+                <MapIcon size={20} className="icon" aria-hidden="true" />
+                {mapVisible ? t('hideMap') : t('showMap')}
+              </button>
+            </div>
+
+            {mapVisible ? (
+              <MapView
+                markers={markers}
+                centre={reference}
+                reference={reference}
+                height={mapHeight}
+                referenceLabel={reference.kind === 'gps' ? t('yourLocation') : t('districtCentre')}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  // Scroll the matching card into view: tapping a pin must lead to
+                  // the address and phone number, not just a highlighted dot.
+                  document.getElementById(`place-${id}`)?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                  });
+                }}
+              />
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
-}
-
-/** Highlight the card a map pin points at, without colour being the only cue. */
-function cnCard(selected: boolean): string {
-  return [
-    'flex flex-col gap-3',
-    selected ? 'ring-2 ring-stroke-focus' : '',
-  ].filter(Boolean).join(' ');
 }
 
 export type { PlaceType };

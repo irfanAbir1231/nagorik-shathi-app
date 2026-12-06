@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { findNearby } from '@/modules/places/places.service';
 import { placeLabel } from '@/lib/domain/place-labels';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { NearbyBrowser } from '@/components/nearby/NearbyBrowser';
 import { env } from '@/lib/config/env';
 import type { PlaceType } from '@/modules/places/osm-tags';
@@ -71,10 +72,7 @@ export default async function NearbyPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary measure">{t('subtitle')}</p>
-      </header>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       <NearbyBrowser
         places={result.places}
