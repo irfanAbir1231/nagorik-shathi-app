@@ -5,6 +5,7 @@ import { listSessions } from '@/modules/auth/auth.service';
 import { SettingsPanel } from '@/components/settings/SettingsPanel';
 import { env } from '@/lib/config/env';
 import { signInMethod } from '@/modules/auth/identity';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -17,10 +18,10 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const sessions = await listSessions(session.userId);
 
   return (
-    <div className="mx-auto flex w-full max-w-form flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} />
+
+      <div className="mx-auto flex w-full max-w-form flex-col gap-6">
 
       <SettingsPanel
         needsPasswordToDelete={signInMethod(session.user.phone) === 'email'}
@@ -49,6 +50,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           revokedAt: s.revokedAt ? s.revokedAt.toISOString() : null,
         }))}
       />
+      </div>
     </div>
   );
 }

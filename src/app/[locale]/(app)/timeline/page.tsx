@@ -6,6 +6,7 @@ import { listTimeline, syncTimelineDeadlines, generateDeadlineReminders } from '
 import { EmptyState } from '@/components/primitives/States';
 import { TimelineView } from '@/components/timeline/TimelineView';
 import { addDays } from '@/lib/format/dates';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 /**
  * Opportunity Timeline — PRD §Feature 13 and §65.
@@ -37,10 +38,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary measure">{t('subtitle')}</p>
-      </header>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       {events.length === 0 ? (
         <EmptyState
