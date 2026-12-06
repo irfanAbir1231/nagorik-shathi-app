@@ -95,3 +95,18 @@ describe('AppSlider', () => {
     expect(screen.getByRole('button', { name: 'Go to App sanket' })).toHaveAttribute('aria-current', 'true');
   });
 });
+
+describe('IntroVideo', () => {
+  it('requests no video until play is pressed, then plays it with controls', async () => {
+    const { IntroVideo } = await import('@/components/landing/IntroVideo');
+    const { container } = render(<IntroVideo src="/v.mp4" poster="/p.webp" playLabel="Play the video" title="Intro" />);
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('/p.webp');
+    fireEvent.click(screen.getByRole('button', { name: 'Play the video' }));
+    const video = container.querySelector('video');
+    expect(video).not.toBeNull();
+    expect(video).toHaveAttribute('src', '/v.mp4');
+    expect(video).toHaveAttribute('controls');
+    expect(screen.queryByRole('button', { name: 'Play the video' })).not.toBeInTheDocument();
+  });
+});

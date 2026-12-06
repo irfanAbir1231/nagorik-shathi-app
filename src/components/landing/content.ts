@@ -1,18 +1,19 @@
 /**
  * Landing-page content that is not translated copy.
  *
- * EVERYTHING here is a placeholder until real data and consent exist:
- *  - story photos are stock images (public/landing/stories), not real users;
- *  - metric values are illustrative and the page says so.
+ * Placeholders until real data exists: the metric values are illustrative and
+ * the page says so. The collage's joined-hands picture is stock.
  * Replace the values here (and the files in /public) and nothing else changes.
  */
 
-export const STORIES = [
-  { id: 1, src: '/landing/stories/s1.webp' },
-  { id: 2, src: '/landing/stories/s2.webp' },
-  { id: 3, src: '/landing/stories/s3.webp' },
-  { id: 4, src: '/landing/stories/s4.webp' },
-] as const;
+/** Photos of people using the apps, as supplied by the team. `position` keeps the face in frame when a box crops the picture. */
+export const USER_PHOTOS = {
+  youngMan: { src: '/landing/users/young-man.webp', position: '50% 30%' },
+  olderMan: { src: '/landing/users/older-man.webp', position: '62% 35%' },
+} as const;
+
+/** A generic stock picture (joined hands): the one image in the collage that is not a user. */
+export const COMMUNITY_PHOTO = '/landing/stories/s3.webp';
 
 /** Placeholder impact figures. `programmes` is overridden with the live database count. */
 export const METRICS = {
