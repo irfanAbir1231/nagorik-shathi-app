@@ -28,7 +28,7 @@ import { useVoice } from '@/components/providers/VoiceProvider';
  * permission), and voice NAVIGATION still works by typing the command, because
  * intent resolution is deterministic and needs no microphone at all.
  */
-export function VoiceButton({ className }: { readonly className?: string }) {
+export function VoiceButton({ className, compact = false }: { readonly className?: string; readonly compact?: boolean }) {
   const t = useTranslations('voice');
   // Two instances render at once — sidebar on desktop, floating on mobile — so a
   // hard-coded id would be duplicated in the document.
@@ -44,7 +44,9 @@ export function VoiceButton({ className }: { readonly className?: string }) {
     : unavailableReason === 'unsupported' ? 'unsupported'
     : null;
 
-  const label = !canListen
+  const label = compact && !listening && !busy
+    ? t('buttonShort')
+    : !canListen
     ? t('button')
     : listening
       ? t('stopListening')
@@ -71,8 +73,10 @@ export function VoiceButton({ className }: { readonly className?: string }) {
         aria-describedby={reasonKey ? reasonId : undefined}
         aria-pressed={listening}
         className={cn(
-          'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill px-5',
-          'type-label-lg shadow-elev-3 transition-colors duration-fast ease-standard',
+          compact
+            ? 'inline-flex min-h-12 items-center justify-center gap-2 rounded-pill px-4 type-label-md'
+            : 'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill px-5 type-label-lg shadow-elev-3',
+          'transition-colors duration-fast ease-standard',
           'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
           listening
             ? 'bg-ramp-error-600 text-text-on-brand ring-4 ring-ramp-error-200'
@@ -88,7 +92,7 @@ export function VoiceButton({ className }: { readonly className?: string }) {
       </button>
 
       {/* The reason, VISIBLE — not only exposed to assistive technology. */}
-      {reasonKey ? (
+      {reasonKey && !compact ? (
         <button
           type="button"
           onClick={explainUnavailable}

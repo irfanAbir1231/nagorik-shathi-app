@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getFullSession } from '@/lib/http/session';
 import { toEligibilityProfile, profileCompleteness } from '@/modules/eligibility/profile-mapper';
 import { ProfileForm } from '@/components/profile/ProfileForm';
+import { SectionIndex } from '@/components/layout/SectionIndex';
 import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,6 +14,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
   if (!session) redirect(`/${locale}/login`);
 
   const t = await getTranslations('profile');
+  const tc = await getTranslations('common');
   const profile = session.profile;
   const completeness = profileCompleteness(toEligibilityProfile({ user: session.user, profile }));
 
@@ -20,7 +22,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
-      <div className="mx-auto flex w-full max-w-form flex-col gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[220px_minmax(0,1fr)]">
+        <SectionIndex
+          label={tc('onThisPage')}
+          items={[
+            { id: 'personal', label: t('sectionPersonal') },
+            { id: 'location', label: t('sectionLocation') },
+            { id: 'work', label: t('sectionWork') },
+            { id: 'education', label: t('sectionEducation') },
+            { id: 'family', label: t('sectionFamily') },
+            { id: 'land', label: t('sectionLand') },
+            { id: 'health', label: t('sectionHealth') },
+            { id: 'documents', label: t('sectionDocuments') },
+          ]}
+        />
+        <div className="flex w-full min-w-0 max-w-3xl flex-col gap-6">
 
       <ProfileForm
         initialCompleteness={completeness}
@@ -62,6 +78,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
             : null
         }
       />
+        </div>
       </div>
     </div>
   );

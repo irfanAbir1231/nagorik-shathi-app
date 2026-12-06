@@ -59,6 +59,7 @@ export function Card({
 
 /** Section wrapper: heading + 24 dp separation, per BDS §5.5 grouping. */
 export function Section({
+  id,
   title,
   description,
   action,
@@ -66,6 +67,7 @@ export function Section({
   className,
   headingLevel = 'h2',
 }: {
+  readonly id?: string;
   readonly title?: string;
   readonly description?: string;
   readonly action?: ReactNode;
@@ -75,7 +77,7 @@ export function Section({
 }) {
   const Heading = headingLevel;
   return (
-    <section className={cn('flex flex-col gap-3', className)}>
+    <section id={id} className={cn('flex flex-col gap-3', id && 'scroll-mt-28', className)}>
       {title ? (
         <div className="flex items-baseline justify-between gap-3">
           <div className="min-w-0">

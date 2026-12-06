@@ -22,9 +22,12 @@ import { useToast } from '@/components/providers/ToastProvider';
 export function OpportunityListClient({
   initialItems,
   compact = false,
+  dense = false,
 }: {
   readonly initialItems: readonly OpportunityCardData[];
   readonly compact?: boolean;
+  /** Fewer columns, for a list that sits in a narrow column. */
+  readonly dense?: boolean;
 }) {
   const t = useTranslations('saved');
   const tc = useTranslations('common');
@@ -101,7 +104,7 @@ export function OpportunityListClient({
   };
 
   return (
-    <ul className={compact ? 'flex flex-col gap-3' : 'grid gap-4 xl:grid-cols-2'}>
+    <ul className={compact ? 'flex flex-col gap-3' : (dense ? 'grid gap-4 xl:grid-cols-2' : 'grid gap-4 xl:grid-cols-2 2xl:grid-cols-3')}>
       {items.map((item) => (
         <li key={item.id} className="min-w-0">
           <OpportunityCard

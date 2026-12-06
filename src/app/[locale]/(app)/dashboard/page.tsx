@@ -125,17 +125,57 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     month: new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', { month: 'short' }).format(date),
   });
 
+  const firstName = session.user.name.trim().split(/\s+/)[0] ?? session.user.name;
+  const nearest = upcoming[0];
+  const nextTask = todayTasks[0];
+
+  /** Which panel to show as "your next step": a pure presentation choice over existing data. */
+  const next:
+    | { kind: 'task'; title: string; body: string; href: string; cta: string }
+    | { kind: 'deadline'; title: string; body: string; href: string; cta: string }
+    | { kind: 'profile'; title: string; body: string; href: string; cta: string }
+    | { kind: 'ask'; title: string; body: string; href: string; cta: string } = nextTask
+    ? {
+        kind: 'task',
+        title: t('nextTask'),
+        body: bn ? nextTask.task.titleBn : nextTask.task.title,
+        href: '/saved',
+        cta: t('nextTaskCta'),
+      }
+    : nearest
+      ? {
+          kind: 'deadline',
+          title: t('nextDeadline'),
+          body: cleanTitle(bn ? nearest.event.titleBn : nearest.event.title),
+          href: nearest.opportunitySlug ? `/opportunities/${nearest.opportunitySlug}` : '/timeline',
+          cta: t('nextDeadlineCta'),
+        }
+      : completeness < 80 && suggested
+        ? {
+            kind: 'profile',
+            title: t('nextProfile'),
+            body: t('profileMeterBody'),
+            href: '/profile',
+            cta: bn ? `আপনার ${fieldLabel(suggested).bn} জানান` : `Tell us your ${fieldLabel(suggested).en}`,
+          }
+        : { kind: 'ask', title: t('nextAsk'), body: t('nextAskBody'), href: '/chat', cta: t('startChat') };
+
   return (
-    <div className="flex flex-col gap-8">
-      {/* ------------------------------------------------------------ hero */}
-      <header className="bg-hero relative overflow-hidden rounded-xl px-5 py-7 shadow-elev-3 md:px-8 md:py-9">
-        <div aria-hidden="true" className="absolute -end-16 -top-20 h-64 w-64 rounded-full bg-white/10" />
-        <div aria-hidden="true" className="absolute -bottom-24 end-24 h-56 w-56 rounded-full bg-accent-sun/15" />
-        <div className="relative">
-          <p className="type-body-lg text-white/85">{greeting}</p>
-          <h1 className="type-display-sm mt-1 text-white">{session.user.name}</h1>
-          <p className="type-heading-sm mt-3 max-w-text text-white/90">{t('heroPrompt')}</p>
-          <form action={`/${locale}/opportunities`} method="get" role="search" className="mt-5 flex max-w-xl items-center gap-2 rounded-pill bg-surface p-1.5 shadow-elev-3">
+    <div className="flex flex-col gap-12">
+      {/* ------------------------------------------------------------ intro */}
+      <section aria-labelledby="home-title" className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-10">
+        <div className="flex flex-col justify-center">
+          <p className="type-label-lg text-text-brand">{t('yourHome')}</p>
+          <h1 id="home-title" className="type-display-sm mt-2 text-text-primary lg:type-display-lg">
+            {greeting}, {firstName}
+          </h1>
+          <p className="type-body-lg mt-3 max-w-text text-text-secondary">{t('heroPrompt')}</p>
+          <form
+            action={`/${locale}/opportunities`}
+            method="get"
+            role="search"
+            className="mt-6 flex max-w-xl items-center gap-2 rounded-pill border-1.5 border-stroke bg-surface p-1.5 focus-within:border-stroke-focus"
+          >
             <label htmlFor="dash-search" className="sr-only">{t('searchLabel')}</label>
             <Search size={22} className="icon ms-3 shrink-0 text-text-secondary" aria-hidden="true" />
             <input
@@ -147,272 +187,220 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             />
             <button
               type="submit"
-              className="inline-flex min-h-12 shrink-0 items-center rounded-pill bg-accent-sun px-5 type-label-lg text-ramp-neutral-900 hover:bg-accent-lime focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+              className="inline-flex min-h-12 shrink-0 items-center rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
             >
               {t('searchButton')}
             </button>
           </form>
         </div>
-      </header>
 
-      {/* ------------------------------------------------- quick actions */}
-      <Section title={t('quickActions')}>
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {/* Your next step */}
+        <aside aria-label={t('nextStep')} className="bg-hero relative overflow-hidden rounded-xl p-6 text-white shadow-elev-3 md:p-8">
+          <div aria-hidden="true" className="absolute -end-12 -top-16 h-48 w-48 rounded-full bg-white/10" />
+          <div className="relative flex h-full flex-col justify-between gap-6">
+            <div>
+              <p className="inline-flex rounded-pill bg-white/15 px-3 py-1 type-label-md text-accent-sun">{t('nextStep')}</p>
+              <h2 className="type-heading-lg mt-4">{next.title}</h2>
+              <p className="type-body-lg mt-2 text-white/90 clamp-3">{next.body}</p>
+            </div>
+            <Link
+              href={next.href}
+              className="inline-flex min-h-14 w-fit items-center gap-2 rounded-pill bg-accent-sun px-6 type-label-lg text-ramp-neutral-900 hover:bg-accent-lime focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2"
+            >
+              {next.cta}
+              <ArrowRight size={20} className="icon rtl:rotate-180" aria-hidden="true" />
+            </Link>
+          </div>
+        </aside>
+      </section>
+
+      {/* ------------------------------------------------ explore by topic */}
+      <section aria-labelledby="topics-title">
+        <h2 id="topics-title" className="type-heading-lg text-text-primary">{t('exploreTitle')}</h2>
+        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {quickActions.map((action) => {
             const Icon = action.icon;
             return (
               <li key={action.href}>
                 <Link
                   href={action.href}
-                  style={action.primary ? undefined : { backgroundColor: `${action.color}1A` }}
-                  className={
-                    action.primary
-                      ? 'bg-hero group flex min-h-32 flex-col justify-between gap-3 rounded-xl p-4 type-label-lg text-white shadow-elev-3 hover:brightness-110 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2'
-                      : 'group flex min-h-32 flex-col justify-between gap-3 rounded-xl p-4 type-label-lg text-text-primary hover:brightness-95 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2'
-                  }
+                  className="group flex h-full min-h-28 flex-col items-start gap-3 rounded-xl border border-stroke-subtle bg-surface p-4 hover:border-stroke-brand hover:shadow-elev-2 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
                 >
-                  <span className="flex items-start justify-between">
-                    <span
-                      aria-hidden="true"
-                      style={action.primary ? undefined : { backgroundColor: action.color }}
-                      className={
-                        action.primary
-                          ? 'flex h-12 w-12 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900'
-                          : 'flex h-12 w-12 items-center justify-center rounded-pill text-white'
-                      }
-                    >
-                      <Icon size={26} className="icon" />
-                    </span>
-                    <ArrowRight size={20} className="icon opacity-70 transition-transform duration-fast group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: action.color }}
+                    className="flex h-12 w-12 items-center justify-center rounded-lg text-white"
+                  >
+                    <Icon size={26} className="icon" />
                   </span>
-                  <span>{action.label}</span>
+                  <span className="type-label-lg text-text-primary">{action.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
-      </Section>
+      </section>
 
-      {/* --------------------------------------------- profile completeness */}
-      {completeness < 80 ? (
-        <Card padding="default" className="flex flex-col gap-4 !border-accent-sun !bg-accent-sun/20 md:flex-row md:items-center md:gap-6">
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <ConfidenceMeter
-              value={completeness}
-              label={t('profileMeterTitle')}
-              bandLabel={completeness >= 60 ? (bn ? 'ভালো' : 'Good') : bn ? 'আরও দরকার' : 'Needs more'}
-            />
-            <p className="type-body-md text-text-secondary measure">{t('profileMeterBody')}</p>
+      {/* ---------------------------------------- recommendations + side rail */}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-12">
+        <section aria-labelledby="reco-title" className="min-w-0">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="reco-title" className="type-heading-lg text-text-primary">{t('recommendedTitle')}</h2>
+            <Link href="/opportunities" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>
           </div>
-          {suggested ? (
-            <Link
-              href="/profile"
-              className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-            >
-              {bn
-                ? `আপনার ${fieldLabel(suggested).bn} জানান`
-                : `Tell us your ${fieldLabel(suggested).en}`}
-              <ArrowRight size={20} className="icon" aria-hidden="true" />
-            </Link>
-          ) : null}
-        </Card>
-      ) : null}
+          <div className="mt-5">
+            {recommended.items.length === 0 ? (
+              <EmptyState
+                title={t('recommendedEmpty')}
+                action={
+                  <Link
+                    href="/chat"
+                    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90"
+                  >
+                    {t('startChat')}
+                  </Link>
+                }
+              />
+            ) : (
+              <OpportunityListClient
+                dense
+                initialItems={recommended.items.map((item) => ({
+                  id: item.opportunity.id,
+                  slug: item.opportunity.slug,
+                  title: item.opportunity.title,
+                  titleBn: item.opportunity.titleBn,
+                  summary: item.opportunity.summary,
+                  summaryBn: item.opportunity.summaryBn,
+                  category: item.opportunity.category,
+                  benefitAmount: item.opportunity.benefitAmount,
+                  benefitPeriod: item.opportunity.benefitPeriod,
+                  deadline: item.opportunity.deadline ? item.opportunity.deadline.toISOString() : null,
+                  verificationStatus: item.opportunity.verificationStatus,
+                  organization: { name: item.organization.name, nameBn: item.organization.nameBn },
+                  eligibility: {
+                    outcome: item.evaluation.outcome,
+                    topReason: item.evaluation.matched[0]?.reason ?? null,
+                    topBlocker: item.evaluation.failed[0]?.reason ?? null,
+                    missingFields: item.evaluation.missingFields,
+                  },
+                  confidence: { score: item.confidence.score, band: item.confidence.band },
+                  saved: item.saved,
+                }))}
+              />
+            )}
+          </div>
+        </section>
 
-      {/* -------------------------------------------------- today's tasks */}
-      {todayTasks.length > 0 ? (
-        <Section title={t('tasksDueToday')} action={<Link href="/saved" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>}>
-          <ul className="flex flex-col gap-2">
-            {todayTasks.map(({ task, planTitle, planTitleBn }) => (
-              <li key={task.id}>
-                <Card padding="compact" className="flex items-center gap-3">
-                  <CircleCheck size={24} className="icon shrink-0 text-ramp-neutral-400" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="type-body-lg block text-text-primary">
-                      {bn ? task.titleBn : task.title}
-                    </span>
-                    <span className="type-body-md block text-text-secondary clamp-2">
-                      {bn ? planTitleBn : planTitle}
-                    </span>
-                  </span>
-                  {task.dueDate ? (
-                    <Badge tone="neutral">{formatRelativeDay(task.dueDate, locale as 'bn' | 'en')}</Badge>
-                  ) : null}
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      {/* --------------------------------------------- upcoming deadlines */}
-      <Section
-        title={t('upcomingTitle')}
-        action={
-          <Link href="/timeline" className="type-label-lg text-text-link underline">
-            {tc('viewAll')}
-          </Link>
-        }
-      >
-        {upcoming.length === 0 ? (
-          <Card padding="default">
-            <p className="type-body-lg text-text-secondary">{t('upcomingEmpty')}</p>
-          </Card>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {upcoming.map(({ event, opportunitySlug }) => {
-              const days = dayCount(event.eventDate);
-              const parts = dateParts(event.eventDate);
-              const title = cleanTitle(bn ? event.titleBn : event.title);
-              const urgent = days <= 7;
-              return (
-                <li key={event.id}>
-                  <Card padding="compact" className="flex items-center gap-4">
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg tabular ${urgent ? 'bg-ramp-error-100 text-ramp-error-700' : 'bg-surface-brand-subtle text-text-brand'}`}
-                    >
-                      <span className="type-heading-sm leading-none">{parts.day}</span>
-                      <span className="type-caption mt-0.5 leading-none">{parts.month}</span>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="type-body-lg block text-text-primary clamp-2">{title}</span>
-                      <span className="type-body-md block tabular text-text-secondary">{formatDate(event.eventDate, loc)}</span>
-                    </span>
-                    <Badge tone={urgent ? 'warning' : 'neutral'}>
-                      {days <= 0 ? t('dueToday') : days === 1 ? t('dueTomorrow') : t('dueInDays', { n: days })}
-                    </Badge>
-                    {opportunitySlug ? (
-                      <Link
-                        href={`/opportunities/${opportunitySlug}`}
-                        aria-label={`${title} — ${tc('viewDetails')}`}
-                        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-pill text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+        <div className="flex min-w-0 flex-col gap-8">
+          {/* Upcoming deadlines */}
+          <section aria-labelledby="deadlines-title">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="deadlines-title" className="type-heading-md text-text-primary">{t('upcomingTitle')}</h2>
+              <Link href="/timeline" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>
+            </div>
+            {upcoming.length === 0 ? (
+              <p className="type-body-lg mt-4 rounded-lg border border-stroke-subtle bg-surface p-4 text-text-secondary">{t('caughtUp')}</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-stroke-subtle overflow-hidden rounded-xl border border-stroke-subtle bg-surface">
+                {upcoming.map(({ event, opportunitySlug }) => {
+                  const days = dayCount(event.eventDate);
+                  const parts = dateParts(event.eventDate);
+                  const title = cleanTitle(bn ? event.titleBn : event.title);
+                  const urgent = days <= 7;
+                  const row = (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg tabular ${urgent ? 'bg-ramp-error-100 text-ramp-error-700' : 'bg-surface-brand-subtle text-text-brand'}`}
                       >
-                        <ArrowRight size={20} className="icon rtl:rotate-180" aria-hidden="true" />
-                      </Link>
-                    ) : null}
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Section>
+                        <span className="type-heading-sm leading-none">{parts.day}</span>
+                        <span className="type-caption mt-0.5 leading-none">{parts.month}</span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="type-body-lg block text-text-primary clamp-2">{title}</span>
+                        <span className={`type-label-md block ${urgent ? 'text-text-warning' : 'text-text-secondary'}`}>
+                          {days <= 0 ? t('dueToday') : days === 1 ? t('dueTomorrow') : t('dueInDays', { n: days })}
+                        </span>
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={event.id}>
+                      {opportunitySlug ? (
+                        <Link
+                          href={`/opportunities/${opportunitySlug}`}
+                          className="flex items-center gap-4 p-4 hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]"
+                        >
+                          {row}
+                        </Link>
+                      ) : (
+                        <div className="flex items-center gap-4 p-4">{row}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
-      {/* ----------------------------------------------- recommendations */}
-      <Section
-        title={t('recommendedTitle')}
-        action={
-          <Link href="/opportunities" className="type-label-lg text-text-link underline">
-            {tc('viewAll')}
-          </Link>
-        }
-      >
-        {recommended.items.length === 0 ? (
-          <EmptyState
-            title={t('recommendedEmpty')}
-            action={
-              <Link
-                href="/chat"
-                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90"
-              >
-                {t('startChat')}
-              </Link>
-            }
-          />
-        ) : (
-          <OpportunityListClient
-            initialItems={recommended.items.map((item) => ({
-              id: item.opportunity.id,
-              slug: item.opportunity.slug,
-              title: item.opportunity.title,
-              titleBn: item.opportunity.titleBn,
-              summary: item.opportunity.summary,
-              summaryBn: item.opportunity.summaryBn,
-              category: item.opportunity.category,
-              benefitAmount: item.opportunity.benefitAmount,
-              benefitPeriod: item.opportunity.benefitPeriod,
-              deadline: item.opportunity.deadline ? item.opportunity.deadline.toISOString() : null,
-              verificationStatus: item.opportunity.verificationStatus,
-              organization: { name: item.organization.name, nameBn: item.organization.nameBn },
-              eligibility: {
-                outcome: item.evaluation.outcome,
-                topReason: item.evaluation.matched[0]?.reason ?? null,
-                topBlocker: item.evaluation.failed[0]?.reason ?? null,
-                missingFields: item.evaluation.missingFields,
-              },
-              confidence: { score: item.confidence.score, band: item.confidence.band },
-              saved: item.saved,
-            }))}
-          />
-        )}
-      </Section>
+          {/* Profile completeness */}
+          {completeness < 80 ? (
+            <section aria-labelledby="profile-title" className="rounded-xl border border-accent-sun bg-accent-sun/20 p-5">
+              <h2 id="profile-title" className="sr-only">{t('profileMeterTitle')}</h2>
+              <ConfidenceMeter
+                value={completeness}
+                label={t('profileMeterTitle')}
+                bandLabel={completeness >= 60 ? (bn ? 'ভালো' : 'Good') : bn ? 'আরও দরকার' : 'Needs more'}
+              />
+              <p className="type-body-md mt-3 text-text-secondary">{t('profileMeterBody')}</p>
+              {suggested ? (
+                <Link
+                  href="/profile"
+                  className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface-brand px-5 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                >
+                  {bn ? `আপনার ${fieldLabel(suggested).bn} জানান` : `Tell us your ${fieldLabel(suggested).en}`}
+                  <ArrowRight size={18} className="icon rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              ) : null}
+            </section>
+          ) : null}
 
-      {/* ------------------------------------------------------- saved */}
-      <Section
-        title={t('savedTitle')}
-        action={
-          <Link href="/saved" className="type-label-lg text-text-link underline">
-            {tc('viewAll')}
-          </Link>
-        }
-      >
-        {saved.length === 0 ? (
-          <Card padding="default">
-            <p className="type-body-lg text-text-secondary">
-              {bn ? 'এখনো কিছু সেভ করেননি।' : 'You have not saved anything yet.'}
-            </p>
-          </Card>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(counts).map(([status, n]) => (
-              <Badge key={status} tone={status === 'applied' || status === 'approved' ? 'success' : 'neutral'}>
-                {status.replace(/_/g, ' ')} · <Num value={n} />
-              </Badge>
-            ))}
-          </div>
-        )}
-      </Section>
-
-      {/* -------------------------------------------------- my reports */}
-      {SHOW_PROTOTYPE_FEATURES && myIssues.length > 0 ? (
-        <Section
-          title={ti('myReports')}
-          action={<Link href="/issues?mine=1" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>}
-        >
-          <ul className="flex flex-col gap-2">
-            {myIssues.map((issue) => (
-              <li key={issue.id}>
-                <Card padding="compact" className="flex items-center gap-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="type-body-lg block text-text-primary clamp-2">{issue.title}</span>
-                  </span>
-                  <Badge tone={issue.status === 'verified' || issue.status === 'completed' ? 'success' : 'neutral'}>
-                    {ti(`status.${issue.status}`)}
+          {/* Saved */}
+          <section aria-labelledby="saved-title">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="saved-title" className="type-heading-md text-text-primary">{t('savedTitle')}</h2>
+              <Link href="/saved" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>
+            </div>
+            {saved.length === 0 ? (
+              <p className="type-body-lg mt-4 rounded-lg border border-stroke-subtle bg-surface p-4 text-text-secondary">{t('savedNone')}</p>
+            ) : (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {Object.entries(counts).map(([status, n]) => (
+                  <Badge key={status} tone={status === 'applied' || status === 'approved' ? 'success' : 'neutral'}>
+                    {status.replace(/_/g, ' ')} · <Num value={n} />
                   </Badge>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
+                ))}
+              </div>
+            )}
+          </section>
 
-      {/* -------------------------------------------- recent conversation */}
-      {recentConversation[0] ? (
-        <Section title={t('recentChatTitle')}>
-          <Card padding="default" className="flex flex-col gap-3">
-            <p className="type-body-lg text-text-primary clamp-2">
-              {recentConversation[0].title ?? recentConversation[0].summary ?? ''}
-            </p>
-            <Link
-              href={`/chat?c=${recentConversation[0].id}`}
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md border-1.5 border-stroke px-6 type-label-lg text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-            >
-              {tp('title')}
-              <ArrowRight size={20} className="icon" aria-hidden="true" />
-            </Link>
-          </Card>
-        </Section>
-      ) : null}
+          {/* Latest conversation */}
+          {recentConversation[0] ? (
+            <section aria-labelledby="chat-title">
+              <h2 id="chat-title" className="type-heading-md text-text-primary">{t('recentChatTitle')}</h2>
+              <Link
+                href={`/chat?c=${recentConversation[0].id}`}
+                className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-stroke-subtle bg-surface p-4 hover:border-stroke-brand focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+              >
+                <span className="type-body-lg min-w-0 text-text-primary clamp-2">
+                  {recentConversation[0].title ?? recentConversation[0].summary ?? ''}
+                </span>
+                <ArrowRight size={20} className="icon shrink-0 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

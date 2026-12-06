@@ -163,7 +163,7 @@ export function OpportunityBrowser({
       </form>
 
       {/* ------------------------------------------------------ filters */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar md:-mx-5 md:px-5">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="secondary"
           size="sm"
