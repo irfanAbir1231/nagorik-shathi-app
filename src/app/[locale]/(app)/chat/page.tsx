@@ -48,7 +48,7 @@ export default async function ChatPage({
   }));
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_18rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-12">
       <ChatClient
         /**
          * Remount when the conversation changes.
@@ -70,7 +70,7 @@ export default async function ChatPage({
 
       {/* Conversation history. On mobile it sits below the chat rather than
           behind a hamburger, which BDS §9.5 bans for primary navigation. */}
-      <aside className="flex flex-col gap-3">
+      <aside className="flex flex-col gap-3 xl:sticky xl:top-28 xl:order-first xl:self-start">
         <h2 className="type-heading-sm text-text-primary">{t('history')}</h2>
         {conversations.length === 0 ? (
           <Card padding="compact">

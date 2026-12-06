@@ -280,7 +280,7 @@ export function ChatClient({
   ];
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-12rem)] w-full min-w-0 max-w-[760px] flex-col">
       <PageHeader
         title={t('title')}
         action={
@@ -302,11 +302,11 @@ export function ChatClient({
       {/* ----------------------------------------------------- transcript */}
       <div className="mt-5 flex flex-1 flex-col gap-4" role="log" aria-live="polite" aria-label={t('title')}>
         {messages.length === 0 ? (
-          <Card padding="hero" className="flex flex-col gap-4 !rounded-xl">
+          <div className="flex flex-col gap-4 py-6">
             <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900">
               <Sparkles size={30} className="icon" />
             </span>
-            <p className="type-body-lg text-text-primary measure">
+            <p className="type-heading-md text-text-primary measure">
               {locale === 'bn'
                 ? `${userName}, আপনার পরিস্থিতি সম্পর্কে আমাকে বলুন — কী ঘটেছে, বা আপনার কী দরকার।`
                 : `${userName}, tell me about your situation — what happened, or what you need.`}
@@ -316,7 +316,7 @@ export function ChatClient({
                 ? 'আপনি লিখতে পারেন, অথবা মাইক চেপে বলতে পারেন।'
                 : 'You can type, or press the microphone and speak.'}
             </p>
-          </Card>
+          </div>
         ) : null}
 
         {/* `system` rows are the citizen's fact confirmations — records, not dialogue. */}
@@ -378,7 +378,7 @@ export function ChatClient({
       ) : null}
 
       {/* ------------------------------------------------------ composer */}
-      <div className="sticky bottom-0 -mx-4 mt-5 border-t border-stroke-subtle bg-canvas/95 px-4 backdrop-blur py-3 pb-safe md:-mx-5 md:px-5">
+      <div className="sticky bottom-4 mt-6 rounded-2xl border border-stroke-subtle bg-surface p-2 pb-safe shadow-elev-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -406,8 +406,8 @@ export function ChatClient({
             placeholder={t('inputPlaceholder')}
             maxLength={2000}
             className={cn(
-              'min-h-14 flex-1 resize-none rounded-xl bg-surface px-5 py-3.5 type-body-lg text-text-primary',
-              'border-[length:var(--bds-border-width-functional)] border-stroke placeholder:text-text-placeholder',
+              'min-h-14 flex-1 resize-none rounded-xl bg-transparent px-4 py-3.5 type-body-lg text-text-primary',
+              'border-0 placeholder:text-text-placeholder',
               'focus:border-2 focus:border-stroke-focus focus:outline-none',
               'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
             )}
@@ -482,9 +482,9 @@ function MessageBubble({
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-lg rounded-ee-xs bg-surface-brand-subtle px-4 py-3">
-          <p className="type-body-lg whitespace-pre-wrap text-text-primary">{message.content}</p>
-          <p className="type-caption mt-1 text-text-secondary">
+        <div className="max-w-[85%] rounded-xl rounded-ee-sm bg-surface-brand px-5 py-3 text-text-on-brand">
+          <p className="type-body-lg whitespace-pre-wrap">{message.content}</p>
+          <p className="type-caption mt-1 text-white/75">
             {formatTimeAgo(new Date(message.createdAt), locale)}
           </p>
         </div>
@@ -493,8 +493,15 @@ function MessageBubble({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <Card padding="default" className="flex flex-col gap-3">
+    <div className="flex gap-3 md:gap-4">
+      <span
+        aria-hidden="true"
+        className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900"
+      >
+        <Sparkles size={20} className="icon" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex flex-col gap-3">
         {/* Markdown-lite: the composer emits **bold** and newlines only. */}
         <div className="type-body-lg flex flex-col gap-2 text-text-primary measure">
           {message.content.split('\n\n').map((paragraph, index) => (
@@ -619,7 +626,7 @@ function MessageBubble({
             {t('reportIncorrect')}
           </button>
         </div>
-      </Card>
+      </div>
 
       {/* Recommendation cards inline, so the citizen can act here. */}
       {plan && plan.opportunities.length > 0 ? (
@@ -663,6 +670,7 @@ function MessageBubble({
           ))}
         </ul>
       ) : null}
+      </div>
     </div>
   );
 }
