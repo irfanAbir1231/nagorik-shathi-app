@@ -74,6 +74,10 @@ const nextConfig: NextConfig = {
               // next/font self-hosts; no external font or CDN origins are permitted.
               "font-src 'self' data:",
               "img-src 'self' data: blob:",
+              // Read-aloud plays audio the server synthesised, as a blob: URL; and
+              // the intro video is served from this origin. Without this line the
+              // browser refuses to play the audio and the feature is silent.
+              "media-src 'self' blob:",
               // accounts.google.com/gsi/ is the only third-party origin: the
               // "Continue with Google" button (Google Identity Services).
               "script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client" +

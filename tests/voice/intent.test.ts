@@ -428,3 +428,27 @@ describe('normalisation keeps Bangla intact', () => {
     expect(normalise('  হোম,  পেজ!  ')).toBe('হোম পেজ');
   });
 });
+
+describe('what the transcriber actually returns', () => {
+  const en: IntentContext = { ...citizen, locale: 'en' };
+
+  it('sends "my saved programs" (US spelling) to Saved, not to the programme list', () => {
+    expectCommand('Open my saved programs.', 'nav.saved', en);
+    expectCommand('my saved programmes', 'nav.saved', en);
+  });
+
+  it('sends the Bangla for "my saved programmes" to Saved', () => {
+    expectCommand('আমার সংরক্ষিত কর্মসূচি দেখাও।', 'nav.saved');
+    expectCommand('সংরক্ষিত কর্মসূচি', 'nav.saved');
+  });
+
+  it('understands "office" written in Latin inside a Bangla sentence', () => {
+    expectCommand('কাছের office.', 'nav.nearby');
+    expectCommand('Nearby offices.', 'nav.nearby', en);
+  });
+
+  it('still sends a plain programme request to the programme list', () => {
+    expectCommand('সব কর্মসূচি', 'nav.opportunities');
+    expectCommand('show me programmes', 'nav.opportunities', en);
+  });
+});
