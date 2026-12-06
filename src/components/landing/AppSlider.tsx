@@ -44,14 +44,16 @@ const AUTOPLAY_MS = 1500;
 export function AppSlider({ slides, labels }: { readonly slides: readonly AppSlide[]; readonly labels: AppSliderLabels }) {
   const track = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
-  const [hover, setHover] = useState(false);
+  // Keyboard focus pauses autoplay. Mouse hover does not: a visitor scrolling
+  // down with the pointer already over the section would never see it start.
+  const [focused, setFocused] = useState(false);
   // Autoplay runs only while the section is on screen, so a visitor who scrolls
   // down to it meets the first app, not one that has already moved on.
   const [inView, setInView] = useState(false);
   const { index, setIndex, paused, togglePaused } = useCarousel({
     count: slides.length,
     intervalMs: AUTOPLAY_MS,
-    hold: hover || !inView,
+    hold: focused || !inView,
   });
   const lastScrolled = useRef(0);
 
@@ -69,7 +71,7 @@ export function AppSlider({ slides, labels }: { readonly slides: readonly AppSli
         // Out of sight: go back to the first app, ready for the next visit.
         if (!visible) setIndex(0);
       },
-      { threshold: 0.6 },
+      { threshold: 0.3 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -104,10 +106,8 @@ export function AppSlider({ slides, labels }: { readonly slides: readonly AppSli
       aria-roledescription="carousel"
       aria-label={labels.region}
       className="relative"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       <div
         ref={track}
