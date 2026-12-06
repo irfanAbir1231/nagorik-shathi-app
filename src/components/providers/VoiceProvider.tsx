@@ -215,8 +215,16 @@ export function VoiceProvider({
    * improve — and no audio leaving for Google's servers as a side effect of an
    * API the app never asked to involve them in.
    */
-  const useBrowserRecognition = support.recognition && mode !== 'server';
   const useServerStt = support.recording && serverStt === true && mode !== 'browser';
+  /**
+   * Brave defines `webkitSpeechRecognition` but blocks the Google service behind
+   * it, so it ends at once with no result: the citizen pressed the microphone and
+   * was told "nothing was heard" before saying a word. Where the server can
+   * transcribe, Brave takes the recording path like every other browser without a
+   * working Web Speech engine.
+   */
+  const isBrave = typeof navigator !== 'undefined' && 'brave' in navigator;
+  const useBrowserRecognition = support.recognition && mode !== 'server' && !(isBrave && useServerStt);
 
   const canListen = voiceEnabled && support.secureContext && (useBrowserRecognition || useServerStt);
 
@@ -510,7 +518,49 @@ export function VoiceProvider({
     silence();
     setState('listening');
 
+    const startServerPath = () => {
+      /**
+       * Server path: record a clip and upload it when the citizen says they have
+       * finished.
+       *
+       * `getUserMedia` does not resolve until the permission prompt is answered,
+       * which can take as long as the citizen takes. The generation token covers
+       * that window: if they press done or cancel while the prompt is still open,
+       * the handle that arrives afterwards belongs to a session nobody is waiting
+       * for, and storing it would leave the microphone open with nothing able to
+       * close it.
+       */
+      const generation = (attemptRef.current += 1);
+
+      void startRecording()
+        .then((handle) => {
+          if (attemptRef.current !== generation) {
+            handle.cancel();
+            return;
+          }
+          recordingRef.current = handle;
+        })
+        .catch(() => {
+          if (attemptRef.current !== generation) return;
+          setLastError({ kind: 'permission-denied', retryable: false });
+          setState('error');
+        });
+    };
+
     if (useBrowserRecognition) {
+      const startedAt = Date.now();
+      let fellBack = false;
+      /**
+       * A Web Speech engine that is present but cannot work (blocked service, no
+       * network to it) ends within a moment with "nothing heard" or a network
+       * error. If the server can transcribe, record instead of showing that
+       * failure to someone who has not had the chance to speak.
+       */
+      const failedAtOnce = (kind: string) =>
+        useServerStt &&
+        !fellBack &&
+        Date.now() - startedAt < 1500 &&
+        (kind === 'no-speech' || kind === 'network' || kind === 'unknown' || kind === 'aborted');
       recognitionRef.current = startRecognition(locale, {
         onInterim: setInterim,
         onFinal: (text) => {
@@ -518,43 +568,25 @@ export function VoiceProvider({
           process(text);
         },
         onError: (error) => {
+          if (failedAtOnce(error.kind)) {
+            fellBack = true;
+            recognitionRef.current = null;
+            startServerPath();
+            return;
+          }
+          if (fellBack) return;
           setLastError(error);
           setState('error');
         },
         onEnd: () => {
-          recognitionRef.current = null;
+          if (!fellBack) recognitionRef.current = null;
         },
       });
       return;
     }
 
-    /**
-     * Server path: record a clip and upload it when the citizen says they have
-     * finished.
-     *
-     * `getUserMedia` does not resolve until the permission prompt is answered,
-     * which can take as long as the citizen takes. The generation token covers
-     * that window: if they press done or cancel while the prompt is still open,
-     * the handle that arrives afterwards belongs to a session nobody is waiting
-     * for, and storing it would leave the microphone open with nothing able to
-     * close it.
-     */
-    const generation = (attemptRef.current += 1);
-
-    void startRecording()
-      .then((handle) => {
-        if (attemptRef.current !== generation) {
-          handle.cancel();
-          return;
-        }
-        recordingRef.current = handle;
-      })
-      .catch(() => {
-        if (attemptRef.current !== generation) return;
-        setLastError({ kind: 'permission-denied', retryable: false });
-        setState('error');
-      });
-  }, [canListen, locale, process, silence, state, useBrowserRecognition]);
+    startServerPath();
+  }, [canListen, locale, process, silence, state, useBrowserRecognition, useServerStt]);
 
   const dictate = useCallback(
     (onText: (text: string) => void, options: DictateOptions = {}) => {
