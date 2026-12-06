@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { BellOff } from 'lucide-react';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listNotifications, unreadCount } from '@/modules/citizen/citizen.service';
 import { EmptyState } from '@/components/primitives/States';
 import { NotificationList } from '@/components/notifications/NotificationList';

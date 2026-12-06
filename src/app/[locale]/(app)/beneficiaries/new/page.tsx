@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { isUnionOfficialOf } from '@/modules/civic/roles';
 import { BeneficiaryForm } from '@/components/beneficiaries/BeneficiaryForm';
 import { PageHeader } from '@/components/layout/PageHeader';

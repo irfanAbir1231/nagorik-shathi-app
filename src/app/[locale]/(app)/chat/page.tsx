@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { getConversation, listConversations } from '@/modules/ai/conversation.service';
 import { describeAiMode } from '@/modules/ai/providers';
 import { ChatClient, type ChatMessage } from '@/components/chat/ChatClient';

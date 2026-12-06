@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect, notFound } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { getAllocation } from '@/modules/budget/budget.service';
 import { BudgetDetail } from '@/components/budget/BudgetDetail';
 import { PageHeader } from '@/components/layout/PageHeader';

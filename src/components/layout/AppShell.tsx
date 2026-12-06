@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLinkStatus } from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
   Home, MessageCircle, LayoutGrid, CalendarDays, Bookmark,
@@ -311,12 +312,13 @@ export function AppShell({
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-14 items-center gap-3 rounded-lg px-3 type-label-lg',
+                      'relative flex min-h-14 items-center gap-3 rounded-lg px-3 type-label-lg',
                       active ? 'bg-surface-brand text-text-on-brand' : 'text-text-primary hover:bg-surface-sunken',
                     )}
                   >
                     <Icon size={24} className="icon shrink-0" aria-hidden="true" />
                     {t(item.labelKey)}
+                    <LinkPending className="inset-x-4 bg-accent-sun" />
                   </Link>
                 );
               })}
@@ -416,6 +418,20 @@ function BrandMark() {
   );
 }
 
+/**
+ * Shown inside a link while its page is loading, so a click is acknowledged at
+ * once even when the server takes a moment to answer.
+ */
+function LinkPending({ className }: { readonly className?: string }) {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span
+      aria-hidden="true"
+      className={cn('absolute inset-x-3 bottom-0.5 h-[3px] rounded-pill bg-accent-sun motion-safe:animate-pulse', className)}
+    />
+  ) : null;
+}
+
 function TopNavLink({ href, active, label }: { readonly href: string; readonly active: boolean; readonly label: string }) {
   return (
     <Link
@@ -428,7 +444,7 @@ function TopNavLink({ href, active, label }: { readonly href: string; readonly a
       )}
     >
       {label}
-      {active ? <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-[3px] rounded-pill bg-surface-brand" /> : null}
+      {active ? <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-[3px] rounded-pill bg-surface-brand" /> : <LinkPending className="bg-surface-brand/50" />}
     </Link>
   );
 }

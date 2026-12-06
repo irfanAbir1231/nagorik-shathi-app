@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { HeartHandshake, Users, MapPin, Wallet } from 'lucide-react';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { getDonorPortalData } from '@/modules/oversight/oversight.service';
 import { Card, Section } from '@/components/primitives/Card';
 import { EmptyState } from '@/components/primitives/States';

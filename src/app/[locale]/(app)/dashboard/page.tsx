@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { conversations, timelineEvents, opportunities, actionPlanTasks, actionPlans } from '@/lib/db/schema';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listOpportunities } from '@/modules/opportunities/opportunity.service';
 import { listSaved, savedCounts, syncTimelineDeadlines } from '@/modules/citizen/citizen.service';
 import { SHOW_PROTOTYPE_FEATURES } from '@/lib/config/features';
@@ -44,20 +44,11 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   const profile = toEligibilityProfile({ user: session.user, profile: session.profile });
   const completeness = profileCompleteness(profile);
 
-  await syncTimelineDeadlines(session.userId);
-
   const today = startOfDay(new Date());
 
-  const [recommended, saved, counts, upcoming, recentConversation, todayTasks, myIssues] = await Promise.all([
-    listOpportunities({
-      profile,
-      userId: session.userId,
-      filters: { limit: 4, outcomes: ['eligible', 'partially_eligible'] },
-      detectedLifeEvents: (session.profile?.lifeEvents ?? []).map((e) => e.event),
-      interests: session.profile?.interests ?? [],
-    }),
-    listSaved(session.userId),
-    savedCounts(session.userId),
+  // Runs alongside the reads below instead of before them; if it added a deadline,
+  // the upcoming list is read again so this load still shows it.
+  const upcomingQuery = () =>
     db
       .select({ event: timelineEvents, opportunitySlug: opportunities.slug })
       .from(timelineEvents)
@@ -70,7 +61,19 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         ),
       )
       .orderBy(asc(timelineEvents.eventDate))
-      .limit(5),
+      .limit(5);
+
+  const [recommended, saved, counts, upcomingFirst, recentConversation, todayTasks, myIssues, synced] = await Promise.all([
+    listOpportunities({
+      profile,
+      userId: session.userId,
+      filters: { limit: 4, outcomes: ['eligible', 'partially_eligible'] },
+      detectedLifeEvents: (session.profile?.lifeEvents ?? []).map((e) => e.event),
+      interests: session.profile?.interests ?? [],
+    }),
+    listSaved(session.userId),
+    savedCounts(session.userId),
+    upcomingQuery(),
     db
       .select()
       .from(conversations)
@@ -91,7 +94,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       .orderBy(asc(actionPlanTasks.dueDate))
       .limit(5),
     listMyIssues(session.userId, 3),
+    syncTimelineDeadlines(session.userId),
   ]);
+  const upcoming = synced > 0 ? await upcomingQuery() : upcomingFirst;
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('greetingMorning') : hour < 17 ? t('greetingAfternoon') : t('greetingEvening');
