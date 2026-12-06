@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getFullSession } from '@/lib/http/session';
 import { toEligibilityProfile, profileCompleteness } from '@/modules/eligibility/profile-mapper';
 import { ProfileForm } from '@/components/profile/ProfileForm';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -16,11 +17,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
   const completeness = profileCompleteness(toEligibilityProfile({ user: session.user, profile }));
 
   return (
-    <div className="mx-auto flex w-full max-w-form flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+
+      <div className="mx-auto flex w-full max-w-form flex-col gap-6">
 
       <ProfileForm
         initialCompleteness={completeness}
@@ -62,6 +62,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
             : null
         }
       />
+      </div>
     </div>
   );
 }

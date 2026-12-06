@@ -5,6 +5,7 @@ import { getFullSession } from '@/lib/http/session';
 import { listNotifications, unreadCount } from '@/modules/citizen/citizen.service';
 import { EmptyState } from '@/components/primitives/States';
 import { NotificationList } from '@/components/notifications/NotificationList';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function NotificationsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -21,9 +22,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex items-start justify-between gap-3">
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-      </header>
+      <PageHeader title={t('title')} />
 
       {items.length === 0 ? (
         <EmptyState

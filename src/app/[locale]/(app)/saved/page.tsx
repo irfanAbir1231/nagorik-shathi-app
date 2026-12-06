@@ -8,6 +8,7 @@ import { Section } from '@/components/primitives/Card';
 import { EmptyState } from '@/components/primitives/States';
 import { SavedBoard } from '@/components/saved/SavedBoard';
 import { ActionPlanList } from '@/components/saved/ActionPlanList';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 /**
  * Saved programmes and action plans — PRD §66 and §Feature 18.
@@ -34,9 +35,7 @@ export default async function SavedPage({ params }: { params: Promise<{ locale: 
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-      </header>
+      <PageHeader title={t('title')} />
 
       {saved.length === 0 ? (
         <EmptyState

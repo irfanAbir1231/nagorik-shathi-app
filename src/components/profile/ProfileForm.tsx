@@ -573,7 +573,7 @@ export function ProfileForm({
       </Section>
 
       {/* --------------------------------------------------------- submit */}
-      <div className="sticky bottom-0 -mx-4 border-t border-stroke-subtle bg-surface px-4 py-4 pb-safe md:-mx-5 md:px-5">
+      <div className="sticky bottom-0 -mx-4 border-t border-stroke-subtle bg-canvas/95 px-4 backdrop-blur py-4 pb-safe md:-mx-5 md:px-5">
         <Button
           size="xl"
           loading={save.isPending}

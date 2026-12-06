@@ -18,6 +18,7 @@ import { Banner, InfoPanel } from '@/components/primitives/Banner';
 import { EligibilityPill, VerificationBadge, ConfidenceMeter, Badge } from '@/components/primitives/Chip';
 import { Money } from '@/components/primitives/Money';
 import { formatDate, deadlineUrgency, daysUntil } from '@/lib/format/dates';
+import { categoryStyle } from '@/lib/ui/category-style';
 import { OpportunityActions } from '@/components/opportunity/OpportunityActions';
 import { ReadAloud } from '@/components/voice/ReadAloud';
 import { speakable, clause, spokenList, countInWords, SPOKEN_LIST_LIMIT } from '@/modules/voice/spoken';
@@ -78,6 +79,8 @@ export default async function OpportunityDetailPage({
   void recordView(item.opportunity.id).catch(() => undefined);
 
   const o = item.opportunity;
+  const cat = categoryStyle(o.category);
+  const CatIcon = cat.icon;
   const title = bn ? o.titleBn : o.title;
   const deadline = o.deadline;
   const urgency = deadlineUrgency(deadline);
@@ -178,25 +181,39 @@ export default async function OpportunityDetailPage({
     <article className="flex flex-col gap-8 pb-8">
       {/* ------------------------------------------------------- header */}
       <header className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="brand">{o.category.replace(/_/g, ' ')}</Badge>
-          <VerificationBadge status={o.verificationStatus} label={verificationLabel} />
-          {/* Near the top, not at the foot of the page: someone who needs this
-              read to them should not have to get past the whole page to find the
-              control that would have read it. */}
-          <ReadAloud text={spokenSummary} className="ms-auto" />
+        <div
+          className="relative overflow-hidden rounded-xl p-5 text-white shadow-elev-3 md:p-8"
+          style={{ backgroundImage: `linear-gradient(135deg, ${cat.color}, #214A75)` }}
+        >
+          <div aria-hidden="true" className="absolute -end-12 -top-16 h-52 w-52 rounded-full bg-white/10" />
+          <div aria-hidden="true" className="absolute -bottom-20 end-32 h-44 w-44 rounded-full bg-accent-sun/15" />
+          <div className="relative flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-pill bg-white/20 px-3 py-1 type-label-md">
+                <CatIcon size={18} className="icon" aria-hidden="true" />
+                {cat.label[bn ? 'bn' : 'en']}
+              </span>
+              <VerificationBadge status={o.verificationStatus} label={verificationLabel} />
+              {/* Near the top, not at the foot of the page: someone who needs this
+                  read to them should not have to get past the whole page to find the
+                  control that would have read it. */}
+              <span className="ms-auto rounded-pill bg-surface px-1">
+                <ReadAloud text={spokenSummary} />
+              </span>
+            </div>
+
+            <h1 className="type-display-sm">{title}</h1>
+
+            <p className="type-body-lg flex items-center gap-2 text-white/90">
+              <Building2 size={20} className="icon shrink-0" aria-hidden="true" />
+              <span>
+                {t('issuedBy')}: {bn ? item.organization.nameBn : item.organization.name}
+              </span>
+            </p>
+
+            <p className="type-body-lg max-w-text text-white/90">{bn ? o.summaryBn : o.summary}</p>
+          </div>
         </div>
-
-        <h1 className="type-heading-lg text-text-primary">{title}</h1>
-
-        <p className="type-body-lg flex items-center gap-2 text-text-secondary">
-          <Building2 size={20} className="icon shrink-0" aria-hidden="true" />
-          <span>
-            {t('issuedBy')}: {bn ? item.organization.nameBn : item.organization.name}
-          </span>
-        </p>
-
-        <p className="type-body-lg text-text-primary measure">{bn ? o.summaryBn : o.summary}</p>
 
         {/* Unverified data gets a full banner on the detail page, not just a
             badge — this is the screen a citizen acts from. */}

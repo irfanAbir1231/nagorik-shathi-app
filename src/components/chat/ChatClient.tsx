@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { api, ApiError, NetworkError } from '@/lib/api/client';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/primitives/Button';
 import { IconButton } from '@/components/primitives/IconButton';
 import { Card } from '@/components/primitives/Card';
@@ -280,26 +281,31 @@ export function ChatClient({
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] flex-col">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <Button
-          variant="secondary"
-          size="md"
-          fullWidth={false}
-          leadingIcon={<Plus size={20} className="icon" />}
-          onClick={startNewConversation}
-        >
-          {t('newConversation')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('title')}
+        action={
+          <Button
+            variant="secondary"
+            size="md"
+            fullWidth={false}
+            className="!rounded-pill"
+            leadingIcon={<Plus size={20} className="icon" />}
+            onClick={startNewConversation}
+          >
+            {t('newConversation')}
+          </Button>
+        }
+      />
 
       <AiEngineNotice degraded={degraded} className="mt-4" />
 
       {/* ----------------------------------------------------- transcript */}
       <div className="mt-5 flex flex-1 flex-col gap-4" role="log" aria-live="polite" aria-label={t('title')}>
         {messages.length === 0 ? (
-          <Card padding="hero" className="flex flex-col gap-4">
-            <Sparkles size={32} className="icon text-ramp-green-600" aria-hidden="true" />
+          <Card padding="hero" className="flex flex-col gap-4 !rounded-xl">
+            <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900">
+              <Sparkles size={30} className="icon" />
+            </span>
             <p className="type-body-lg text-text-primary measure">
               {locale === 'bn'
                 ? `${userName}, আপনার পরিস্থিতি সম্পর্কে আমাকে বলুন — কী ঘটেছে, বা আপনার কী দরকার।`
@@ -355,13 +361,13 @@ export function ChatClient({
       {messages.length === 0 ? (
         <div className="mt-5">
           <p className="type-label-md mb-2 text-text-secondary">{t('suggestedTitle')}</p>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-wrap gap-2">
             {suggestions.map((suggestion) => (
               <li key={suggestion}>
                 <button
                   type="button"
                   onClick={() => send(suggestion)}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-md border-1.5 border-stroke bg-surface px-4 py-3 text-start type-body-lg text-text-primary hover:border-stroke-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                  className="flex min-h-12 items-center gap-3 rounded-pill border-1.5 border-stroke bg-surface px-5 py-2 text-start type-body-md text-text-primary hover:border-stroke-brand hover:bg-surface-brand-subtle focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
                 >
                   {suggestion}
                 </button>
@@ -372,7 +378,7 @@ export function ChatClient({
       ) : null}
 
       {/* ------------------------------------------------------ composer */}
-      <div className="sticky bottom-0 -mx-4 mt-5 border-t border-stroke-subtle bg-surface px-4 py-3 pb-safe md:-mx-5 md:px-5">
+      <div className="sticky bottom-0 -mx-4 mt-5 border-t border-stroke-subtle bg-canvas/95 px-4 backdrop-blur py-3 pb-safe md:-mx-5 md:px-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -400,7 +406,7 @@ export function ChatClient({
             placeholder={t('inputPlaceholder')}
             maxLength={2000}
             className={cn(
-              'min-h-14 flex-1 resize-none rounded-md bg-surface px-4 py-3.5 type-body-lg text-text-primary',
+              'min-h-14 flex-1 resize-none rounded-xl bg-surface px-5 py-3.5 type-body-lg text-text-primary',
               'border-[length:var(--bds-border-width-functional)] border-stroke placeholder:text-text-placeholder',
               'focus:border-2 focus:border-stroke-focus focus:outline-none',
               'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
@@ -428,7 +434,7 @@ export function ChatClient({
             type="submit"
             size="lg"
             fullWidth={false}
-            className="w-14 px-0"
+            className="w-14 !rounded-pill px-0"
             loading={turn.isPending}
             loadingLabel={t('sending')}
             disabled={draft.trim().length === 0}

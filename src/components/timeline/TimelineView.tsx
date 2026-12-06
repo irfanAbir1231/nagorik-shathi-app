@@ -365,7 +365,7 @@ function EventRow({
             event.completed && 'line-through',
           )}
         >
-          {locale === 'bn' ? event.titleBn : event.title}
+          {(locale === 'bn' ? event.titleBn : event.title).replace(/^\s*(Deadline|সময়সীমা|আবেদনের শেষ তারিখ)\s*[:：]\s*/i, '')}
         </span>
         {event.description || event.descriptionBn ? (
           <span className="type-body-md block text-text-secondary clamp-2">
@@ -377,8 +377,10 @@ function EventRow({
             {typeLabel}
           </Badge>
           <span className="type-caption tabular text-text-secondary">
-            {formatDate(date, locale, { numerals, style: 'short' })} ·{' '}
-            {formatRelativeDay(date, locale, { numerals })}
+            {formatDate(date, locale, { numerals, style: 'short' })}
+            {formatRelativeDay(date, locale, { numerals }) !== formatDate(date, locale, { numerals })
+              ? ` · ${formatRelativeDay(date, locale, { numerals })}`
+              : ''}
           </span>
         </span>
       </span>
@@ -386,7 +388,7 @@ function EventRow({
   );
 
   const className = cn(
-    'flex min-h-16 w-full items-start gap-3 rounded-md border border-stroke-subtle bg-surface px-4 py-3 text-start shadow-elev-1',
+    'flex min-h-16 w-full items-start gap-3 rounded-lg border border-stroke-subtle bg-surface px-4 py-3 text-start shadow-elev-1',
     'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
     event.opportunitySlug && 'hover:border-stroke-brand hover:bg-surface-brand-subtle',
   );

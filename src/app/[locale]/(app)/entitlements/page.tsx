@@ -5,6 +5,7 @@ import { checkMyEntitlementStatus } from '@/modules/entitlements/entitlement.ser
 import { Link } from '@/i18n/navigation';
 import { Banner } from '@/components/primitives/Banner';
 import { EntitlementStatus } from '@/components/entitlements/EntitlementStatus';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function EntitlementsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -18,11 +19,10 @@ export default async function EntitlementsPage({ params }: { params: Promise<{ l
   const result = await checkMyEntitlementStatus(session.userId);
 
   return (
-    <div className="mx-auto flex w-full max-w-form flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+
+      <div className="mx-auto flex w-full max-w-form flex-col gap-6">
 
       {result.reason === 'nid_not_verified' ? (
         <>
@@ -39,6 +39,7 @@ export default async function EntitlementsPage({ params }: { params: Promise<{ l
       ) : (
         <EntitlementStatus result={result} />
       )}
+      </div>
     </div>
   );
 }
