@@ -50,7 +50,7 @@ export interface Plan {
 
 export function ActionPlanList({ plans }: { readonly plans: readonly Plan[] }) {
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className="grid items-start gap-4 xl:grid-cols-2">
       {plans.map((plan) => (
         <li key={plan.id}>
           <PlanCard plan={plan} />

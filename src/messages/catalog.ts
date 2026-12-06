@@ -937,6 +937,7 @@ export const catalog = {
 
   saved: {
     title: ['সেভ করা কর্মসূচি', 'Saved programmes'],
+    subtitle: ['যেসব কর্মসূচিতে আগ্রহী, তাদের অবস্থা এখানে ট্র্যাক করুন।', 'Track the programmes you are interested in, from first look to approval.'],
     emptyTitle: ['এখনো কিছু সেভ করেননি', 'You have not saved anything yet'],
     emptyBody: [
       'যেসব কর্মসূচি কাজে লাগতে পারে সেগুলো সেভ করে রাখুন — শেষ তারিখের আগে মনে করিয়ে দেব।',
@@ -1224,6 +1225,11 @@ export const catalog = {
 
   notifications: {
     title: ['নোটিফিকেশন', 'Notifications'],
+    subtitle: ['শেষ তারিখ, হালনাগাদ ও নতুন সুযোগের খবর একসাথে।', 'Deadlines, updates and new programmes, in one place.'],
+    filterUnread: ['নতুন', 'Unread'],
+    prefsTitle: ['কী কী জানাব', 'What we notify you about'],
+    prefsBody: ['শেষ তারিখের আগে, নতুন কর্মসূচি এলে এবং কর্মসূচি হালনাগাদ হলে। ইমেইল বা এসএমএস চালু বা বন্ধ করতে পারেন।', 'Before deadlines, when a new programme appears, and when one is updated. You can turn email and SMS on or off.'],
+    prefsLink: ['নোটিফিকেশন সেটিংস', 'Notification settings'],
     markAllRead: ['সব পড়া হয়েছে বলে চিহ্নিত করুন', 'Mark all as read'],
     emptyTitle: ['কোনো নোটিফিকেশন নেই', 'No notifications'],
     emptyBody: [
