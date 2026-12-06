@@ -188,7 +188,7 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
 
       {/* ------------------------------------------------------- agenda */}
       {view === 'agenda' ? (
-        <div className="flex flex-col gap-5">
+        <div className="flex max-w-4xl flex-col gap-8">
           {grouped.length === 0 ? (
             <Card padding="default">
               <p className="type-body-lg text-text-secondary">{t('emptyTitle')}</p>
@@ -196,13 +196,32 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
           ) : (
             grouped.map(([dayKey, dayEvents]) => {
               const date = new Date(dayKey);
+              const intl = locale === 'bn' ? 'bn-BD' : 'en-GB';
+              const month = new Intl.DateTimeFormat(intl, { month: 'short' }).format(date);
+              const weekday = new Intl.DateTimeFormat(intl, { weekday: 'short' }).format(date);
+              const relative = formatRelativeDay(date, locale, { numerals });
+              const soon = daysBetween(today, date) <= 7;
               return (
-                <section key={dayKey} className="flex flex-col gap-2">
-                  <h2 className="type-label-lg sticky top-appbar z-raised bg-canvas py-1 text-text-secondary">
-                    {formatRelativeDay(date, locale, { numerals })} ·{' '}
-                    {formatDate(date, locale, { numerals, withWeekday: true })}
-                  </h2>
-                  <ul className="flex flex-col gap-2">
+                <section
+                  key={dayKey}
+                  aria-label={`${relative} · ${formatDate(date, locale, { numerals, withWeekday: true })}`}
+                  className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-4 md:grid-cols-[6.5rem_minmax(0,1fr)] md:gap-6"
+                >
+                  <div className="self-start text-center">
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        'rounded-xl px-2 py-3 tabular',
+                        soon ? 'bg-ramp-error-100 text-ramp-error-700' : 'bg-surface-brand-subtle text-text-brand',
+                      )}
+                    >
+                      <p className="type-display-sm leading-none">{localiseDigits(String(date.getDate()), numerals)}</p>
+                      <p className="type-label-md mt-1">{month}</p>
+                      <p className="type-caption mt-0.5 opacity-80">{weekday}</p>
+                    </div>
+                    {soon ? <p className="type-label-md mt-2 text-text-secondary">{relative}</p> : null}
+                  </div>
+                  <ul className="flex flex-col gap-3">
                     {dayEvents.map((event) => (
                       <li key={event.id}>
                         <EventRow event={event} typeLabel={typeLabels[event.type] ?? event.type} />
@@ -233,7 +252,8 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
 
       {/* -------------------------------------------------------- month */}
       {view === 'month' ? (
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,13fr)_minmax(0,7fr)] xl:gap-10">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <IconButton
               label={locale === 'bn' ? 'আগের মাস' : 'Previous month'}
@@ -250,7 +270,7 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
             />
           </div>
 
-          <Card padding="compact">
+          <Card padding="compact" className="!rounded-xl">
             <div className="grid grid-cols-7 gap-1">
               {weekdayShortNames(locale).map((day) => (
                 <div key={day} className="type-caption pb-1 text-center text-text-secondary">
@@ -274,7 +294,7 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
                   <div
                     key={day}
                     className={cn(
-                      'flex min-h-12 flex-col items-center justify-start gap-0.5 rounded-md py-1',
+                      'flex min-h-12 flex-col items-center justify-start gap-0.5 rounded-md py-1 xl:min-h-20',
                       isToday && 'bg-surface-brand-subtle ring-1 ring-stroke-brand',
                     )}
                   >
@@ -305,9 +325,13 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
             </div>
           </Card>
 
-          {/* The month grid is a summary; the list underneath is what is
-              actually actionable. */}
-          <ul className="flex flex-col gap-2">
+        </div>
+
+        {/* The month grid is a summary; the list beside it is what is
+            actually actionable. */}
+        <div className="min-w-0">
+          <h3 className="type-heading-sm mb-3 text-text-primary">{formatMonthYear(cursor, locale, numerals)}</h3>
+          <ul className="flex flex-col gap-3">
             {[...monthEvents.entries()]
               .sort((a, b) => a[0] - b[0])
               .flatMap(([, dayEvents]) => dayEvents)
@@ -317,6 +341,7 @@ export function TimelineView({ events }: { readonly events: readonly TimelineEnt
                 </li>
               ))}
           </ul>
+        </div>
         </div>
       ) : null}
 

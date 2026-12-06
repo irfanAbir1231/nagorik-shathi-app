@@ -153,7 +153,7 @@ export function OpportunityCard({
         </p>
       ) : null}
 
-      <dl className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-surface-sunken px-4 py-3">
+      <dl className={cn(compact ? '' : 'mt-auto', 'flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-surface-sunken px-4 py-3')}>
         {item.benefitAmount !== null ? (
           <div>
             <dt className="type-caption text-text-secondary">{tc('amount')}</dt>
