@@ -135,7 +135,11 @@ const NAVIGATION: readonly VoiceCommand[] = [
     labelKey: 'navSaved',
     phrases: [
       'সংরক্ষিত', 'সেভ করা', 'আমার তালিকা', 'সংরক্ষণ করা কর্মসূচি', 'বুকমার্ক',
+      // What speech-to-text actually returns for "show my saved programmes".
+      'সংরক্ষিত কর্মসূচি', 'আমার সংরক্ষিত কর্মসূচি', 'সেভ করা কর্মসূচি', 'আমার সেভ করা কর্মসূচি',
       'saved', 'my list', 'bookmarks', 'saved programmes', 'my saved',
+      // US spelling, which is how the transcriber writes it.
+      'saved programs', 'my saved programs', 'my saved programmes',
       'shongrokkhito', 'save kora',
     ],
   },
@@ -160,8 +164,10 @@ const NAVIGATION: readonly VoiceCommand[] = [
     labelKey: 'navNearby',
     phrases: [
       'কাছের অফিস', 'কাছাকাছি', 'নিকটস্থ সেবা', 'অফিস কোথায়', 'কোথায় যাব',
+      // Bangla speakers say "office" in English; the transcriber writes it in Latin.
+      'কাছের office', 'কাছের অফিসগুলো', 'আশেপাশের office',
       'nearby', 'near me', 'offices', 'nearest office', 'where do i go',
-      'kacher office', 'nearby office',
+      'kacher office', 'nearby office', 'nearby offices', 'offices near me',
     ],
   },
   {
