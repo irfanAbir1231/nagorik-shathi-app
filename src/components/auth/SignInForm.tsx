@@ -167,14 +167,16 @@ export function SignInForm({
         />
 
         {!isEmail ? (
-          <DictateDigits
-            digits={11}
-            label={tv('speakPhone')}
-            onDigits={(value) => {
-              setIdentifier(value);
-              setFieldErrors({});
-            }}
-          />
+          <div className="-mt-3">
+            <DictateDigits
+              digits={11}
+              label={tv('speakPhone')}
+              onDigits={(value) => {
+                setIdentifier(value);
+                setFieldErrors({});
+              }}
+            />
+          </div>
         ) : null}
 
         <SecretField
@@ -192,7 +194,7 @@ export function SignInForm({
           {...(fieldErrors.secret ? { error: fieldErrors.secret } : {})}
         />
 
-        <div className="-mt-2 flex justify-end">
+        <div className="-mt-4 flex justify-end">
           {isEmail ? (
             <button
               type="button"
