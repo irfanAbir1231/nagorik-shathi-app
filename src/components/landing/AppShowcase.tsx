@@ -1,16 +1,14 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Bookmark, Droplet, Languages, ListChecks, Mic, Signal, UserCheck } from 'lucide-react';
+import { Bookmark, Languages, ListChecks, Mic, UserCheck } from 'lucide-react';
 import { AppSlider, type AppSlide } from './AppSlider';
 import { APP_GRADIENTS } from './content';
 import { Phone, PhoneShot } from './Phone';
 
 /**
- * Full-screen slider of the apps: Nagorik Shathi, Blood Donation, Sanket.
- *
- * Nagorik Shathi uses its real screenshots. The other two show a placeholder
- * screen: drop their screenshots into /public/app and swap `Placeholder` for
- * `PhoneShot` below. Store links are not known yet, so those two show
- * "Coming soon".
+ * Full-screen slider of the apps: Nagorik Shathi, Rokto AI (blood donation) and
+ * Sanket. Nagorik Shathi and Rokto AI use real screenshots; Sanket shows its
+ * mascot, as it has no screenshot yet. Store links are not known, so the
+ * availability pill says "Coming soon".
  */
 
 const FEATURES = [
@@ -21,20 +19,15 @@ const FEATURES = [
   { key: 'appFeatureAccount', icon: UserCheck },
 ] as const;
 
-function Placeholder({ icon: Icon, label }: { readonly icon: typeof Droplet; readonly label: string }) {
-  return (
-    <div className="flex aspect-[640/1351] w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-white/90 to-white/60 px-4 text-center text-ramp-neutral-700">
-      <Icon size={44} className="icon" aria-hidden="true" />
-      <span className="type-label-md">{label}</span>
-    </div>
-  );
-}
+/** The six guided play activities in a Sanket session (product names, shown as written in the app). */
+const SANKET_ACTIVITIES = ['Social Story', 'Name Response', 'Follow My Look', 'Bubble Trail', 'Copy Me', 'Switch It'] as const;
 
 export async function AppShowcase() {
   const t = await getTranslations('landing');
   const bn = (await getLocale()) === 'bn';
 
-  const soon = (
+  // A function, not one shared element: each slide gets its own copy.
+  const soon = () => (
     <span className="inline-flex min-h-12 items-center rounded-pill border-1.5 border-white/70 px-6 type-label-lg text-white">
       {t('appComingSoon')}
     </span>
@@ -85,15 +78,15 @@ export async function AppShowcase() {
     {
       id: 'blood',
       name: t('appBloodName'),
-      eyebrow: t('appComingSoon'),
+      eyebrow: t('appBloodEyebrow'),
       tagline: t('appBloodTag'),
       body: t('appBloodBody'),
       gradient: APP_GRADIENTS.blood,
-      action: soon,
+      action: soon(),
       stage: (
         <div className="phone-stage">
           <Phone className="phone-solo">
-            <Placeholder icon={Droplet} label={t('appScreenshotSoon')} />
+            <PhoneShot src="/app/rokto-home.webp" alt={t('appShotRokto')} width={640} height={1618} />
           </Phone>
         </div>
       ),
@@ -101,16 +94,29 @@ export async function AppShowcase() {
     {
       id: 'sanket',
       name: t('appSanketName'),
-      eyebrow: t('appComingSoon'),
+      eyebrow: t('appSanketEyebrow'),
       tagline: t('appSanketTag'),
       body: t('appSanketBody'),
       gradient: APP_GRADIENTS.sanket,
-      action: soon,
+      chips: SANKET_ACTIVITIES,
+      facts: t('appSanketFacts'),
+      note: t('appSanketNote'),
+      action: soon(),
       stage: (
-        <div className="phone-stage">
-          <Phone className="phone-solo">
-            <Placeholder icon={Signal} label={t('appScreenshotSoon')} />
-          </Phone>
+        <div className="relative mx-auto flex min-h-[22rem] w-full max-w-md items-center justify-center sm:min-h-[30rem]">
+          {/* A soft glow behind the mascot. */}
+          <span key="glow" aria-hidden="true" className="absolute h-[85%] w-[85%] rounded-full bg-white/15 blur-2xl" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key="mascot"
+            src="/app/sanket-mascot.webp"
+            alt={t('appSanketMascot')}
+            width={900}
+            height={874}
+            loading="lazy"
+            decoding="async"
+            className="relative h-auto w-full max-w-[26rem] drop-shadow-[0_24px_30px_rgb(0_0_0/0.35)]"
+          />
         </div>
       ),
     },

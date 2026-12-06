@@ -12,9 +12,19 @@ export function Phone({ className, children }: { readonly className: string; rea
   );
 }
 
-export function PhoneShot({ src, alt }: { readonly src: string; readonly alt: string }) {
+export function PhoneShot({
+  src,
+  alt,
+  width = 640,
+  height = 1351,
+}: {
+  readonly src: string;
+  readonly alt: string;
+  readonly width?: number;
+  readonly height?: number;
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} width={640} height={1351} loading="lazy" decoding="async" />
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
   );
 }

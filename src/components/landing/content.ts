@@ -29,7 +29,7 @@ export type AppSlideId = 'nagorik' | 'blood' | 'sanket';
 export const APP_GRADIENTS: Record<AppSlideId, string> = {
   nagorik: 'linear-gradient(115deg, rgb(33 74 117) 0%, rgb(51 104 160) 72%, rgb(76 134 182) 100%)',
   blood: 'linear-gradient(115deg, rgb(110 20 38) 0%, rgb(166 38 62) 70%, rgb(204 76 96) 100%)',
-  sanket: 'linear-gradient(115deg, rgb(38 34 92) 0%, rgb(72 62 150) 70%, rgb(112 98 190) 100%)',
+  sanket: 'linear-gradient(115deg, rgb(20 66 52) 0%, rgb(36 106 80) 70%, rgb(70 152 110) 100%)',
 };
 
 /** What the scrolling band names: the kinds of support Nagorik Shathi helps people find. */

@@ -12,6 +12,12 @@ export interface AppSlide {
   readonly body: string;
   readonly gradient: string;
   readonly extra?: ReactNode;
+  /** Short labels shown as pills under the description (plain data, rendered here). */
+  readonly chips?: readonly string[];
+  /** A line of small print under the pills. */
+  readonly facts?: string;
+  /** A boxed notice, for statements that must not be missed (for example a disclaimer). */
+  readonly note?: string;
   /** The phone(s), already built on the server. */
   readonly stage: ReactNode;
   /** Store badge or "coming soon" pill. */
@@ -95,6 +101,19 @@ export function AppSlider({ slides, labels }: { readonly slides: readonly AppSli
                 {slide.tagline ? <p className="type-heading-sm mt-3 text-white/90">{slide.tagline}</p> : null}
                 <p className="type-body-lg mt-3 max-w-text text-white/80">{slide.body}</p>
                 {slide.extra}
+                {slide.chips && slide.chips.length > 0 ? (
+                  <ul className="mt-5 flex max-w-text flex-wrap gap-2">
+                    {slide.chips.map((chip) => (
+                      <li key={chip} className="rounded-pill bg-white/15 px-3 py-1 type-label-md">
+                        {chip}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {slide.facts ? <p className="mt-3 max-w-text type-body-md text-white/80">{slide.facts}</p> : null}
+                {slide.note ? (
+                  <p className="mt-3 max-w-text rounded-lg border border-white/25 bg-black/15 px-4 py-3 type-body-md">{slide.note}</p>
+                ) : null}
                 <div className="mt-6">{slide.action}</div>
               </div>
               {slide.stage}
