@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { CheckCircle2, XCircle, AlertTriangle, HelpCircle, Clock, ShieldCheck, ShieldAlert, FlaskConical } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertTriangle, HelpCircle, Clock, ShieldCheck, ShieldAlert, ShieldQuestion } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { EligibilityOutcome, VerificationStatus } from '@/lib/domain/enums';
 
@@ -141,7 +141,7 @@ const VERIFICATION_CONFIG: Record<
   verified: { tone: 'success', Icon: ShieldCheck },
   pending_review: { tone: 'warning', Icon: Clock },
   // A distinct flask icon: this is authored sample data, not a government fact.
-  unverified_sample: { tone: 'warning', Icon: FlaskConical },
+  unverified_sample: { tone: 'warning', Icon: ShieldQuestion },
   outdated: { tone: 'warning', Icon: AlertTriangle },
   disputed: { tone: 'error', Icon: ShieldAlert },
 };
