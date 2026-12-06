@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listOpportunities, countByCategory } from '@/modules/opportunities/opportunity.service';
 import { toEligibilityProfile } from '@/modules/eligibility/profile-mapper';
 import { retrieve, opportunityIdsFrom } from '@/modules/knowledge/retrieval';

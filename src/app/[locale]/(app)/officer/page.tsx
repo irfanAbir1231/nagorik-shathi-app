@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listEscalationsForOfficer, listUnassignedEscalations } from '@/modules/budget/escalation.service';
 import { EscalationQueue } from '@/components/officer/EscalationQueue';
 import { PageHeader } from '@/components/layout/PageHeader';

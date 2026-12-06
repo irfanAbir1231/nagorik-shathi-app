@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { CalendarDays } from 'lucide-react';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listTimeline, syncTimelineDeadlines, generateDeadlineReminders } from '@/modules/citizen/citizen.service';
 import { EmptyState } from '@/components/primitives/States';
 import { TimelineView } from '@/components/timeline/TimelineView';

@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listSessions } from '@/modules/auth/auth.service';
 import { SettingsPanel } from '@/components/settings/SettingsPanel';
 import { env } from '@/lib/config/env';

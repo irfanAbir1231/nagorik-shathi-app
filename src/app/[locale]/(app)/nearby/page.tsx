@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { findNearby } from '@/modules/places/places.service';
 import { placeLabel } from '@/lib/domain/place-labels';
 import { NearbyBrowser } from '@/components/nearby/NearbyBrowser';

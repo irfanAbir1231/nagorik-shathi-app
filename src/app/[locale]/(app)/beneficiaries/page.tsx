@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { HandCoins } from 'lucide-react';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listBeneficiariesForUnion } from '@/modules/entitlements/entitlement.service';
 import { isUnionOfficialOf } from '@/modules/civic/roles';
 import { EmptyState } from '@/components/primitives/States';

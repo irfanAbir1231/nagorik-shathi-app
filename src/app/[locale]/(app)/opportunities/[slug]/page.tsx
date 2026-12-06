@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { documents } from '@/lib/db/schema';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { getOpportunityBySlug, getRelated, recordView } from '@/modules/opportunities/opportunity.service';
 import { toEligibilityProfile } from '@/modules/eligibility/profile-mapper';
 import { retrieve } from '@/modules/knowledge/retrieval';

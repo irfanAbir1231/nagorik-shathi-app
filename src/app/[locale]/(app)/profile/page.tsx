@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { toEligibilityProfile, profileCompleteness } from '@/modules/eligibility/profile-mapper';
 import { ProfileForm } from '@/components/profile/ProfileForm';
 import { SectionIndex } from '@/components/layout/SectionIndex';

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { Bookmark } from 'lucide-react';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listSaved, savedCounts, listActionPlans } from '@/modules/citizen/citizen.service';
 import { Link } from '@/i18n/navigation';
 import { Section } from '@/components/primitives/Card';

@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getFullSession } from '@/lib/http/session';
+import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { checkMyEntitlementStatus } from '@/modules/entitlements/entitlement.service';
 import { Link } from '@/i18n/navigation';
 import { Banner } from '@/components/primitives/Banner';
