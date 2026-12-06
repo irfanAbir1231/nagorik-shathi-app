@@ -33,6 +33,9 @@ export interface AppSliderLabels {
   readonly goTo: readonly string[];
 }
 
+/** How long each app stays on screen before the next slides in. */
+const AUTOPLAY_MS = 1500;
+
 /**
  * Full-screen app showcase: one app per screen, side by side on a scroll-snap
  * track. Native swipe and trackpad scrolling work with no JS; the buttons, dots
@@ -40,9 +43,37 @@ export interface AppSliderLabels {
  */
 export function AppSlider({ slides, labels }: { readonly slides: readonly AppSlide[]; readonly labels: AppSliderLabels }) {
   const track = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
   const [hover, setHover] = useState(false);
-  const { index, setIndex, paused, togglePaused } = useCarousel({ count: slides.length, intervalMs: 4000, hold: hover });
+  // Autoplay runs only while the section is on screen, so a visitor who scrolls
+  // down to it meets the first app, not one that has already moved on.
+  const [inView, setInView] = useState(false);
+  const { index, setIndex, paused, togglePaused } = useCarousel({
+    count: slides.length,
+    intervalMs: AUTOPLAY_MS,
+    hold: hover || !inView,
+  });
   const lastScrolled = useRef(0);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        setInView(visible);
+        // Out of sight: go back to the first app, ready for the next visit.
+        if (!visible) setIndex(0);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [setIndex]);
 
   // Index → scroll position (autoplay, buttons, dots).
   useEffect(() => {
@@ -69,6 +100,7 @@ export function AppSlider({ slides, labels }: { readonly slides: readonly AppSli
 
   return (
     <section
+      ref={root}
       aria-roledescription="carousel"
       aria-label={labels.region}
       className="relative"
