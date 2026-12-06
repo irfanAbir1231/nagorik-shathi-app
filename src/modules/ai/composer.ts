@@ -37,7 +37,7 @@ const T = {
     expired: 'সময় শেষ',
     rolling: 'সারা বছর খোলা',
     sampleWarning:
-      'মনে রাখবেন: এই তথ্য এখনো যাচাই করা হয়নি — নমুনা তথ্য। আবেদনের আগে সংশ্লিষ্ট অফিসে নিশ্চিত করে নিন।',
+      'মনে রাখবেন: এই তথ্য এখনো যাচাই করা হয়নি। আবেদনের আগে সংশ্লিষ্ট অফিসে নিশ্চিত করে নিন।',
     pendingWarning:
       'মনে রাখবেন: এই কর্মসূচির পরিমাণ সরকারি বাজেট সূত্র থেকে নেওয়া, কিন্তু কোনো পর্যালোচক এখনো সরকারি পরিপত্রের সঙ্গে মিলিয়ে দেখেননি। আবেদনের আগে অফিসে নিশ্চিত করুন।',
     staleWarning:
@@ -78,7 +78,7 @@ const T = {
     expired: 'Closed',
     rolling: 'Open all year',
     sampleWarning:
-      'Please note: this information has not been verified yet — it is sample data. Confirm at the relevant office before applying.',
+      'Please note: this information has not been verified yet. Confirm at the relevant office before applying.',
     pendingWarning:
       'Please note: the amount for this programme comes from public budget sources, but no reviewer has yet checked it against the official circular. Confirm at the office before applying.',
     staleWarning:

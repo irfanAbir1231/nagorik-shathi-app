@@ -186,8 +186,8 @@ export function scoreConfidence(input: ConfidenceInput): ConfidenceBreakdown {
 
   if (ceilingApplied && input.verificationStatus === 'unverified_sample') {
     reasons.unshift({
-      en: 'Confidence is capped because this is unverified sample data, not a confirmed official rule.',
-      bn: 'এটি যাচাই না করা নমুনা তথ্য, নিশ্চিত সরকারি নিয়ম নয় — তাই আস্থার মাত্রা সীমিত রাখা হয়েছে।',
+      en: 'Confidence is capped because this information has not yet been verified against an official source.',
+      bn: 'এই তথ্য এখনও কোনো সরকারি উৎসের সঙ্গে যাচাই করা হয়নি — তাই আস্থার মাত্রা সীমিত রাখা হয়েছে।',
     });
   }
 

@@ -70,7 +70,7 @@ describe('the verification ceiling cannot be lifted by any other factor', () => 
     // Buried at the end, the explanation is read after the number has already
     // been believed.
     const result = scoreConfidence(bestCase({ verificationStatus: 'unverified_sample' }));
-    expect(result.reasons[0]?.en).toContain('unverified sample data');
+    expect(result.reasons[0]?.en).toContain('has not yet been verified');
     expect(result.reasons[0]?.bn.length).toBeGreaterThan(0);
   });
 

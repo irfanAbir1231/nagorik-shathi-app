@@ -144,7 +144,7 @@ describe('render gates', () => {
     await renderTurn({ ...base, plan: withConditions, provider: model, decisionModel: verifier('may_qualify') });
     expect(model.prompts[0]!.system).toContain('+ Your marital status qualifies for this allowance. [from what they just said]');
     expect(model.prompts[0]!.system).toContain('? What is your monthly household income? [not known]');
-    expect(model.prompts[0]!.system).toContain('(UNVERIFIED SAMPLE DATA)');
+    expect(model.prompts[0]!.system).toContain('(NOT YET VERIFIED)');
   });
 
   /* --------------------------------------------- audit 2026-09-30 regressions */
