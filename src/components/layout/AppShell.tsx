@@ -152,7 +152,7 @@ export function AppShell({
           <BrandMark />
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3">
+        <nav className="flex-1 overflow-y-auto p-3 [scrollbar-width:thin]">
           <ul className="flex flex-col gap-1">
             {PRIMARY_NAV.map((item) => (
               <SidebarLink key={item.href} item={item} active={isActive(item.href)} label={t(item.labelKey)} />
@@ -213,28 +213,28 @@ export function AppShell({
           {/* Voice sits with navigation, not hidden in settings: it IS a way to
               navigate, and burying it makes it undiscoverable for the people who
               need it most. */}
-          <VoiceButton className="mb-2 w-full" />
+          <VoiceButton className="w-full" />
           <button
             type="button"
             onClick={voice.showHelp}
-            className="mb-1 flex min-h-12 w-full items-center gap-3 rounded-md px-3 type-label-lg text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-pill px-4 type-label-md text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
           >
-            <HelpCircle size={24} className="icon shrink-0" aria-hidden="true" />
+            <HelpCircle size={22} className="icon shrink-0" aria-hidden="true" />
             {tv('helpTitle')}
           </button>
-          <div className="flex items-center gap-3 px-2 py-2">
+          <LocaleSwitcher className="mt-1" />
+          <div className="mt-3 flex items-center gap-3 rounded-pill bg-surface-sunken py-1.5 ps-1.5 pe-1">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-surface-brand-subtle type-label-md text-text-brand"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-surface-brand type-label-md text-text-on-brand"
             >
               {userName.trim().charAt(0)}
             </span>
-            <span className="type-body-md min-w-0 flex-1 truncate text-text-primary">{userName}</span>
+            <span className="type-label-md min-w-0 flex-1 truncate text-text-primary">{userName}</span>
+            <form action="/api/v1/auth/session" method="post">
+              <SignOutButton compact />
+            </form>
           </div>
-          <LocaleSwitcher className="mt-2" />
-          <form action="/api/v1/auth/session" method="post" className="mt-1">
-            <SignOutButton />
-          </form>
         </div>
       </aside>
 
@@ -286,7 +286,7 @@ export function AppShell({
        */}
       <div
         className={cn(
-          'fixed inset-x-0 z-appbar flex justify-center px-4 lg:hidden',
+          'fixed inset-x-0 z-appbar flex justify-end px-4 lg:hidden',
           hideBottomNav ? 'bottom-4 pb-safe' : 'bottom-bottomnav mb-3 pb-safe',
         )}
       >
@@ -312,26 +312,26 @@ export function AppShell({
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative flex h-full flex-col items-center justify-center gap-1 px-1',
+                      'relative flex h-full flex-col items-center justify-center gap-0.5 px-1',
                       'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]',
-                      active ? 'text-text-brand' : 'text-text-secondary',
+                      active ? 'font-semibold text-text-primary' : 'text-text-secondary',
                     )}
                   >
-                    {/* Cue 3: the indicator bar. */}
-                    {active ? (
-                      <span
+                    {/* Cue 3: the icon sits in a sun-yellow pill when active. */}
+                    <span
+                      className={cn(
+                        'flex h-8 w-14 items-center justify-center rounded-pill transition-colors duration-fast',
+                        active ? 'bg-accent-sun text-ramp-neutral-900' : '',
+                      )}
+                    >
+                      <Icon
+                        size={24}
+                        className="icon"
                         aria-hidden="true"
-                        className="absolute inset-x-4 top-0 rounded-pill bg-ramp-green-600"
-                        style={{ height: 3 }}
+                        // Cue 1: the icon fills when active.
+                        {...(active ? { fill: 'currentColor', strokeWidth: 1.5 } : {})}
                       />
-                    ) : null}
-                    <Icon
-                      size={24}
-                      className="icon"
-                      aria-hidden="true"
-                      // Cue 1: the icon fills when active.
-                      {...(active ? { fill: 'currentColor', strokeWidth: 1.5 } : {})}
-                    />
+                    </span>
                     {/* Cue 2: a visible label, always. Never icon-only. */}
                     <span className="type-label-md text-center leading-tight">{t(item.labelKey)}</span>
                   </Link>
@@ -373,11 +373,11 @@ function SidebarLink({
         href={item.href}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'flex min-h-12 items-center gap-3 rounded-md px-3 type-label-lg',
+          'flex min-h-12 items-center gap-3 rounded-pill px-4 type-label-lg',
           'transition-colors duration-fast ease-standard',
           'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
           active
-            ? 'bg-accent-mist/60 text-text-brand shadow-elev-1'
+            ? 'bg-surface-brand text-text-on-brand shadow-elev-2'
             : 'text-text-primary hover:bg-surface-sunken active:bg-ramp-neutral-100',
         )}
       >
@@ -436,7 +436,7 @@ function useSignOut() {
   return { signOut, pending, failed };
 }
 
-function SignOutButton() {
+function SignOutButton({ compact = false }: { readonly compact?: boolean }) {
   const t = useTranslations('common');
   const { signOut, pending, failed } = useSignOut();
 
@@ -446,10 +446,16 @@ function SignOutButton() {
         type="button"
         onClick={() => void signOut()}
         disabled={pending}
-        className="flex min-h-12 w-full items-center gap-3 rounded-md px-3 type-label-lg text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 disabled:opacity-60"
+        aria-label={compact ? t('signOut') : undefined}
+        title={compact ? t('signOut') : undefined}
+        className={
+          compact
+            ? 'flex h-12 w-12 items-center justify-center rounded-pill text-text-secondary hover:bg-surface focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 disabled:opacity-60'
+            : 'flex min-h-12 w-full items-center gap-3 rounded-md px-3 type-label-lg text-text-secondary hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 disabled:opacity-60'
+        }
       >
-        <LogOut size={24} className="icon shrink-0" aria-hidden="true" />
-        {t('signOut')}
+        <LogOut size={compact ? 22 : 24} className="icon shrink-0" aria-hidden="true" />
+        {compact ? null : t('signOut')}
       </button>
       {failed ? (
         <p role="alert" className="px-3 pt-1 type-caption text-text-error">
