@@ -3,6 +3,7 @@ import { redirect, notFound } from 'next/navigation';
 import { getFullSession } from '@/lib/http/session';
 import { getAllocation } from '@/modules/budget/budget.service';
 import { BudgetDetail } from '@/components/budget/BudgetDetail';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function AllocationDetailPage({
   params,
@@ -23,9 +24,7 @@ export default async function AllocationDetailPage({
 
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-      </header>
+      <PageHeader title={t('title')} />
       <BudgetDetail
         allocation={{
           id: result.allocation.id,

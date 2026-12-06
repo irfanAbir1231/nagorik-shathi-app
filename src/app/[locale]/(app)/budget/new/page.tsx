@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getFullSession } from '@/lib/http/session';
 import { isUnionOfficialOf } from '@/modules/civic/roles';
 import { BudgetForm } from '@/components/budget/BudgetForm';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function NewAllocationPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -18,9 +19,7 @@ export default async function NewAllocationPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('postAllocation')}</h1>
-      </header>
+      <PageHeader title={t('postAllocation')} />
       <BudgetForm />
     </div>
   );

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getFullSession } from '@/lib/http/session';
 import { listEscalationsForOfficer, listUnassignedEscalations } from '@/modules/budget/escalation.service';
 import { EscalationQueue } from '@/components/officer/EscalationQueue';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function OfficerPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -20,10 +21,7 @@ export default async function OfficerPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-      </header>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       <EscalationQueue
         mine={mine.map(({ escalation, allocation }) => ({

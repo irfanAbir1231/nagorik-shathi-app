@@ -4,6 +4,7 @@ import { getFullSession } from '@/lib/http/session';
 import { getBeneficiaryDetail } from '@/modules/entitlements/entitlement.service';
 import { isUnionOfficialOf } from '@/modules/civic/roles';
 import { BeneficiaryDetail } from '@/components/beneficiaries/BeneficiaryDetail';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function BeneficiaryDetailPage({
   params,
@@ -24,9 +25,7 @@ export default async function BeneficiaryDetailPage({
 
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-      </header>
+      <PageHeader title={t('title')} />
       <BeneficiaryDetail
         beneficiary={{
           programCode: detail.beneficiary!.programCode,

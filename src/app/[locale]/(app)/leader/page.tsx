@@ -6,6 +6,7 @@ import { getLeaderPortalData, type OversightScope } from '@/modules/oversight/ov
 import { Card, Section } from '@/components/primitives/Card';
 import { EmptyState } from '@/components/primitives/States';
 import { Money, Num } from '@/components/primitives/Money';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 /**
  * SJ-25/28/29 — the Leader Portal. Scope comes only from the viewer's own
@@ -35,9 +36,7 @@ export default async function LeaderPage({ params }: { params: Promise<{ locale:
   if (!scope) {
     return (
       <div className="flex flex-col gap-6">
-        <header>
-          <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        </header>
+        <PageHeader title={t('title')} />
         <EmptyState title={t('notLeader')} icon={<Landmark size={64} className="icon" strokeWidth={1.5} />} />
       </div>
     );
@@ -49,13 +48,10 @@ export default async function LeaderPage({ params }: { params: Promise<{ locale:
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary">{t('subtitle')}</p>
-        <p className="type-caption mt-1 text-text-tertiary">
-          {scopeLabel} · {data.unions.map((u) => (bn ? u.nameBn : u.name)).join(', ')}
-        </p>
-      </header>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <p className="type-caption -mt-3 text-text-secondary">
+        {scopeLabel} · {data.unions.map((u) => (bn ? u.nameBn : u.name)).join(', ')}
+      </p>
 
       <Section title={t('allocationsTotal')}>
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
