@@ -1,14 +1,13 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Bookmark, Languages, ListChecks, Mic, UserCheck } from 'lucide-react';
-import { AppSlider, type AppSlide } from './AppSlider';
+import { AppScroller, type AppSlide } from './AppScroller';
 import { APP_GRADIENTS } from './content';
-import { Phone, PhoneShot } from './Phone';
+import { Phone, PhoneLand, PhoneShot } from './Phone';
 
 /**
- * Full-screen slider of the apps: Nagorik Shathi, Rokto AI (blood donation) and
- * Sanket. Nagorik Shathi and Rokto AI use real screenshots; Sanket shows its
- * mascot, as it has no screenshot yet. Store links are not known, so the
- * availability pill says "Coming soon".
+ * The apps, one per screenful of scrolling: Nagorik Shathi, Rokto AI (blood
+ * donation) and Sanket, each shown on real screenshots. Store links are not
+ * known, so the availability pill says "Coming soon".
  */
 
 const FEATURES = [
@@ -84,9 +83,15 @@ export async function AppShowcase() {
       gradient: APP_GRADIENTS.blood,
       action: soon(),
       stage: (
-        <div className="phone-stage">
-          <Phone className="phone-solo">
-            <PhoneShot src="/app/rokto-home.webp" alt={t('appShotRokto')} width={640} height={1618} />
+        <div className="phone-stage phone-trio">
+          <Phone className="phone-left">
+            <PhoneShot src="/app/rokto-donor.webp" alt={t('appShotRoktoDonor')} width={485} height={1017} />
+          </Phone>
+          <Phone className="phone-right">
+            <PhoneShot src="/app/rokto-requester.webp" alt={t('appShotRoktoRequester')} width={738} height={1548} />
+          </Phone>
+          <Phone className="phone-center">
+            <PhoneShot src="/app/rokto-voice.webp" alt={t('appShotRoktoVoice')} width={738} height={1548} />
           </Phone>
         </div>
       ),
@@ -103,19 +108,25 @@ export async function AppShowcase() {
       note: t('appSanketNote'),
       action: soon(),
       stage: (
-        <div className="relative mx-auto flex min-h-[22rem] w-full max-w-md items-center justify-center sm:min-h-[30rem]">
-          {/* A soft glow behind the mascot. */}
-          <span key="glow" aria-hidden="true" className="absolute h-[85%] w-[85%] rounded-full bg-white/15 blur-2xl" />
+        <div className="phone-stage">
+          <Phone className="phone-back">
+            <PhoneShot src="/app/sanket-details.webp" alt={t('appShotSanketDetails')} width={738} height={1548} />
+          </Phone>
+          <Phone className="phone-front">
+            <PhoneShot src="/app/sanket-home.webp" alt={t('appShotSanketHome')} width={738} height={1548} />
+          </Phone>
+          <PhoneLand>
+            <PhoneShot src="/app/sanket-activity.webp" alt={t('appShotSanketActivity')} width={1200} height={579} />
+          </PhoneLand>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            key="mascot"
             src="/app/sanket-mascot.webp"
             alt={t('appSanketMascot')}
             width={900}
             height={874}
             loading="lazy"
             decoding="async"
-            className="relative h-auto w-full max-w-[26rem] drop-shadow-[0_24px_30px_rgb(0_0_0/0.35)]"
+            className="pointer-events-none absolute -top-2 end-0 z-[5] h-auto w-24 drop-shadow-[0_10px_14px_rgb(0_0_0/0.35)] xl:w-36"
           />
         </div>
       ),
@@ -123,15 +134,12 @@ export async function AppShowcase() {
   ];
 
   return (
-    <AppSlider
+    <AppScroller
       slides={slides}
       labels={{
         region: t('appsTitle'),
-        prev: t('appsPrev'),
-        next: t('appsNext'),
-        pause: t('appsPause'),
-        play: t('appsPlay'),
         goTo: slides.map((s) => t('appsGoTo', { name: s.name })),
+        scrollHint: t('appsScrollHint'),
       }}
     />
   );
