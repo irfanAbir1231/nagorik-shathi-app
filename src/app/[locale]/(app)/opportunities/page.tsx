@@ -79,9 +79,11 @@ export default async function OpportunitiesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="type-heading-lg text-text-primary">{t('title')}</h1>
-        <p className="type-body-lg mt-2 text-text-secondary measure">{t('subtitle')}</p>
+      <header className="bg-hero relative overflow-hidden rounded-xl px-5 py-6 shadow-elev-3 md:px-8 md:py-8">
+        <div aria-hidden="true" className="absolute -end-12 -top-16 h-52 w-52 rounded-full bg-white/10" />
+        <div aria-hidden="true" className="absolute -bottom-20 end-32 h-44 w-44 rounded-full bg-accent-sun/15" />
+        <h1 className="type-display-sm relative text-white">{t('title')}</h1>
+        <p className="type-body-lg relative mt-2 max-w-text text-white/90">{t('subtitle')}</p>
       </header>
 
       <OpportunityBrowser
