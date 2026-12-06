@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { HeroSlider } from '@/components/landing/HeroSlider';
-import { AppScroller } from '@/components/landing/AppScroller';
-import { act } from '@testing-library/react';
+import { AppSlider } from '@/components/landing/AppSlider';
 
 /**
  * Landing sliders: controls are named, state is exposed, and anything that
@@ -58,8 +57,8 @@ describe('HeroSlider', () => {
   });
 });
 
-describe('AppScroller', () => {
-  const slides = ['nagorik', 'rokto', 'sanket'].map((id) => ({
+describe('AppSlider', () => {
+  const slides = ['nagorik', 'blood', 'sanket'].map((id) => ({
     id,
     name: `App ${id}`,
     eyebrow: 'eyebrow',
@@ -69,67 +68,30 @@ describe('AppScroller', () => {
     stage: <div>stage {id}</div>,
     action: <span>action {id}</span>,
   }));
-  const labels = { region: 'Our apps', goTo: slides.map((s) => `Go to ${s.name}`), scrollHint: 'Scroll to see the next app' };
-
-  const matches = (value: boolean) => {
-    window.matchMedia = ((query: string) => ({
-      matches: value,
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
+  const labels = {
+    region: 'Our apps',
+    prev: 'Previous app',
+    next: 'Next app',
+    pause: 'Pause app slides',
+    play: 'Play app slides',
+    goTo: slides.map((s) => `Go to ${s.name}`),
   };
 
-  /** Pretend the section is 3000px tall, the window 1000px, and the page is scrolled `scrolled` px into it. */
-  const scrollTo = async (container: HTMLElement, scrolled: number) => {
-    const section = container.querySelector('section')!;
-    section.getBoundingClientRect = () => ({ top: -scrolled, height: 3000, bottom: 3000 - scrolled, left: 0, right: 0, width: 0, x: 0, y: -scrolled, toJSON: () => ({}) });
-    Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
-    // The component reads the position on the next animation frame.
-    await act(async () => {
-      window.dispatchEvent(new Event('scroll'));
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-    });
-  };
-
-  const hidden = (container: HTMLElement) => [...container.querySelectorAll('article')].map((a) => a.getAttribute('aria-hidden') === 'true');
-
-  it('when pinned, shows the app that matches the scroll position and hides the others', async () => {
-    matches(true);
-    window.scrollTo = (() => {}) as typeof window.scrollTo;
-    const { container } = render(<AppScroller slides={slides} labels={labels} />);
-    expect(hidden(container)).toEqual([false, true, true]);
-    await scrollTo(container, 1000); // half of the 2000px of travel: the middle app
-    expect(hidden(container)).toEqual([true, false, true]);
-    await scrollTo(container, 2000); // the end: the last app, and the page can scroll on
-    expect(hidden(container)).toEqual([true, true, false]);
-    await scrollTo(container, 0);
-    expect(hidden(container)).toEqual([false, true, true]);
-  });
-
-  it('hides the apps that are not showing from the keyboard too (inert)', () => {
-    matches(true);
-    const { container } = render(<AppScroller slides={slides} labels={labels} />);
+  it('renders every app, with only the current slide reachable', () => {
+    const { container } = render(<AppSlider slides={slides} labels={labels} />);
+    expect(screen.getByRole('region', { name: 'Our apps' }) ?? container).toBeTruthy();
     const articles = container.querySelectorAll('article');
-    expect(articles[0]).not.toHaveAttribute('inert');
-    expect(articles[1]).toHaveAttribute('inert');
+    expect(articles).toHaveLength(3);
+    expect(articles[0]).not.toHaveAttribute('aria-hidden', 'true');
+    expect(articles[1]).toHaveAttribute('aria-hidden', 'true');
+    expect(articles[2]).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('when there is no room (or less motion is asked for), stacks every app and hides nothing', () => {
-    matches(false);
-    const { container } = render(<AppScroller slides={slides} labels={labels} />);
-    expect(hidden(container)).toEqual([false, false, false]);
-    expect(screen.queryByRole('button', { name: 'Go to App rokto' })).not.toBeInTheDocument();
-  });
-
-  it('has a dot per app that scrolls to it', async () => {
-    matches(true);
-    const scroll = vi.fn();
-    window.scrollTo = scroll as unknown as typeof window.scrollTo;
-    const { container } = render(<AppScroller slides={slides} labels={labels} />);
-    await scrollTo(container, 0);
+  it('changes the current app with the buttons and dots', () => {
+    const { container } = render(<AppSlider slides={slides} labels={labels} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next app' }));
+    expect(container.querySelectorAll('article')[1]).not.toHaveAttribute('aria-hidden', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Go to App sanket' }));
-    expect(scroll).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Scroll to see the next app')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Go to App sanket' })).toHaveAttribute('aria-current', 'true');
   });
 });

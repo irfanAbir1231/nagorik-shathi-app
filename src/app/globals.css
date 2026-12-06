@@ -965,51 +965,6 @@
   margin-top: 0.125rem;
 }
 
-/* ==========================================================================
-   Apps showcase: the page scrolls and the next app takes over.
-
-   Where there is room (wide and tall enough, motion allowed) the section is
-   `height: n x 100svh` with a sticky 100svh stage, and the script shows one app
-   per screenful of scrolling. After the last app the stage un-pins and the page
-   scrolls on as usual. Elsewhere the apps are simply stacked.
-   KEEP the media query in step with `PINNED_QUERY` in AppScroller.tsx.
-   ========================================================================== */
-.apps-scroll {
-  position: relative;
-}
-.apps-slide {
-  display: flex;
-  align-items: center;
-  padding: 4.5rem 1rem 4rem;
-}
-@media (min-width: 905px) and (min-height: 780px) and (prefers-reduced-motion: no-preference) {
-  .apps-scroll {
-    height: calc(var(--apps-n, 3) * 100svh);
-  }
-  .apps-stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    overflow: hidden;
-  }
-  .apps-slide {
-    position: absolute;
-    inset: 0;
-    padding-top: 6rem;
-    padding-bottom: 4rem;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(3rem) scale(0.98);
-    transition: opacity 600ms ease, transform 600ms ease, visibility 0s linear 600ms;
-  }
-  .apps-slide[data-active='true'] {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity 600ms ease, transform 600ms ease, visibility 0s;
-  }
-}
-
 /* Three phones: one in front, one turned away on each side. */
 @layer components {
   .phone-trio .phone-3d {

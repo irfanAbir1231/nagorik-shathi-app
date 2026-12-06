@@ -1,12 +1,12 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Bookmark, Languages, ListChecks, Mic, UserCheck } from 'lucide-react';
-import { AppScroller, type AppSlide } from './AppScroller';
+import { AppSlider, type AppSlide } from './AppSlider';
 import { APP_GRADIENTS } from './content';
 import { Phone, PhoneLand, PhoneShot } from './Phone';
 
 /**
- * The apps, one per screenful of scrolling: Nagorik Shathi, Rokto AI (blood
- * donation) and Sanket, each shown on real screenshots. Store links are not
+ * Full-screen slider of the apps, advancing by itself: Nagorik Shathi, Rokto AI
+ * (blood donation) and Sanket, each shown on real screenshots. Store links are not
  * known, so the availability pill says "Coming soon".
  */
 
@@ -134,12 +134,15 @@ export async function AppShowcase() {
   ];
 
   return (
-    <AppScroller
+    <AppSlider
       slides={slides}
       labels={{
         region: t('appsTitle'),
+        prev: t('appsPrev'),
+        next: t('appsNext'),
+        pause: t('appsPause'),
+        play: t('appsPlay'),
         goTo: slides.map((s) => t('appsGoTo', { name: s.name })),
-        scrollHint: t('appsScrollHint'),
       }}
     />
   );
