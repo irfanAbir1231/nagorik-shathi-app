@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { BellOff } from 'lucide-react';
@@ -7,7 +9,7 @@ import { EmptyState } from '@/components/primitives/States';
 import { NotificationList } from '@/components/notifications/NotificationList';
 import { PageHeader } from '@/components/layout/PageHeader';
 
-export default async function NotificationsPage({ params }: { params: Promise<{ locale: string }> }) {
+async function NotificationsContent({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -22,8 +24,6 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
       {items.length === 0 ? (
         <EmptyState
           icon={<BellOff size={64} className="icon" strokeWidth={1.5} />}
@@ -46,6 +46,24 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
           initialUnread={unread}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * The title block is drawn immediately; only the data below it waits, behind a
+ * skeleton, so changing page never shows a blank screen.
+ */
+export default async function NotificationsPage(props: React.ComponentProps<typeof NotificationsContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  const t = await getTranslations('notifications');
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <Suspense fallback={<ContentSkeleton />}>
+        <NotificationsContent {...props} />
+      </Suspense>
     </div>
   );
 }

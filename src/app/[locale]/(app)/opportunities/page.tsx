@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listOpportunities, countByCategory } from '@/modules/opportunities/opportunity.service';
@@ -15,7 +17,7 @@ import { OPPORTUNITY_CATEGORIES, type OpportunityCategory, type EligibilityOutco
  * through the hybrid retriever rather than a SQL LIKE, so a Bangla query finds
  * an English record and vice versa.
  */
-export default async function OpportunitiesPage({
+async function OpportunitiesContent({
   params,
   searchParams,
 }: {
@@ -80,8 +82,6 @@ export default async function OpportunitiesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
       <OpportunityBrowser
         items={result.items.map((item) => ({
           id: item.opportunity.id,
@@ -113,6 +113,24 @@ export default async function OpportunitiesPage({
         activeSort={sort}
         personalised={Boolean(session)}
       />
+    </div>
+  );
+}
+
+/**
+ * The title block is drawn immediately; only the data below it waits, behind a
+ * skeleton, so changing page never shows a blank screen.
+ */
+export default async function OpportunitiesPage(props: React.ComponentProps<typeof OpportunitiesContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  const t = await getTranslations('opportunities');
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <Suspense fallback={<ContentSkeleton />}>
+        <OpportunitiesContent {...props} />
+      </Suspense>
     </div>
   );
 }

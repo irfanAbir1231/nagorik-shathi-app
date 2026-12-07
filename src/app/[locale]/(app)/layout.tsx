@@ -4,7 +4,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { AppShell } from '@/components/layout/AppShell';
 import { VoiceProvider } from '@/components/providers/VoiceProvider';
 import { getSession } from '@/lib/http/session';
-import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { unreadCount } from '@/modules/citizen/citizen.service';
 
 /**
@@ -25,17 +24,15 @@ export default async function AppLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // The token already names the user, so the unread count is read alongside the
-  // full session instead of after it: one round trip less on every page change.
+  // Nothing here waits on the database, so the header and footer paint at once.
+  // The token already names the user and their role; the unread count streams in
+  // behind the bell. Each page still loads the full session and redirects an
+  // account that is gone or suspended.
   const token = await getSession();
   if (!token) redirect(`/${locale}/login`);
-  const [session, unread] = await Promise.all([getFullSessionOnce(), unreadCount(token.userId)]);
-  if (!session) redirect(`/${locale}/login`);
+  const unread = unreadCount(token.userId).catch(() => 0);
 
-  const isStaff =
-    session.user.role === 'moderator' ||
-    session.user.role === 'administrator' ||
-    session.user.role === 'super_admin';
+  const isStaff = token.role === 'moderator' || token.role === 'administrator' || token.role === 'super_admin';
 
   return (
     /**
@@ -46,10 +43,8 @@ export default async function AppLayout({
      */
     <VoiceProvider authenticated isStaff={isStaff}>
       <AppShell
-        userName={session.user.name}
-        userRole={session.user.role}
-        civicRole={session.user.civicRole}
-        isDonor={Boolean(session.user.donorOrgId)}
+        userName={token.name}
+        userRole={token.role}
         unreadCount={unread}
       >
         {children}
