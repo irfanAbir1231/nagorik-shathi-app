@@ -211,7 +211,7 @@ export function AppShell({
       </a>
 
       {/* ------------------------------------------------------ site header */}
-      <header className="sticky top-0 z-appbar border-b border-stroke-subtle bg-surface/95 pt-safe backdrop-blur">
+      <header className="sticky top-0 z-appbar border-b border-stroke-subtle bg-surface pt-safe">
         <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-3 px-4 md:px-5 lg:px-8">
           <BrandMark />
 
@@ -427,7 +427,7 @@ function LinkPending({ className }: { readonly className?: string }) {
   return pending ? (
     <span
       aria-hidden="true"
-      className={cn('absolute inset-x-3 bottom-0.5 h-[3px] rounded-pill bg-accent-sun motion-safe:animate-pulse', className)}
+      className={cn('absolute inset-x-3 bottom-0.5 h-[3px] rounded-pill bg-accent-sun', className)}
     />
   ) : null;
 }
@@ -438,13 +438,13 @@ function TopNavLink({ href, active, label }: { readonly href: string; readonly a
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative inline-flex min-h-12 items-center whitespace-nowrap px-3 type-label-lg transition-colors duration-fast min-[1400px]:px-4',
+        'relative inline-flex min-h-12 items-center whitespace-nowrap px-3 type-label-lg min-[1400px]:px-4',
         'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-[-3px]',
         active ? 'text-text-brand' : 'text-text-secondary hover:text-text-primary',
       )}
     >
       {label}
-      {active ? <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-[3px] rounded-pill bg-surface-brand" /> : <LinkPending className="bg-surface-brand/50" />}
+      {active ? <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-[3px] rounded-pill bg-surface-brand" /> : <LinkPending className="inset-x-4 bottom-1 bg-surface-brand/40" />}
     </Link>
   );
 }
