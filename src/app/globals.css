@@ -1020,25 +1020,35 @@
    are an ordinary list. */
 @media (min-width: 905px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
   .story-stack {
+    --story-card: min(calc(100svh - 6.5rem), 46rem);
+    --story-hold: 22svh;
     gap: 0;
+  }
+  /* The same room after the last card, so it stays in place like the others do
+     while the next one arrives. A spacer inside the list, not padding: a sticky
+     card is held within the list's content box. */
+  .story-stack::after {
+    content: '';
+    display: block;
+    flex: none;
+    height: var(--story-hold);
   }
   .story-step {
     position: sticky;
     top: 5.25rem;
-    height: calc(100svh - 6.5rem);
-    max-height: 46rem;
+    /* The card plus the room it holds for. Room is inside the item, not margin:
+       a sticky item is held with its margin, which pushed the earlier cards up
+       before the next one had arrived. */
+    height: calc(var(--story-card) + var(--story-hold) + 0.75rem);
     padding-top: 0.75rem;
-    align-items: stretch;
-  }
-  .story-step:not(:last-child) {
-    margin-bottom: 22svh;
+    align-items: start;
   }
   /* Each card throws a soft shadow upward, so it reads as lying over the last one. */
   .story-step + .story-step {
     box-shadow: 0 -28px 36px -24px rgb(15 30 50 / 0.2);
   }
   .story-step > article {
-    height: 100%;
+    height: var(--story-card);
   }
 }
 
