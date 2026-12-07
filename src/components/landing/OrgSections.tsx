@@ -156,14 +156,3 @@ export async function ValuesSection() {
   );
 }
 
-export async function WorkIntro() {
-  const t = await getTranslations('landing');
-  return (
-    <section id="work" aria-labelledby="work-title" className="scroll-mt-20 bg-canvas px-4 pb-10 pt-14 md:px-5 lg:pt-20">
-      <div className="mx-auto max-w-content">
-        <Heading id="work-title" eyebrow={t('workEyebrow')} title={t('workTitle')} />
-        <p className="type-body-lg mx-auto mt-4 max-w-text text-center text-text-secondary">{t('workBody')}</p>
-      </div>
-    </section>
-  );
-}

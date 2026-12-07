@@ -3,11 +3,11 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { countByCategory } from '@/modules/opportunities/opportunity.service';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
-import { AppShowcase } from '@/components/landing/AppShowcase';
+import { PlatformStory } from '@/components/landing/PlatformStory';
 import { HeroCollage } from '@/components/landing/HeroCollage';
 import { ImpactMetrics, type Metric } from '@/components/landing/ImpactMetrics';
 import { Ticker } from '@/components/landing/Ticker';
-import { GoalsSection, Heading, Mark, MissionSection, ProcessSection, ValuesSection, WorkIntro } from '@/components/landing/OrgSections';
+import { GoalsSection, Heading, Mark, MissionSection, ProcessSection, ValuesSection } from '@/components/landing/OrgSections';
 import { COMMUNITY_PHOTO, METRICS, TICKER, USER_PHOTOS } from '@/components/landing/content';
 import { IntroVideo } from '@/components/landing/IntroVideo';
 import { getSession } from '@/lib/http/session';
@@ -195,8 +195,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </section>
 
         {/* ------------------------------------------------- our work */}
-        <WorkIntro />
-        <AppShowcase />
+        <PlatformStory />
 
         {/* ------------------------------------------------- work with us */}
         <section aria-labelledby="join-title" className="px-4 py-14 md:px-5 lg:py-20">
