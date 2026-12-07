@@ -369,7 +369,7 @@ export function AppShell({
       </header>
 
       {/* ------------------------------------------------------------- main */}
-      <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 md:px-5 lg:px-8 lg:py-10">
+      <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 min-h-[calc(100dvh-72px)] px-4 py-8 md:px-5 lg:px-8 lg:py-10">
         {children}
       </main>
 

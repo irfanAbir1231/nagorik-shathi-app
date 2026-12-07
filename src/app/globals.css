@@ -1072,3 +1072,5 @@
     transform: none;
   }
 }
+
+html { scrollbar-gutter: stable; }
