@@ -25,16 +25,16 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
 
   const t = await getTranslations('timeline');
 
-  await syncTimelineDeadlines(session.userId);
-  await generateDeadlineReminders(session.userId, 7);
-
   const now = new Date();
-  const events = await listTimeline({
-    userId: session.userId,
-    from: addDays(now, -30),
-    to: addDays(now, 120),
-    limit: 400,
-  });
+  const range = { userId: session.userId, from: addDays(now, -30), to: addDays(now, 120), limit: 400 };
+  // Read, sync and reminders run together; the list is read again only when the
+  // sync added a deadline, so this load still shows it.
+  const [firstRead, synced] = await Promise.all([
+    listTimeline(range),
+    syncTimelineDeadlines(session.userId),
+    generateDeadlineReminders(session.userId, 7),
+  ]);
+  const events = synced > 0 ? await listTimeline(range) : firstRead;
 
   return (
     <div className="flex flex-col gap-6">
