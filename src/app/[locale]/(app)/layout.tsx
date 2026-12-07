@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { AppShell } from '@/components/layout/AppShell';
 import { VoiceProvider } from '@/components/providers/VoiceProvider';
+import { getSession } from '@/lib/http/session';
 import { getFullSessionOnce } from '@/lib/http/session-cache';
 import { unreadCount } from '@/modules/citizen/citizen.service';
 
@@ -24,10 +25,12 @@ export default async function AppLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await getFullSessionOnce();
+  // The token already names the user, so the unread count is read alongside the
+  // full session instead of after it: one round trip less on every page change.
+  const token = await getSession();
+  if (!token) redirect(`/${locale}/login`);
+  const [session, unread] = await Promise.all([getFullSessionOnce(), unreadCount(token.userId)]);
   if (!session) redirect(`/${locale}/login`);
-
-  const unread = await unreadCount(session.userId);
 
   const isStaff =
     session.user.role === 'moderator' ||
