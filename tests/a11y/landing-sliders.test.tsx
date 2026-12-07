@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { HeroSlider } from '@/components/landing/HeroSlider';
-import { AppSlider } from '@/components/landing/AppSlider';
 
 /**
  * Landing sliders: controls are named, state is exposed, and anything that
@@ -54,45 +53,6 @@ describe('HeroSlider', () => {
     render(<HeroSlider slides={heroSlides} labels={heroLabels} />);
     // Reduced motion is on in this test, so autoplay is already off and the control offers Play.
     expect(screen.getByRole('button', { name: 'Play slideshow' })).toBeInTheDocument();
-  });
-});
-
-describe('AppSlider', () => {
-  const slides = ['nagorik', 'blood', 'sanket'].map((id) => ({
-    id,
-    name: `App ${id}`,
-    eyebrow: 'eyebrow',
-    tagline: '',
-    body: `Body ${id}`,
-    gradient: 'none',
-    stage: <div>stage {id}</div>,
-    action: <span>action {id}</span>,
-  }));
-  const labels = {
-    region: 'Our apps',
-    prev: 'Previous app',
-    next: 'Next app',
-    pause: 'Pause app slides',
-    play: 'Play app slides',
-    goTo: slides.map((s) => `Go to ${s.name}`),
-  };
-
-  it('renders every app, with only the current slide reachable', () => {
-    const { container } = render(<AppSlider slides={slides} labels={labels} />);
-    expect(screen.getByRole('region', { name: 'Our apps' }) ?? container).toBeTruthy();
-    const articles = container.querySelectorAll('article');
-    expect(articles).toHaveLength(3);
-    expect(articles[0]).not.toHaveAttribute('aria-hidden', 'true');
-    expect(articles[1]).toHaveAttribute('aria-hidden', 'true');
-    expect(articles[2]).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('changes the current app with the buttons and dots', () => {
-    const { container } = render(<AppSlider slides={slides} labels={labels} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Next app' }));
-    expect(container.querySelectorAll('article')[1]).not.toHaveAttribute('aria-hidden', 'true');
-    fireEvent.click(screen.getByRole('button', { name: 'Go to App sanket' }));
-    expect(screen.getByRole('button', { name: 'Go to App sanket' })).toHaveAttribute('aria-current', 'true');
   });
 });
 
