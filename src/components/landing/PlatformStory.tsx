@@ -59,13 +59,13 @@ export async function PlatformStory() {
       tagline: tc('tagline'),
       body: t('appBody'),
       extra: (
-        <ul className="mt-5 flex flex-col gap-3">
+        <ul className="mt-4 grid gap-x-4 gap-y-2.5 xl:grid-cols-2">
           {FEATURES.map(({ key, icon: Icon }) => (
             <li key={key} className="flex items-center gap-3">
               <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-surface-brand-subtle text-text-brand">
                 <Icon size={20} className="icon" />
               </span>
-              <span className="type-body-md text-text-primary">{t(key)}</span>
+              <span className="type-body-md leading-snug text-text-primary">{t(key)}</span>
             </li>
           ))}
         </ul>
@@ -79,7 +79,7 @@ export async function PlatformStory() {
           width={646}
           height={250}
           loading="lazy"
-          className="-ms-4 h-auto w-52"
+          className="-ms-4 h-auto w-44"
         />
       ),
       stage: (
@@ -101,7 +101,7 @@ export async function PlatformStory() {
       tagline: t('appBloodTag'),
       body: t('appBloodBody'),
       extra: (
-        <ul className="mt-5 flex flex-wrap gap-2">
+        <ul className="mt-3 flex flex-wrap gap-2">
           {(['roktoChipDonate', 'roktoChipRequest', 'roktoChipVoice'] as const).map((key) => (
             <li key={key} className="rounded-pill bg-surface-sunken px-3 py-1 type-label-md text-text-primary">
               {t(key)}
@@ -132,16 +132,16 @@ export async function PlatformStory() {
       body: t('appSanketBody'),
       extra: (
         <>
-          <ul className="mt-5 flex flex-wrap gap-2">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {SANKET_ACTIVITIES.map((activity) => (
               <li key={activity} className="rounded-pill bg-surface-sunken px-3 py-1 type-label-md text-text-primary">
                 {activity}
               </li>
             ))}
           </ul>
-          <p className="type-body-md mt-3 text-text-secondary">{t('appSanketFacts')}</p>
+          <p className="type-caption mt-2 text-text-secondary">{t('appSanketFacts')}</p>
           {/* The disclaimer stays next to the description, not in small print elsewhere. */}
-          <p className="type-body-md mt-3 rounded-lg border border-stroke bg-surface-sunken px-4 py-3 text-text-primary">
+          <p className="type-body-md mt-2 rounded-lg border border-stroke bg-surface-sunken px-4 py-2 text-text-primary">
             {t('appSanketNote')}
           </p>
         </>
@@ -186,12 +186,12 @@ export async function PlatformStory() {
         <p className="type-body-lg mx-auto mt-4 max-w-text text-center text-text-secondary">{t('storyIntro')}</p>
 
         {/* ------------------------------------------------------ chapters */}
-        <ol className="mt-12 flex flex-col gap-12 lg:gap-16">
+        <ol className="story-stack mt-12 flex flex-col gap-12 lg:gap-16">
           {chapters.map((chapter, index) => {
             const colour = CHAPTER_COLOUR[chapter.id];
             const flipped = index % 2 === 1;
             return (
-              <li key={chapter.id} className="grid gap-4 lg:grid-cols-[3rem_minmax(0,1fr)] lg:gap-x-8">
+              <li key={chapter.id} className="story-step grid gap-4 bg-canvas lg:grid-cols-[3rem_minmax(0,1fr)] lg:gap-x-8">
                 <div className="relative hidden lg:flex lg:flex-col lg:items-center">
                   <span
                     aria-hidden="true"
@@ -208,31 +208,31 @@ export async function PlatformStory() {
 
                 <article
                   aria-labelledby={`chapter-${chapter.id}`}
-                  className="grid overflow-hidden rounded-xl border border-stroke-subtle bg-surface lg:grid-cols-2"
+                  className="story-card grid overflow-hidden rounded-xl border border-stroke-subtle bg-surface lg:grid-cols-2"
                 >
-                  <div className={`flex min-w-0 flex-col p-6 md:p-8 ${flipped ? 'lg:order-2' : ''}`}>
+                  <div className={`flex min-w-0 flex-col justify-center p-6 md:p-8 xl:p-7 ${flipped ? 'lg:order-2' : ''}`}>
                     <p style={{ color: colour }} className="type-label-lg">
                       {t('chapterLabel', { n: index + 1 })} · {chapter.tag}
                     </p>
 
-                    <p className="type-label-md mt-5 text-text-secondary">{t('needLabel')}</p>
+                    <p className="type-label-md mt-4 text-text-secondary">{t('needLabel')}</p>
                     <p style={{ borderColor: colour }} className="type-body-lg mt-1 border-s-4 ps-4 text-text-primary">
                       {chapter.need}
                     </p>
 
-                    <p className="type-label-md mt-6 text-text-secondary">{t('builtLabel')}</p>
-                    <h3 id={`chapter-${chapter.id}`} className="type-display-sm mt-1 text-text-primary">
+                    <p className="type-label-md mt-5 text-text-secondary">{t('builtLabel')}</p>
+                    <h3 id={`chapter-${chapter.id}`} className="type-heading-lg mt-1 text-text-primary">
                       {chapter.name}
                     </h3>
-                    <p className="type-heading-sm mt-2 text-text-secondary">{chapter.tagline}</p>
-                    <p className="type-body-lg mt-3 text-text-primary">{chapter.body}</p>
+                    <p className="type-label-lg mt-1 text-text-secondary">{chapter.tagline}</p>
+                    <p className="type-body-md mt-2 text-text-primary">{chapter.body}</p>
                     {chapter.extra}
-                    {chapter.action ? <div className="mt-6">{chapter.action}</div> : null}
+                    {chapter.action ? <div className="mt-4">{chapter.action}</div> : null}
                   </div>
 
                   <div
                     style={{ backgroundImage: APP_GRADIENTS[chapter.id] }}
-                    className={`flex min-w-0 items-center justify-center overflow-hidden px-4 py-10 ${flipped ? 'lg:order-1' : 'lg:pe-14'}`}
+                    className={`flex min-w-0 items-center justify-center overflow-hidden px-4 py-8 ${flipped ? 'lg:order-1' : chapter.id === 'sanket' ? 'lg:pe-24' : 'lg:pe-14'}`}
                   >
                     {chapter.stage}
                   </div>
