@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { CalendarDays } from 'lucide-react';
@@ -16,7 +18,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
  * than a single month: switching months is then instant and offline-tolerant,
  * which matters far more on a slow connection than a marginally smaller payload.
  */
-export default async function TimelinePage({ params }: { params: Promise<{ locale: string }> }) {
+async function TimelineContent({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -38,8 +40,6 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
       {events.length === 0 ? (
         <EmptyState
           icon={<CalendarDays size={64} className="icon" strokeWidth={1.5} />}
@@ -61,6 +61,24 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
           }))}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * The title block is drawn immediately; only the data below it waits, behind a
+ * skeleton, so changing page never shows a blank screen.
+ */
+export default async function TimelinePage(props: React.ComponentProps<typeof TimelineContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  const t = await getTranslations('timeline');
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <Suspense fallback={<ContentSkeleton />}>
+        <TimelineContent {...props} />
+      </Suspense>
     </div>
   );
 }

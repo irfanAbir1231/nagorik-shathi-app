@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { Bookmark } from 'lucide-react';
@@ -17,7 +19,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
  * same commitment: the status says where the citizen is, the plan says what to do
  * next. Splitting them would make "what should I do today?" a two-tap question.
  */
-export default async function SavedPage({ params }: { params: Promise<{ locale: string }> }) {
+async function SavedContent({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -35,8 +37,6 @@ export default async function SavedPage({ params }: { params: Promise<{ locale: 
 
   return (
     <div className="flex flex-col gap-10">
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
       {saved.length === 0 ? (
         <EmptyState
           icon={<Bookmark size={64} className="icon" strokeWidth={1.5} />}
@@ -101,6 +101,24 @@ export default async function SavedPage({ params }: { params: Promise<{ locale: 
           />
         )}
       </Section>
+    </div>
+  );
+}
+
+/**
+ * The title block is drawn immediately; only the data below it waits, behind a
+ * skeleton, so changing page never shows a blank screen.
+ */
+export default async function SavedPage(props: React.ComponentProps<typeof SavedContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  const t = await getTranslations('saved');
+  return (
+    <div className="flex flex-col gap-10">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <Suspense fallback={<ContentSkeleton />}>
+        <SavedContent {...props} />
+      </Suspense>
     </div>
   );
 }

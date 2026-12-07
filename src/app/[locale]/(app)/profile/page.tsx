@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
@@ -6,7 +8,7 @@ import { ProfileForm } from '@/components/profile/ProfileForm';
 import { SectionIndex } from '@/components/layout/SectionIndex';
 import { PageHeader } from '@/components/layout/PageHeader';
 
-export default async function ProfilePage({ params }: { params: Promise<{ locale: string }> }) {
+async function ProfileContent({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -20,8 +22,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[220px_minmax(0,1fr)]">
         <SectionIndex
           label={tc('onThisPage')}
@@ -80,6 +80,24 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
       />
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The title block is drawn immediately; only the data below it waits, behind a
+ * skeleton, so changing page never shows a blank screen.
+ */
+export default async function ProfilePage(props: React.ComponentProps<typeof ProfileContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  const t = await getTranslations('profile');
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <Suspense fallback={<ContentSkeleton />}>
+        <ProfileContent {...props} />
+      </Suspense>
     </div>
   );
 }

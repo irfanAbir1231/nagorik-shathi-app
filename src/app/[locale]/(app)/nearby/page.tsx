@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { findNearby } from '@/modules/places/places.service';
@@ -22,7 +24,7 @@ import type { PlaceType } from '@/modules/places/osm-tags';
  * added to the CSP and the tile host never sees who is looking up a legal-aid
  * office.
  */
-export default async function NearbyPage({
+async function NearbyContent({
   params,
   searchParams,
 }: {
@@ -72,8 +74,6 @@ export default async function NearbyPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
       <NearbyBrowser
         places={result.places}
         activeDistrict={district}
@@ -83,6 +83,24 @@ export default async function NearbyPage({
         widenedToDivision={result.widenedToDivision}
         mapEnabled={env.NEXT_PUBLIC_MAP_PROVIDER !== 'none'}
       />
+    </div>
+  );
+}
+
+/**
+ * The title block is drawn immediately; only the data below it waits, behind a
+ * skeleton, so changing page never shows a blank screen.
+ */
+export default async function NearbyPage(props: React.ComponentProps<typeof NearbyContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  const t = await getTranslations('nearby');
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <Suspense fallback={<ContentSkeleton />}>
+        <NearbyContent {...props} />
+      </Suspense>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, use, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLinkStatus } from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
@@ -71,7 +71,8 @@ export interface AppShellProps {
   readonly civicRole?: CivicRole;
   /** SJ-27 — true when this account represents a donor organisation. */
   readonly isDonor?: boolean;
-  readonly unreadCount?: number;
+  /** Streamed in: the shell paints first and the badge appears when the count arrives. */
+  readonly unreadCount?: Promise<number>;
   /** Page title for the mobile app bar. */
   readonly title?: string;
   /** Hide the bottom nav on immersive screens such as the chat composer. */
@@ -84,7 +85,7 @@ export function AppShell({
   userRole,
   civicRole = 'none',
   isDonor = false,
-  unreadCount = 0,
+  unreadCount,
   title,
   hideBottomNav = false,
 }: AppShellProps) {
@@ -181,7 +182,6 @@ export function AppShell({
   const bell = (
     <Link
       href="/notifications"
-      aria-label={`${t('notifications')}${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
       className={cn(
         'relative inline-flex h-12 w-12 items-center justify-center rounded-pill text-text-primary hover:bg-surface-sunken',
         'focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2',
@@ -189,13 +189,11 @@ export function AppShell({
       )}
     >
       <Bell size={24} className="icon" aria-hidden="true" />
-      {unreadCount > 0 ? (
-        <span
-          aria-hidden="true"
-          className="absolute end-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-pill bg-ramp-error-600 px-1 type-caption tabular text-white"
-        >
-          {unreadCount > 9 ? '9+' : unreadCount}
-        </span>
+      <span className="sr-only">{t('notifications')}</span>
+      {unreadCount ? (
+        <Suspense fallback={null}>
+          <UnreadBadge count={unreadCount} />
+        </Suspense>
       ) : null}
     </Link>
   );
@@ -514,5 +512,18 @@ function SignOutButton({ compact = false }: { readonly compact?: boolean }) {
         </p>
       ) : null}
     </>
+  );
+}
+
+function UnreadBadge({ count }: { readonly count: Promise<number> }) {
+  const n = use(count);
+  if (n <= 0) return null;
+  return (
+    <span
+      className="absolute end-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-pill bg-ramp-error-600 px-1 type-caption tabular text-white"
+    >
+      <span aria-hidden="true">{n > 9 ? '9+' : n}</span>
+      <span className="sr-only">{` (${n})`}</span>
+    </span>
   );
 }
