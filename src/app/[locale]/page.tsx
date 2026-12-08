@@ -99,13 +99,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <main id="main">
         {/* ------------------------------------------------------- hero */}
-        <section className="relative overflow-hidden bg-ramp-neutral-100 px-4 py-12 md:px-5 lg:py-16">
+        <section className="relative overflow-hidden bg-ramp-neutral-100 px-4 py-12 md:px-5 lg:flex lg:min-h-[calc(100svh_-_155px)] lg:items-center lg:py-10">
           <div
             aria-hidden="true"
             style={parallax(110)}
             className="px-hero absolute start-[38%] top-4 hidden h-20 w-40 bg-[radial-gradient(currentColor_1.5px,transparent_1.5px)] text-ramp-neutral-300 [background-size:12px_12px] lg:block"
           />
-          <div className="relative mx-auto grid max-w-content items-center gap-10 lg:grid-cols-2">
+          <div className="relative mx-auto grid w-full max-w-content items-center gap-10 lg:grid-cols-2">
             <div className="px-hero-copy min-w-0">
               <p className="hero-in inline-flex items-center gap-2 type-label-lg text-text-primary">
                 <Mark />
