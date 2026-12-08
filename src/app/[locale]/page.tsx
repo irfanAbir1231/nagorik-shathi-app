@@ -72,7 +72,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <header className="landing-header sticky top-0 z-appbar border-b border-stroke-subtle bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-appbar max-w-content items-center justify-between gap-3 px-4 md:px-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt={tc('umbrellaName')} className="h-12 w-auto sm:h-14" />
+          <img src="/logo-header.webp"
+            width={305}
+            height={168}
+            fetchPriority="high"
+            decoding="async" alt={tc('umbrellaName')} className="h-12 w-auto sm:h-14" />
           <nav aria-label={tn('mainNavigation')} className="hidden items-center gap-7 xl:flex">
             {navLinks.map((link) => (
               <a key={link.href} href={link.href} className={`type-label-lg text-text-secondary hover:text-text-brand ${RING}`}>

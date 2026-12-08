@@ -411,7 +411,11 @@ function BrandMark() {
       className="flex shrink-0 items-center rounded-md focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt={t('appName')} className="h-12 w-auto" />
+      <img src="/logo-header.webp"
+            width={305}
+            height={168}
+            fetchPriority="high"
+            decoding="async" alt={t('appName')} className="h-12 w-auto" />
     </Link>
   );
 }
