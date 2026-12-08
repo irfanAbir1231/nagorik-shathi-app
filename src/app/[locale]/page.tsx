@@ -4,6 +4,7 @@ import { countByCategory } from '@/modules/opportunities/opportunity.service';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 import { PlatformStory } from '@/components/landing/PlatformStory';
+import { UssdShowcase } from '@/components/landing/UssdShowcase';
 import { HeroCollage } from '@/components/landing/HeroCollage';
 import { ImpactMetrics, type Metric } from '@/components/landing/ImpactMetrics';
 import { Ticker } from '@/components/landing/Ticker';
@@ -196,6 +197,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
         {/* ------------------------------------------------- our work */}
         <PlatformStory />
+        <UssdShowcase />
 
         {/* ------------------------------------------------- work with us */}
         <section aria-labelledby="join-title" className="px-4 py-14 md:px-5 lg:py-20">
