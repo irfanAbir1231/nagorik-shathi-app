@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
@@ -15,7 +17,7 @@ import { formatTimeAgo } from '@/lib/format/dates';
  * conversation in the first paint rather than after a client fetch — on a slow
  * connection that difference is several seconds of blank screen.
  */
-export default async function ChatPage({
+async function ChatContent({
   params,
   searchParams,
 }: {
@@ -104,6 +106,20 @@ export default async function ChatPage({
         )}
       </aside>
     </div>
+  );
+}
+
+/**
+ * The page frame is drawn at once; the conversation and the history list stream
+ * in behind a placeholder.
+ */
+export default async function ChatPage(props: React.ComponentProps<typeof ChatContent>) {
+  const { locale } = await props.params;
+  setRequestLocale(locale);
+  return (
+    <Suspense fallback={<ContentSkeleton rows={3} />}>
+      <ChatContent {...props} />
+    </Suspense>
   );
 }
 
