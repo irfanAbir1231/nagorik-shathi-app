@@ -63,7 +63,7 @@ export function HeroCollage({
   readonly href: string;
 }) {
   return (
-    <div className="relative mx-auto aspect-[1/0.95] w-full max-w-[34rem]">
+    <div className="relative mx-auto aspect-[1/0.95] w-full max-w-[34rem] lg:max-w-[clamp(20rem,calc((100svh_-_15rem)/0.95),34rem)]">
       <Shot photo={photos[0]} shape={SHAPES.b} style={parallax(-30)} className="start-0 top-[16%] h-[62%] w-[44%]" />
       <Shot photo={photos[1]} shape={SHAPES.a} style={parallax(-70)} className="end-0 top-0 h-[48%] w-[53%]" />
       <Shot photo={photos[2]} shape={SHAPES.c} style={parallax(-15)} className="end-0 bottom-0 h-[48%] w-[53%]" />
