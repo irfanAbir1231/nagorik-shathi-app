@@ -118,7 +118,9 @@ export default async function ChatPage(props: React.ComponentProps<typeof ChatCo
   setRequestLocale(locale);
   return (
     <Suspense fallback={<ContentSkeleton rows={3} />}>
-      <ChatContent {...props} />
+      <div className="fade-soft">
+        <ChatContent {...props} />
+      </div>
     </Suspense>
   );
 }

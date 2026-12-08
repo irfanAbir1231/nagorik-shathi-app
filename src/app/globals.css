@@ -1153,3 +1153,11 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress { display: none; }
 }
+
+/* Signed-in pages: the data block fades in gently when it arrives. `backwards`
+   fill leaves no transform behind once it ends, so sticky and fixed children
+   behave normally afterwards. */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-soft { animation: fade-soft 0.45s var(--ease-out-soft) backwards; }
+  @keyframes fade-soft { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+}

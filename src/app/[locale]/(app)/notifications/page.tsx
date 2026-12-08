@@ -62,7 +62,9 @@ export default async function NotificationsPage(props: React.ComponentProps<type
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <NotificationsContent {...props} />
+        <div className="fade-soft">
+          <NotificationsContent {...props} />
+        </div>
       </Suspense>
     </div>
   );
