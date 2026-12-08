@@ -96,7 +96,9 @@ export default async function ProfilePage(props: React.ComponentProps<typeof Pro
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <ProfileContent {...props} />
+        <div className="fade-soft">
+          <ProfileContent {...props} />
+        </div>
       </Suspense>
     </div>
   );

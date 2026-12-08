@@ -117,7 +117,9 @@ export default async function SavedPage(props: React.ComponentProps<typeof Saved
     <div className="flex flex-col gap-10">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <SavedContent {...props} />
+        <div className="fade-soft">
+          <SavedContent {...props} />
+        </div>
       </Suspense>
     </div>
   );

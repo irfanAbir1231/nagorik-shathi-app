@@ -129,7 +129,9 @@ export default async function OpportunitiesPage(props: React.ComponentProps<type
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <OpportunitiesContent {...props} />
+        <div className="fade-soft">
+          <OpportunitiesContent {...props} />
+        </div>
       </Suspense>
     </div>
   );

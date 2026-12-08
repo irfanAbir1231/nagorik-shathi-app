@@ -77,7 +77,9 @@ export default async function TimelinePage(props: React.ComponentProps<typeof Ti
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <TimelineContent {...props} />
+        <div className="fade-soft">
+          <TimelineContent {...props} />
+        </div>
       </Suspense>
     </div>
   );

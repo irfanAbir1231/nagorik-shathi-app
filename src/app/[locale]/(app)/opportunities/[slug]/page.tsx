@@ -178,7 +178,7 @@ export default async function OpportunityDetailPage({
   ]);
 
   return (
-    <article className="flex flex-col gap-8 pb-8">
+    <article className="fade-soft flex flex-col gap-8 pb-8">
       {/* ------------------------------------------------------- header */}
       <header className="flex flex-col gap-4">
         <div

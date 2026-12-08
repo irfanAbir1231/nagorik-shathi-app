@@ -99,7 +99,9 @@ export default async function NearbyPage(props: React.ComponentProps<typeof Near
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <NearbyContent {...props} />
+        <div className="fade-soft">
+          <NearbyContent {...props} />
+        </div>
       </Suspense>
     </div>
   );

@@ -82,7 +82,9 @@ export default async function SettingsPage(props: React.ComponentProps<typeof Se
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} />
       <Suspense fallback={<ContentSkeleton />}>
-        <SettingsContent {...props} />
+        <div className="fade-soft">
+          <SettingsContent {...props} />
+        </div>
       </Suspense>
     </div>
   );
