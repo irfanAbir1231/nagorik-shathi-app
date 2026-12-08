@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Pause, Play, PhoneCall } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { revealDelay } from '@/components/motion/reveal';
 
 /**
  * "No smartphone? Just dial." A phone plays the USSD flow like a short video:
@@ -128,7 +129,7 @@ export function UssdShowcase() {
     >
       <div className="mx-auto grid max-w-content items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
         {/* ------------------------------------------------------------ text */}
-        <div className="min-w-0 lg:order-1">
+        <div className="reveal min-w-0 lg:order-1">
           <p className="inline-flex items-center gap-2 rounded-pill bg-surface-brand-subtle px-4 py-1.5 type-label-md text-text-brand">
             <PhoneCall size={18} className="icon" aria-hidden="true" />
             {t('ussdEyebrow')}
@@ -194,7 +195,8 @@ export function UssdShowcase() {
         {/* ----------------------------------------------------------- phone */}
         <figure
           aria-label={t('ussdPhoneLabel')}
-          className="mx-auto w-[min(100%,19rem)] shrink-0 rounded-[2.6rem] bg-ramp-neutral-900 p-2.5 shadow-elev-3 ring-1 ring-black/40 lg:order-2 lg:w-[20.5rem]"
+          style={revealDelay(1, 150)}
+          className="reveal mx-auto w-[min(100%,19rem)] shrink-0 rounded-[2.6rem] bg-ramp-neutral-900 p-2.5 shadow-elev-3 ring-1 ring-black/40 lg:order-2 lg:w-[20.5rem]"
         >
           <div
             className="relative aspect-[853/1844] overflow-hidden rounded-[2.1rem] bg-black [container-type:inline-size]"
