@@ -1074,3 +1074,16 @@
 }
 
 html { scrollbar-gutter: stable; }
+
+/* USSD showcase on the landing page (UssdShowcase.tsx). */
+.ussd-progress { animation: ussd-progress linear both; transform: scaleX(0); }
+@keyframes ussd-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ussd-sheet { animation: ussd-sheet 320ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ussd-sheet { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
+.ussd-caret { animation: ussd-caret 1s steps(1) infinite; }
+@keyframes ussd-caret { 50% { opacity: 0; } }
+.ussd-press { animation: ussd-press 260ms ease-out 700ms both; }
+@keyframes ussd-press { 50% { transform: scale(.94); filter: brightness(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+  .ussd-sheet, .ussd-caret, .ussd-press { animation: none; }
+}
