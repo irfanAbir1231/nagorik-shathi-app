@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowRight, Baby, Bookmark, CheckCircle2, Droplet, Landmark, Languages, ListChecks, Mic, UserCheck } from 'lucide-react';
+import { revealDelay } from '@/components/motion/reveal';
 import { Link } from '@/i18n/navigation';
 import { Heading } from './OrgSections';
 import { APP_GRADIENTS, type AppSlideId } from './content';
@@ -183,7 +184,7 @@ export async function PlatformStory() {
     <section id="work" aria-labelledby="work-title" className="scroll-mt-20 bg-canvas px-4 py-14 md:px-5 lg:py-20">
       <div className="mx-auto max-w-content">
         <Heading id="work-title" eyebrow={t('workEyebrow')} title={t('storyTitle')} />
-        <p className="type-body-lg mx-auto mt-4 max-w-text text-center text-text-secondary">{t('storyIntro')}</p>
+        <p style={revealDelay(1)} className="reveal type-body-lg mx-auto mt-4 max-w-text text-center text-text-secondary">{t('storyIntro')}</p>
 
         {/* ------------------------------------------------------ chapters */}
         <ol className="story-stack mt-12 flex flex-col gap-12 lg:gap-16">
@@ -246,7 +247,7 @@ export async function PlatformStory() {
         <section
           id="pharmacies"
           aria-labelledby="pharmacy-title"
-          className="mt-16 grid gap-8 overflow-hidden rounded-xl bg-surface-brand p-6 text-white md:p-10 lg:mt-24 lg:grid-cols-2 lg:items-center lg:gap-12"
+          className="reveal reveal-scale mt-16 grid gap-8 overflow-hidden rounded-xl bg-surface-brand p-6 text-white md:p-10 lg:mt-24 lg:grid-cols-2 lg:items-center lg:gap-12"
         >
           <div>
             <p className="inline-flex rounded-pill bg-white/15 px-4 py-1.5 type-label-md text-accent-sun">{t('pharmEyebrow')}</p>
@@ -278,8 +279,8 @@ export async function PlatformStory() {
 
         {/* ----------------------------------------------- shared principles */}
         <ul className="mt-10 grid gap-3 md:grid-cols-3">
-          {(['aboutB1', 'aboutB2', 'aboutB3'] as const).map((key) => (
-            <li key={key} className="flex items-start gap-3 rounded-lg border border-stroke-subtle bg-surface p-4">
+          {(['aboutB1', 'aboutB2', 'aboutB3'] as const).map((key, i) => (
+            <li key={key} style={revealDelay(i)} className="reveal flex items-start gap-3 rounded-lg border border-stroke-subtle bg-surface p-4">
               <CheckCircle2 size={24} className="icon mt-0.5 shrink-0 text-ramp-success-600" aria-hidden="true" />
               <span className="type-body-lg text-text-primary">{t(key)}</span>
             </li>

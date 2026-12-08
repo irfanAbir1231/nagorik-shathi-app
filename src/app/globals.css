@@ -1087,3 +1087,69 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) {
   .ussd-sheet, .ussd-caret, .ussd-press { animation: none; }
 }
+
+/* ------------------------------------------------------------------ landing motion
+ * Two layers, both off when reduced motion is requested.
+ *  1. Reveal: `.reveal` fades and rises once on first view (RevealObserver adds
+ *     `.is-revealed`). Works in every browser; nothing is hidden without JS.
+ *  2. Parallax and scroll-linked touches: CSS scroll-driven animations, run on
+ *     the compositor with no scroll listeners. Browsers without support simply
+ *     show a still page.
+ * Only transform, opacity and box-shadow animate, so nothing reflows.
+ */
+:root { --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .reveal {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 0.8s var(--ease-out-soft),
+      transform 0.9s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-ready .reveal.reveal-scale { transform: translate3d(0, 24px, 0) scale(0.96); }
+  .reveal-ready .reveal.is-revealed { opacity: 1; transform: none; }
+
+  /* Hero: settles in on load, one part after another. */
+  .hero-in { animation: hero-in 1s var(--ease-out-soft) both; animation-delay: var(--d, 0ms); }
+  @keyframes hero-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+}
+
+.scroll-progress { display: none; }
+
+@supports (animation-timeline: scroll()) {
+  /* A thin reading-progress line under the landing header. */
+  .scroll-progress {
+    display: block;
+    transform-origin: 0 50%;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  [dir='rtl'] .scroll-progress { transform-origin: 100% 50%; }
+  @keyframes scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* The header gains its shadow as the page leaves the top. */
+  .landing-header { animation: header-lift linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+  @keyframes header-lift { to { box-shadow: 0 10px 30px -18px rgb(15 30 50 / 0.35); } }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 905px) {
+    /* Hero layers drift at different speeds as the hero scrolls away. */
+    .px-hero { animation: px-hero linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    @keyframes px-hero { to { transform: translate3d(0, var(--px, 60px), 0); } }
+
+    .px-hero-copy { animation: px-hero-copy linear both; animation-timeline: scroll(root); animation-range: 0 85vh; }
+    @keyframes px-hero-copy { to { transform: translate3d(0, 90px, 0); opacity: 0.15; } }
+
+    /* Elements further down move a little against the scroll while in view. */
+    .px-view { animation: px-view linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes px-view {
+      from { transform: translate3d(0, var(--px, 40px), 0); }
+      to { transform: translate3d(0, calc(var(--px, 40px) * -1), 0); }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+}

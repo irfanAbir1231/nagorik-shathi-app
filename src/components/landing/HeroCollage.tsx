@@ -1,5 +1,7 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
+import { parallax } from '@/components/motion/reveal';
 
 /**
  * Three photos with one slanted corner each, and a turning round badge that
@@ -23,9 +25,19 @@ export interface CollagePhoto {
   readonly position?: string;
 }
 
-function Shot({ photo, className, shape }: { readonly photo: CollagePhoto; readonly className: string; readonly shape: string }) {
+function Shot({
+  photo,
+  className,
+  shape,
+  style,
+}: {
+  readonly photo: CollagePhoto;
+  readonly className: string;
+  readonly shape: string;
+  readonly style?: CSSProperties;
+}) {
   return (
-    <div className={`absolute overflow-hidden rounded-[1.75rem] bg-ramp-neutral-200 shadow-elev-2 ${shape} ${className}`}>
+    <div style={style} className={`px-hero absolute overflow-hidden rounded-[1.75rem] bg-ramp-neutral-200 shadow-elev-2 ${shape} ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo.src}
@@ -52,14 +64,15 @@ export function HeroCollage({
 }) {
   return (
     <div className="relative mx-auto aspect-[1/0.95] w-full max-w-[34rem]">
-      <Shot photo={photos[0]} shape={SHAPES.b} className="start-0 top-[16%] h-[62%] w-[44%]" />
-      <Shot photo={photos[1]} shape={SHAPES.a} className="end-0 top-0 h-[48%] w-[53%]" />
-      <Shot photo={photos[2]} shape={SHAPES.c} className="end-0 bottom-0 h-[48%] w-[53%]" />
+      <Shot photo={photos[0]} shape={SHAPES.b} style={parallax(-30)} className="start-0 top-[16%] h-[62%] w-[44%]" />
+      <Shot photo={photos[1]} shape={SHAPES.a} style={parallax(-70)} className="end-0 top-0 h-[48%] w-[53%]" />
+      <Shot photo={photos[2]} shape={SHAPES.c} style={parallax(-15)} className="end-0 bottom-0 h-[48%] w-[53%]" />
 
       <Link
         href={href}
         aria-label={badgeText}
-        className="absolute start-[26%] top-[58%] flex h-28 w-28 items-center justify-center rounded-full bg-surface-brand shadow-elev-3 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 md:h-32 md:w-32"
+        style={parallax(-110)}
+        className="px-hero absolute start-[26%] top-[58%] flex h-28 w-28 items-center justify-center rounded-full bg-surface-brand shadow-elev-3 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2 md:h-32 md:w-32"
       >
         <svg viewBox="0 0 120 120" className="badge-spin absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
@@ -75,7 +88,7 @@ export function HeroCollage({
         </span>
       </Link>
 
-      <Sparkles size={34} className="icon absolute bottom-[6%] start-[40%] text-accent-sun drop-shadow" aria-hidden="true" />
+      <Sparkles size={34} style={parallax(-150)} className="px-hero icon absolute bottom-[6%] start-[40%] text-accent-sun drop-shadow" aria-hidden="true" />
     </div>
   );
 }

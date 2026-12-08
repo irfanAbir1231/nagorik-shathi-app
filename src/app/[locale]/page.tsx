@@ -11,6 +11,8 @@ import { Ticker } from '@/components/landing/Ticker';
 import { GoalsSection, Heading, Mark, MissionSection, ProcessSection, ValuesSection } from '@/components/landing/OrgSections';
 import { COMMUNITY_PHOTO, METRICS, TICKER, USER_PHOTOS } from '@/components/landing/content';
 import { IntroVideo } from '@/components/landing/IntroVideo';
+import { RevealObserver } from '@/components/motion/RevealObserver';
+import { heroDelay, parallax, revealDelay } from '@/components/motion/reveal';
 import { getSession } from '@/lib/http/session';
 import type { AppLocale } from '@/i18n/routing';
 
@@ -67,7 +69,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       </div>
 
       {/* ---------------------------------------------------------- nav */}
-      <header className="sticky top-0 z-appbar border-b border-stroke-subtle bg-surface/95 backdrop-blur">
+      <header className="landing-header sticky top-0 z-appbar border-b border-stroke-subtle bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-appbar max-w-content items-center justify-between gap-3 px-4 md:px-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt={tc('umbrellaName')} className="h-12 w-auto sm:h-14" />
@@ -88,6 +90,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </Link>
           </div>
         </div>
+        <span aria-hidden="true" className="scroll-progress absolute inset-x-0 -bottom-px h-[3px] bg-accent-sun" />
       </header>
 
       <main id="main">
@@ -95,18 +98,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         <section className="relative overflow-hidden bg-ramp-neutral-100 px-4 py-12 md:px-5 lg:py-16">
           <div
             aria-hidden="true"
-            className="absolute start-[38%] top-4 hidden h-20 w-40 bg-[radial-gradient(currentColor_1.5px,transparent_1.5px)] text-ramp-neutral-300 [background-size:12px_12px] lg:block"
+            style={parallax(110)}
+            className="px-hero absolute start-[38%] top-4 hidden h-20 w-40 bg-[radial-gradient(currentColor_1.5px,transparent_1.5px)] text-ramp-neutral-300 [background-size:12px_12px] lg:block"
           />
           <div className="relative mx-auto grid max-w-content items-center gap-10 lg:grid-cols-2">
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-2 type-label-lg text-text-primary">
+            <div className="px-hero-copy min-w-0">
+              <p className="hero-in inline-flex items-center gap-2 type-label-lg text-text-primary">
                 <Mark />
                 {t('heroEyebrow')}
               </p>
-              <h1 className="type-display-sm mt-4 text-text-primary lg:type-display-lg">{t('heroOrgTitle')}</h1>
-              <p className="type-body-lg mt-4 max-w-text text-text-secondary">{t('heroOrgBody')}</p>
+              <h1 style={heroDelay(90)} className="hero-in type-display-sm mt-4 text-text-primary lg:type-display-lg">{t('heroOrgTitle')}</h1>
+              <p style={heroDelay(180)} className="hero-in type-body-lg mt-4 max-w-text text-text-secondary">{t('heroOrgBody')}</p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div style={heroDelay(270)} className="hero-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a
                   href="#mission"
                   className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-pill bg-surface-brand px-7 type-label-lg text-text-on-brand shadow-elev-2 hover:opacity-90 ${RING}`}
@@ -120,7 +124,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </div>
             </div>
 
-            <div className="min-w-0">
+            <div style={heroDelay(200)} className="hero-in min-w-0">
               <HeroCollage
                 photos={[
                   { ...USER_PHOTOS.youngMan, alt: t('photoYoungMan') },
@@ -142,7 +146,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         {/* ------------------------------------------------------- about */}
         <section id="about" aria-labelledby="about-title" className="scroll-mt-20 bg-surface px-4 py-14 md:px-5 lg:py-20">
           <div className="mx-auto max-w-content">
-            <div className="text-center">
+            <div className="reveal text-center">
               <p className="inline-flex items-center gap-2 type-label-lg text-text-primary">
                 <Mark />
                 {t('aboutEyebrow')}
@@ -153,7 +157,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
 
             <div className="mt-10 grid items-center gap-10 lg:grid-cols-2">
-              <figure className="min-w-0">
+              <figure className="reveal min-w-0">
                 <IntroVideo
                   src="/app/app-users.mp4"
                   poster="/app/app-users-poster.webp"
@@ -163,7 +167,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <figcaption className="type-body-md mx-auto mt-4 max-w-[19rem] text-center text-text-secondary">{t('videoCaption')}</figcaption>
               </figure>
 
-              <div className="min-w-0">
+              <div className="reveal min-w-0" style={revealDelay(1, 120)}>
                 <p className="type-body-lg max-w-text text-text-secondary">{t('aboutBody')}</p>
                 <ul className="mt-6 flex flex-col gap-3">
                   {(['aboutB1', 'aboutB2', 'aboutB3'] as const).map((key) => (
@@ -189,7 +193,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <div className="mb-10">
                 <Heading id="impact-title" eyebrow={t('navImpact')} title={t('metricsTitle')} />
               </div>
-              <ImpactMetrics metrics={metrics} />
+              <div className="reveal" style={revealDelay(1)}>
+                <ImpactMetrics metrics={metrics} />
+              </div>
               <p className="type-caption mt-4 text-text-secondary">{t('metricsNote')}</p>
             </section>
           </div>
@@ -201,7 +207,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
         {/* ------------------------------------------------- work with us */}
         <section aria-labelledby="join-title" className="px-4 py-14 md:px-5 lg:py-20">
-          <div className="mx-auto flex max-w-content flex-col items-center gap-5 rounded-xl bg-surface-brand px-6 py-12 text-center text-white md:px-12">
+          <div className="reveal reveal-scale mx-auto flex max-w-content flex-col items-center gap-5 rounded-xl bg-surface-brand px-6 py-12 text-center text-white md:px-12">
             <h2 id="join-title" className="type-display-sm max-w-text">{t('joinTitle')}</h2>
             <p className="type-body-lg max-w-text text-white/85">{t('joinBody')}</p>
             <Link
@@ -214,6 +220,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           </div>
         </section>
       </main>
+      <RevealObserver />
 
       {/* ------------------------------------------------------- footer */}
       <footer className="bg-surface-brand px-4 py-10 text-white md:px-5">

@@ -3,6 +3,7 @@ import {
   Accessibility, BadgeCheck, Ear, Eye, Hammer, HandHeart, Landmark, Languages, Lock, Quote, Scale,
   SearchCheck, Target, TrendingUp, Users, Wallet, Globe2,
 } from 'lucide-react';
+import { parallax, revealDelay } from '@/components/motion/reveal';
 
 /**
  * The organisation's own story: mission and vision, motto, goals, process and
@@ -32,7 +33,7 @@ export function Heading({
   readonly onDark?: boolean;
 }) {
   return (
-    <div className="text-center">
+    <div className="reveal text-center">
       <p className={`inline-flex items-center gap-2 type-label-lg ${onDark ? 'text-white' : 'text-text-primary'}`}>
         <Mark onDark={onDark} />
         {eyebrow}
@@ -55,8 +56,8 @@ export async function MissionSection() {
       <div className="mx-auto max-w-content">
         <Heading id="mission-title" eyebrow={t('missionEyebrow')} title={t('missionHeading')} />
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {cards.map(({ icon: Icon, label, text }) => (
-            <article key={label} className="rounded-xl border border-stroke-subtle bg-surface p-6 shadow-elev-1 md:p-8">
+          {cards.map(({ icon: Icon, label, text }, i) => (
+            <article key={label} style={revealDelay(i, 110)} className="reveal rounded-xl border border-stroke-subtle bg-surface p-6 shadow-elev-1 md:p-8">
               <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-surface-brand text-accent-sun">
                 <Icon size={24} className="icon" aria-hidden="true" />
               </span>
@@ -66,8 +67,8 @@ export async function MissionSection() {
           ))}
         </div>
 
-        <figure className="relative mt-5 overflow-hidden rounded-xl bg-surface-brand px-6 py-10 text-center text-white md:px-12 md:py-14">
-          <Quote size={56} className="icon absolute start-6 top-4 text-white/10" aria-hidden="true" />
+        <figure className="reveal reveal-scale relative mt-5 overflow-hidden rounded-xl bg-surface-brand px-6 py-10 text-center text-white md:px-12 md:py-14">
+          <Quote size={56} style={parallax(-24)} className="px-view icon absolute start-6 top-4 text-white/10" aria-hidden="true" />
           <figcaption className="inline-flex items-center gap-2 type-label-lg text-accent-sun">
             <Mark onDark />
             {t('mottoLabel')}
@@ -89,7 +90,7 @@ export async function GoalsSection() {
         <Heading id="goals-title" eyebrow={t('goalsEyebrow')} title={t('goalsTitle')} />
         <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {GOAL_ICONS.map((Icon, i) => (
-            <li key={i} className="flex gap-4 rounded-xl border border-stroke-subtle bg-surface p-5 shadow-elev-1">
+            <li key={i} style={revealDelay(i % 3)} className="reveal flex gap-4 rounded-xl border border-stroke-subtle bg-surface p-5 shadow-elev-1">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900">
                 <Icon size={24} className="icon" aria-hidden="true" />
               </span>
@@ -115,8 +116,8 @@ export async function ProcessSection() {
         <Heading id="process-title" eyebrow={t('processEyebrow')} title={t('processTitle')} />
         <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {STEP_ICONS.map((Icon, i) => (
-            <li key={i} className="relative rounded-xl bg-canvas p-6">
-              <span aria-hidden="true" className="absolute end-4 top-3 type-display-sm text-ramp-neutral-200">
+            <li key={i} style={revealDelay(i, 100)} className="reveal relative rounded-xl bg-canvas p-6">
+              <span aria-hidden="true" style={parallax(-14)} className="px-view absolute end-4 top-3 type-display-sm text-ramp-neutral-200">
                 {i + 1}
               </span>
               <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-surface-brand text-accent-sun">
@@ -142,7 +143,7 @@ export async function ValuesSection() {
         <Heading id="values-title" eyebrow={t('valuesEyebrow')} title={t('valuesTitle')} onDark />
         <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {VALUE_ICONS.map((Icon, i) => (
-            <li key={i} className="rounded-xl border border-white/20 bg-white/5 p-6">
+            <li key={i} style={revealDelay(i % 3)} className="reveal rounded-xl border border-white/20 bg-white/5 p-6">
               <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent-sun text-ramp-neutral-900">
                 <Icon size={22} className="icon" aria-hidden="true" />
               </span>
