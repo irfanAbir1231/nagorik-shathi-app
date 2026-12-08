@@ -1,3 +1,4 @@
+import { cache, Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { desc, eq, and, gte, asc } from 'drizzle-orm';
@@ -6,6 +7,7 @@ import {
 } from 'lucide-react';
 import { db } from '@/lib/db/client';
 import { conversations, timelineEvents, opportunities, actionPlanTasks, actionPlans } from '@/lib/db/schema';
+import { getSession } from '@/lib/http/session';
 import { getFullSessionOnce as getFullSession } from '@/lib/http/session-cache';
 import { listOpportunities } from '@/modules/opportunities/opportunity.service';
 import { listSaved, savedCounts, syncTimelineDeadlines } from '@/modules/citizen/citizen.service';
@@ -19,6 +21,7 @@ import { EmptyState } from '@/components/primitives/States';
 import { ConfidenceMeter, Badge } from '@/components/primitives/Chip';
 import { Num } from '@/components/primitives/Money';
 import { OpportunityListClient } from '@/components/opportunity/OpportunityListClient';
+import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
 import { formatDate, formatRelativeDay, startOfDay } from '@/lib/format/dates';
 
 /**
@@ -29,17 +32,15 @@ import { formatDate, formatRelativeDay, startOfDay } from '@/lib/format/dates';
  * saved items. A dashboard whose first screenful is statistics wastes the one
  * moment a low-bandwidth user is definitely paying attention.
  */
-export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const bn = locale === 'bn';
 
+/**
+ * Everything the dashboard reads from the database, once per request. The
+ * "next step" panel and the lower sections both ask for it; `cache` makes that
+ * one set of queries, and lets each part stream in on its own.
+ */
+const loadDashboardData = cache(async () => {
   const session = await getFullSession();
-  if (!session) redirect(`/${locale}/login`);
-
-  const t = await getTranslations('dashboard');
-  const tc = await getTranslations('common');
-  const tp = await getTranslations('plan');
+  if (!session) return null;
 
   const profile = toEligibilityProfile({ user: session.user, profile: session.profile });
   const completeness = profileCompleteness(profile);
@@ -98,30 +99,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   ]);
   const upcoming = synced > 0 ? await upcomingQuery() : upcomingFirst;
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? t('greetingMorning') : hour < 17 ? t('greetingAfternoon') : t('greetingEvening');
   const suggested = suggestNextFields(profile, 1)[0];
-  const ti = await getTranslations('issues');
+  return { session, profile, completeness, today, suggested, recommended, saved, counts, upcoming, recentConversation, todayTasks };
+});
 
-  // Same category colours as the public Nagorik Shathi page.
-  const quickActions: readonly {
-    href: string;
-    label: string;
-    icon: typeof MessageCircle;
-    color: string;
-    primary?: boolean;
-  }[] = [
-    { href: '/chat', label: t('startChat'), icon: MessageCircle, color: '#214A75', primary: true },
-    { href: '/opportunities?category=scholarship', label: t('findScholarships'), icon: GraduationCap, color: '#3F6FD8' },
-    { href: '/opportunities?category=healthcare', label: t('findHealthcare'), icon: HeartPulse, color: '#D9485F' },
-    { href: '/opportunities?category=social_welfare', label: t('findBenefits'), icon: HandHeart, color: '#C2185B' },
-    { href: '/opportunities?category=employment', label: t('findJobs'), icon: Briefcase, color: '#00838F' },
-    ...(SHOW_NEARBY
-      ? [{ href: '/nearby', label: t('findNearby'), icon: MapPin, color: '#E07A1F' }]
-      : [{ href: '/opportunities', label: tc('viewAll'), icon: LayoutGrid, color: '#6B4FBB' }]),
-  ];
+async function dashboardView(locale: string) {
+  const d = await loadDashboardData();
+  if (!d) redirect(`/${locale}/login`);
+  const { completeness, today, suggested, upcoming, todayTasks } = d;
+  const t = await getTranslations('dashboard');
+  const tc = await getTranslations('common');
+  const bn = locale === 'bn';
 
-  const loc = locale as 'bn' | 'en';
   const dayCount = (date: Date) => Math.round((startOfDay(date).getTime() - today.getTime()) / 86_400_000);
   /** Timeline titles arrive as "Deadline: X"; the section is already "Upcoming deadlines". */
   const cleanTitle = (title: string) => title.replace(/^\s*(Deadline|সময়সীমা|আবেদনের শেষ তারিখ)\s*[:：]\s*/i, '');
@@ -130,7 +119,6 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     month: new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', { month: 'short' }).format(date),
   });
 
-  const firstName = session.user.name.trim().split(/\s+/)[0] ?? session.user.name;
   const nearest = upcoming[0];
   const nextTask = todayTasks[0];
 
@@ -165,41 +153,12 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           }
         : { kind: 'ask', title: t('nextAsk'), body: t('nextAskBody'), href: '/chat', cta: t('startChat') };
 
-  return (
-    <div className="flex flex-col gap-12">
-      {/* ------------------------------------------------------------ intro */}
-      <section aria-labelledby="home-title" className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-10">
-        <div className="flex flex-col justify-center">
-          <p className="type-label-lg text-text-brand">{t('yourHome')}</p>
-          <h1 id="home-title" className="type-display-sm mt-2 text-text-primary lg:type-display-lg">
-            {greeting}, {firstName}
-          </h1>
-          <p className="type-body-lg mt-3 max-w-text text-text-secondary">{t('heroPrompt')}</p>
-          <form
-            action={`/${locale}/opportunities`}
-            method="get"
-            role="search"
-            className="mt-6 flex max-w-xl items-center gap-2 rounded-pill border-1.5 border-stroke bg-surface p-1.5 focus-within:border-stroke-focus"
-          >
-            <label htmlFor="dash-search" className="sr-only">{t('searchLabel')}</label>
-            <Search size={22} className="icon ms-3 shrink-0 text-text-secondary" aria-hidden="true" />
-            <input
-              id="dash-search"
-              name="q"
-              type="search"
-              placeholder={t('searchPlaceholder')}
-              className="type-body-lg min-h-12 min-w-0 flex-1 bg-transparent px-1 text-text-primary placeholder:text-text-secondary focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="inline-flex min-h-12 shrink-0 items-center rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-            >
-              {t('searchButton')}
-            </button>
-          </form>
-        </div>
+  return { d, t, tc, bn, dayCount, cleanTitle, dateParts, next };
+}
 
-        {/* Your next step */}
+async function DashboardAside({ locale }: { locale: string }) {
+  const { t, next } = await dashboardView(locale);
+  return (
         <aside aria-label={t('nextStep')} className="bg-hero relative overflow-hidden rounded-xl p-6 text-white shadow-elev-3 md:p-8">
           <div aria-hidden="true" className="absolute -end-12 -top-16 h-48 w-48 rounded-full bg-white/10" />
           <div className="relative flex h-full flex-col justify-between gap-6">
@@ -217,36 +176,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             </Link>
           </div>
         </aside>
-      </section>
+  );
+}
 
-      {/* ------------------------------------------------ explore by topic */}
-      <section aria-labelledby="topics-title">
-        <h2 id="topics-title" className="type-heading-lg text-text-primary">{t('exploreTitle')}</h2>
-        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <li key={action.href}>
-                <Link
-                  href={action.href}
-                  className="group flex h-full min-h-28 flex-col items-start gap-3 rounded-xl border border-stroke-subtle bg-surface p-4 hover:border-stroke-brand hover:shadow-elev-2 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{ backgroundColor: action.color }}
-                    className="flex h-12 w-12 items-center justify-center rounded-lg text-white"
-                  >
-                    <Icon size={26} className="icon" />
-                  </span>
-                  <span className="type-label-lg text-text-primary">{action.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* ---------------------------------------- recommendations + side rail */}
+async function DashboardBody({ locale }: { locale: string }) {
+  const { d, t, tc, bn, dayCount, cleanTitle, dateParts } = await dashboardView(locale);
+  const { recommended, saved, counts, upcoming, recentConversation, completeness, suggested } = d;
+  return (
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-12">
         <section aria-labelledby="reco-title" className="min-w-0">
           <div className="flex items-baseline justify-between gap-3">
@@ -406,6 +342,116 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           ) : null}
         </div>
       </div>
+  );
+}
+
+/**
+ * The greeting, the search bar and the topic shortcuts need nothing from the
+ * database, so they are drawn at once; the "next step" panel and everything
+ * below it stream in behind placeholders.
+ */
+export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const token = await getSession();
+  if (!token) redirect(`/${locale}/login`);
+
+  const t = await getTranslations('dashboard');
+  const tc = await getTranslations('common');
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? t('greetingMorning') : hour < 17 ? t('greetingAfternoon') : t('greetingEvening');
+  const firstName = token.name.trim().split(/\s+/)[0] ?? token.name;
+
+  // Same category colours as the public Nagorik Shathi page.
+  const quickActions: readonly {
+    href: string;
+    label: string;
+    icon: typeof MessageCircle;
+    color: string;
+    primary?: boolean;
+  }[] = [
+    { href: '/chat', label: t('startChat'), icon: MessageCircle, color: '#214A75', primary: true },
+    { href: '/opportunities?category=scholarship', label: t('findScholarships'), icon: GraduationCap, color: '#3F6FD8' },
+    { href: '/opportunities?category=healthcare', label: t('findHealthcare'), icon: HeartPulse, color: '#D9485F' },
+    { href: '/opportunities?category=social_welfare', label: t('findBenefits'), icon: HandHeart, color: '#C2185B' },
+    { href: '/opportunities?category=employment', label: t('findJobs'), icon: Briefcase, color: '#00838F' },
+    ...(SHOW_NEARBY
+      ? [{ href: '/nearby', label: t('findNearby'), icon: MapPin, color: '#E07A1F' }]
+      : [{ href: '/opportunities', label: tc('viewAll'), icon: LayoutGrid, color: '#6B4FBB' }]),
+  ];
+
+  return (
+    <div className="flex flex-col gap-12">
+      {/* ------------------------------------------------------------ intro */}
+      <section aria-labelledby="home-title" className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-10">
+        <div className="flex flex-col justify-center">
+          <p className="type-label-lg text-text-brand">{t('yourHome')}</p>
+          <h1 id="home-title" className="type-display-sm mt-2 text-text-primary lg:type-display-lg">
+            {greeting}, {firstName}
+          </h1>
+          <p className="type-body-lg mt-3 max-w-text text-text-secondary">{t('heroPrompt')}</p>
+          <form
+            action={`/${locale}/opportunities`}
+            method="get"
+            role="search"
+            className="mt-6 flex max-w-xl items-center gap-2 rounded-pill border-1.5 border-stroke bg-surface p-1.5 focus-within:border-stroke-focus"
+          >
+            <label htmlFor="dash-search" className="sr-only">{t('searchLabel')}</label>
+            <Search size={22} className="icon ms-3 shrink-0 text-text-secondary" aria-hidden="true" />
+            <input
+              id="dash-search"
+              name="q"
+              type="search"
+              placeholder={t('searchPlaceholder')}
+              className="type-body-lg min-h-12 min-w-0 flex-1 bg-transparent px-1 text-text-primary placeholder:text-text-secondary focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex min-h-12 shrink-0 items-center rounded-pill bg-surface-brand px-6 type-label-lg text-text-on-brand hover:opacity-90 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+            >
+              {t('searchButton')}
+            </button>
+          </form>
+        </div>
+
+        {/* Your next step */}
+        <Suspense fallback={<div aria-hidden="true" className="min-h-64 rounded-xl bg-ramp-neutral-200 motion-safe:animate-pulse" />}>
+          <DashboardAside locale={locale} />
+        </Suspense>
+      </section>
+
+      {/* ------------------------------------------------ explore by topic */}
+      <section aria-labelledby="topics-title">
+        <h2 id="topics-title" className="type-heading-lg text-text-primary">{t('exploreTitle')}</h2>
+        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {quickActions.map((action) => {
+            const Icon = action.icon;
+            return (
+              <li key={action.href}>
+                <Link
+                  href={action.href}
+                  className="group flex h-full min-h-28 flex-col items-start gap-3 rounded-xl border border-stroke-subtle bg-surface p-4 hover:border-stroke-brand hover:shadow-elev-2 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: action.color }}
+                    className="flex h-12 w-12 items-center justify-center rounded-lg text-white"
+                  >
+                    <Icon size={26} className="icon" />
+                  </span>
+                  <span className="type-label-lg text-text-primary">{action.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <Suspense fallback={<ContentSkeleton rows={3} />}>
+        <DashboardBody locale={locale} />
+      </Suspense>
     </div>
   );
 }
