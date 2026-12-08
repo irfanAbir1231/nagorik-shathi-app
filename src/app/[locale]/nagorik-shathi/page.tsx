@@ -11,6 +11,8 @@ import { Link } from '@/i18n/navigation';
 import { TopicMarquee } from '@/components/landing/TopicMarquee';
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
 import { getSession } from '@/lib/http/session';
+import { RevealObserver } from '@/components/motion/RevealObserver';
+import { heroDelay, parallax, revealDelay } from '@/components/motion/reveal';
 import type { AppLocale } from '@/i18n/routing';
 
 /**
@@ -91,8 +93,9 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
       {/* Soft glow behind the top of the page, in the brand blue and sun yellow. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[44rem]"
+        className="px-hero pointer-events-none absolute inset-x-0 top-0 h-[44rem]"
         style={{
+          ...parallax(180),
           backgroundImage:
             'radial-gradient(40rem 22rem at 15% 8%, rgb(102 163 191 / 0.28), transparent 70%), radial-gradient(36rem 22rem at 85% 22%, rgb(246 251 122 / 0.38), transparent 70%)',
         }}
@@ -151,15 +154,16 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         <div className="flex min-h-[calc(100svh-3.5rem)] flex-col">
         {/* ------------------------------------------------------- hero */}
         <section id="search" className="flex flex-1 scroll-mt-24 flex-col justify-center px-4 py-8 text-center md:px-5">
-          <div className="mx-auto w-full max-w-4xl">
-            <h1 className="type-display-sm text-text-primary lg:type-display-lg">{t('nsHeroTitle')}</h1>
-            <p className="type-body-lg mx-auto mt-[clamp(0.5rem,1.5vh,1.25rem)] max-w-text text-text-secondary">{t('nsHeroSub')}</p>
+          <div className="px-hero-copy mx-auto w-full max-w-4xl">
+            <h1 className="hero-in type-display-sm text-text-primary lg:type-display-lg">{t('nsHeroTitle')}</h1>
+            <p style={heroDelay(90)} className="hero-in type-body-lg mx-auto mt-[clamp(0.5rem,1.5vh,1.25rem)] max-w-text text-text-secondary">{t('nsHeroSub')}</p>
 
             <form
               action={`/${locale}/opportunities`}
               method="get"
               role="search"
-              className={`mx-auto mt-[clamp(1rem,3.5vh,2.5rem)] flex max-w-2xl items-center gap-2 p-2 ps-5 ${pill}`}
+              style={heroDelay(180)}
+              className={`hero-in mx-auto mt-[clamp(1rem,3.5vh,2.5rem)] flex max-w-2xl items-center gap-2 p-2 ps-5 ${pill}`}
             >
               <Search size={22} className="icon shrink-0 text-text-secondary" aria-hidden="true" />
               <label htmlFor="ns-search" className="sr-only">
@@ -185,7 +189,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
 
         {/* -------------------------------------------- topic cards (4 + 3) */}
         <section id="programmes" aria-labelledby="browse-title" className="scroll-mt-24 pb-10">
-          <div className="mx-auto max-w-[110rem]">
+          <div style={heroDelay(280)} className="hero-in mx-auto max-w-[110rem]">
             <h2 id="browse-title" className="sr-only">{t('nsBrowseTitle')}</h2>
 
             <TopicMarquee
@@ -248,24 +252,30 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         <section
           id="life-events"
           aria-labelledby="life-title"
-          className="scroll-mt-24 bg-surface-brand px-4 py-16 text-white md:px-5 lg:py-24"
-          style={{
-            backgroundImage:
-              'radial-gradient(48rem 26rem at 8% 12%, rgb(102 163 191 / 0.35), transparent 70%), radial-gradient(40rem 24rem at 92% 90%, rgb(246 251 122 / 0.14), transparent 70%)',
-          }}
+          className="relative isolate scroll-mt-24 overflow-hidden bg-surface-brand px-4 py-16 text-white md:px-5 lg:py-24"
         >
+          {/* The glow sits on its own layer so it can drift behind the cards. */}
+          <div
+            aria-hidden="true"
+            className="px-view pointer-events-none absolute -inset-y-24 inset-x-0 -z-10"
+            style={{
+              ...parallax(70),
+              backgroundImage:
+                'radial-gradient(48rem 26rem at 8% 12%, rgb(102 163 191 / 0.35), transparent 70%), radial-gradient(40rem 24rem at 92% 90%, rgb(246 251 122 / 0.14), transparent 70%)',
+            }}
+          />
           <div className="mx-auto max-w-content">
-            <div className="text-center">
+            <div className="reveal text-center">
               <h2 id="life-title" className="type-display-sm lg:type-display-lg">{t('nsLifeTitle')}</h2>
               <p className="type-body-lg mx-auto mt-4 max-w-3xl text-white/85">{t('nsLifeBody')}</p>
             </div>
 
             <ul className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-4">
-              {FEATURED_EVENTS.map(({ code, icon: Icon }) => {
+              {FEATURED_EVENTS.map(({ code, icon: Icon }, i) => {
                 const event = events.find((e) => e.code === code);
                 if (!event) return null;
                 return (
-                  <li key={code}>
+                  <li key={code} style={revealDelay(i, 90)} className="reveal">
                     <Link
                       href={{ pathname: '/opportunities', query: { lifeEvent: code } }}
                       className={`group relative flex aspect-[4/3.6] flex-col justify-between rounded-2xl border border-white/15 bg-black/25 p-5 transition-colors duration-moderate hover:bg-black/35 ${RING}`}
@@ -276,7 +286,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
                       >
                         <ArrowUpRight size={20} className="icon" />
                       </span>
-                      <span className="flex flex-1 items-center justify-center">
+                      <span style={parallax(-16)} className="px-view flex flex-1 items-center justify-center">
                         <Icon size={96} strokeWidth={1.25} className="icon text-white/90" aria-hidden="true" />
                       </span>
                       <span className="block type-heading-sm">{bn ? event.labelBn : event.label}</span>
@@ -286,7 +296,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
               })}
             </ul>
 
-            <div className="mt-10 text-center">
+            <div className="reveal mt-10 text-center">
               <p className="type-label-lg text-white/80">{t('nsLifeMore')}</p>
               <ul className="mt-4 flex flex-wrap justify-center gap-2">
                 {events
@@ -309,13 +319,13 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         {/* ----------------------------------------------------- purpose */}
         <section id="purpose" aria-labelledby="purpose-title" className="scroll-mt-24 px-4 py-16 md:px-5 lg:py-24">
           <div className="mx-auto max-w-content">
-            <h2 id="purpose-title" className="type-display-sm text-center text-text-primary lg:type-display-lg">
+            <h2 id="purpose-title" className="reveal type-display-sm text-center text-text-primary lg:type-display-lg">
               {t('nsPurposeTitle')}
             </h2>
             <ul className="mt-12 grid grid-cols-1 gap-5 xl:grid-cols-12">
-              {PURPOSE.map(({ n, icon: Icon, bg, span }) => (
-                <li key={n} className={`rounded-2xl p-8 text-ramp-neutral-900 ${span}`} style={{ backgroundColor: bg }}>
-                  <Icon size={52} strokeWidth={1.4} className="icon text-surface-brand" aria-hidden="true" />
+              {PURPOSE.map(({ n, icon: Icon, bg, span }, i) => (
+                <li key={n} className={`reveal overflow-hidden rounded-2xl p-8 text-ramp-neutral-900 ${span}`} style={{ backgroundColor: bg, ...revealDelay(i, 90) }}>
+                  <Icon size={52} style={parallax(-12)} strokeWidth={1.4} className="px-view icon text-surface-brand" aria-hidden="true" />
                   <h3 className="type-heading-md mt-8">{t(`purpose${n}Title`)}</h3>
                   <p className="type-body-lg mt-3 max-w-xl text-ramp-neutral-700">{t(`purpose${n}Body`)}</p>
                 </li>
@@ -327,10 +337,10 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         {/* --------------------------------------------------------- FAQ */}
         <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-16 md:px-5 lg:pb-24">
           <div className="mx-auto max-w-4xl">
-            <h2 id="faq-title" className="type-display-sm text-center text-text-primary lg:type-display-lg">{t('faqTitle')}</h2>
+            <h2 id="faq-title" className="reveal type-display-sm text-center text-text-primary lg:type-display-lg">{t('faqTitle')}</h2>
             <div className="mt-10 border-t border-stroke-subtle">
               {[1, 2, 3, 4].map((n) => (
-                <details key={n} className="group border-b border-stroke-subtle">
+                <details key={n} style={revealDelay(n - 1, 70)} className="reveal group border-b border-stroke-subtle">
                   <summary className={`flex min-h-20 cursor-pointer list-none items-center justify-between gap-4 py-4 type-heading-sm text-text-primary ${RING}`}>
                     <span className="min-w-0 flex-1">{t(`faq${n}Q`)}</span>
                     <span
@@ -350,7 +360,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
         {/* ------------------------------------------------- sign-in band */}
         {!session ? (
           <section className="px-4 pb-16 md:px-5">
-            <div className="mx-auto flex max-w-content flex-col items-center gap-5 rounded-2xl bg-surface-brand px-6 py-12 text-center text-white md:px-12">
+            <div className="reveal reveal-scale mx-auto flex max-w-content flex-col items-center gap-5 rounded-2xl bg-surface-brand px-6 py-12 text-center text-white md:px-12">
               <h2 className="type-display-sm max-w-text">{t('nsSignInBand')}</h2>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href="/login" className={`inline-flex min-h-14 items-center gap-2 rounded-pill bg-accent-sun px-7 type-label-lg text-ramp-neutral-900 hover:bg-accent-lime ${RING}`}>
@@ -365,6 +375,7 @@ export default async function NagorikShathiPage({ params }: { params: Promise<{ 
           </section>
         ) : null}
       </main>
+      <RevealObserver />
 
       <footer className="bg-surface-brand px-4 py-8 text-white md:px-5">
         <nav aria-label="Footer" className="mx-auto flex max-w-content flex-wrap gap-x-6 gap-y-2">

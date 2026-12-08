@@ -30,14 +30,39 @@ export function RevealObserver() {
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
     );
 
-    const targets = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-revealed)'));
+    const seen = new Set<Element>();
+    const watch = (scope: ParentNode) => {
+      scope.querySelectorAll('.reveal:not(.is-revealed)').forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        observer.observe(el);
+      });
+    };
+
     root.classList.add('reveal-ready');
-    targets.forEach((el) => observer.observe(el));
+    watch(document);
+
+    // Parts of a page that stream in later (behind Suspense) are picked up too,
+    // so nothing is hidden without an observer to reveal it.
+    const mutations = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (!(node instanceof Element)) return;
+          if (node.matches('.reveal:not(.is-revealed)') && !seen.has(node)) {
+            seen.add(node);
+            observer.observe(node);
+          }
+          watch(node);
+        });
+      }
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
 
     return () => {
+      mutations.disconnect();
       observer.disconnect();
       root.classList.remove('reveal-ready');
-      targets.forEach((el) => el.classList.add('is-revealed'));
+      seen.forEach((el) => el.classList.add('is-revealed'));
     };
   }, []);
 

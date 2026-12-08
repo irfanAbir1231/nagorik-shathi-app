@@ -22,6 +22,8 @@ import { ConfidenceMeter, Badge } from '@/components/primitives/Chip';
 import { Num } from '@/components/primitives/Money';
 import { OpportunityListClient } from '@/components/opportunity/OpportunityListClient';
 import { ContentSkeleton } from '@/components/layout/ContentSkeleton';
+import { RevealObserver } from '@/components/motion/RevealObserver';
+import { parallax, revealDelay } from '@/components/motion/reveal';
 import { formatDate, formatRelativeDay, startOfDay } from '@/lib/format/dates';
 
 /**
@@ -159,8 +161,8 @@ async function dashboardView(locale: string) {
 async function DashboardAside({ locale }: { locale: string }) {
   const { t, next } = await dashboardView(locale);
   return (
-        <aside aria-label={t('nextStep')} className="bg-hero relative overflow-hidden rounded-xl p-6 text-white shadow-elev-3 md:p-8">
-          <div aria-hidden="true" className="absolute -end-12 -top-16 h-48 w-48 rounded-full bg-white/10" />
+        <aside aria-label={t('nextStep')} className="hero-in bg-hero relative overflow-hidden rounded-xl p-6 text-white shadow-elev-3 md:p-8">
+          <div aria-hidden="true" style={parallax(-40)} className="px-view absolute -end-12 -top-16 h-48 w-48 rounded-full bg-white/10" />
           <div className="relative flex h-full flex-col justify-between gap-6">
             <div>
               <p className="inline-flex rounded-pill bg-white/15 px-3 py-1 type-label-md text-accent-sun">{t('nextStep')}</p>
@@ -184,7 +186,7 @@ async function DashboardBody({ locale }: { locale: string }) {
   const { recommended, saved, counts, upcoming, recentConversation, completeness, suggested } = d;
   return (
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-12">
-        <section aria-labelledby="reco-title" className="min-w-0">
+        <section aria-labelledby="reco-title" className="reveal min-w-0">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="reco-title" className="type-heading-lg text-text-primary">{t('recommendedTitle')}</h2>
             <Link href="/opportunities" className="type-label-lg text-text-link underline">{tc('viewAll')}</Link>
@@ -232,7 +234,7 @@ async function DashboardBody({ locale }: { locale: string }) {
           </div>
         </section>
 
-        <div className="flex min-w-0 flex-col gap-8">
+        <div style={revealDelay(1, 120)} className="reveal flex min-w-0 flex-col gap-8">
           {/* Upcoming deadlines */}
           <section aria-labelledby="deadlines-title">
             <div className="flex items-baseline justify-between gap-3">
@@ -386,7 +388,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     <div className="flex flex-col gap-12">
       {/* ------------------------------------------------------------ intro */}
       <section aria-labelledby="home-title" className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-10">
-        <div className="flex flex-col justify-center">
+        <div className="hero-in flex flex-col justify-center">
           <p className="type-label-lg text-text-brand">{t('yourHome')}</p>
           <h1 id="home-title" className="type-display-sm mt-2 text-text-primary lg:type-display-lg">
             {greeting}, {firstName}
@@ -424,12 +426,12 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
       {/* ------------------------------------------------ explore by topic */}
       <section aria-labelledby="topics-title">
-        <h2 id="topics-title" className="type-heading-lg text-text-primary">{t('exploreTitle')}</h2>
+        <h2 id="topics-title" className="reveal type-heading-lg text-text-primary">{t('exploreTitle')}</h2>
         <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {quickActions.map((action) => {
+          {quickActions.map((action, i) => {
             const Icon = action.icon;
             return (
-              <li key={action.href}>
+              <li key={action.href} style={revealDelay(i, 60)} className="reveal">
                 <Link
                   href={action.href}
                   className="group flex h-full min-h-28 flex-col items-start gap-3 rounded-xl border border-stroke-subtle bg-surface p-4 hover:border-stroke-brand hover:shadow-elev-2 focus-visible:outline-3 focus-visible:outline-stroke-focus focus-visible:outline-offset-2"
@@ -452,6 +454,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       <Suspense fallback={<ContentSkeleton rows={3} />}>
         <DashboardBody locale={locale} />
       </Suspense>
+      <RevealObserver />
     </div>
   );
 }
