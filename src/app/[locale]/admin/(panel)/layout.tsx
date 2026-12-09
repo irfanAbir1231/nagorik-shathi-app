@@ -46,7 +46,6 @@ export default async function AdminPanelLayout({
       items: [
         { href: '/admin', label: t('overview'), icon: 'overview' },
         { href: '/admin/candidates', label: tp('navCandidates'), icon: 'candidates' },
-        { href: '/admin/users', label: t('users'), icon: 'users' },
         { href: '/admin/programmes', label: t('programmes'), icon: 'programmes' },
         { href: '/admin/organisations', label: t('organizations'), icon: 'organisations' },
       ],
