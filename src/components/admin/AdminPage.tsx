@@ -47,6 +47,7 @@ const TONE_PILL: Record<StatTone, string> = {
 export interface StatItem {
   readonly label: string;
   readonly value: number;
+  readonly suffix?: string;
   /** A short note beside the number, shown as a small pill (the reference's "+9%"). */
   readonly hint?: string;
   readonly tone?: StatTone;
@@ -64,7 +65,7 @@ export function StatStrip({ items }: { readonly items: readonly StatItem[] }) {
           <dt className="text-[13px] text-text-secondary">{item.label}</dt>
           <div className="flex items-center gap-2">
             <dd className={`type-display-sm tabular leading-none ${TONE_TEXT[item.tone ?? 'neutral']}`}>
-              <Num value={item.value} />
+              <Num value={item.value} />{item.suffix}
             </dd>
             {item.hint ? (
               <dd className={`rounded-[6px] px-1.5 py-0.5 text-[12px] font-medium leading-4 ${TONE_PILL[item.tone ?? 'neutral']}`}>{item.hint}</dd>

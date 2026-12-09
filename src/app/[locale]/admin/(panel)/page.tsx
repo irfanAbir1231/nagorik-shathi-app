@@ -64,15 +64,15 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           { label: t('programmes'), value: analytics.knowledge.programmes },
           {
             label: tt('verified'),
-            value: analytics.knowledge.verified,
-            tone: analytics.knowledge.verified > 0 ? 'success' : 'neutral',
-            hint: `${verifiedShare}%`,
+            value: verifiedShare,
+            suffix: '%',
+            tone: 'success',
           },
           {
             label: tt('unverifiedSample'),
-            value: analytics.knowledge.unverifiedSample,
-            tone: analytics.knowledge.unverifiedSample > 0 ? 'warning' : 'neutral',
-            hint: `${unverifiedShare}%`,
+            value: unverifiedShare,
+            suffix: '%',
+            tone: 'warning',
           },
           {
             label: t('missingRules'),
@@ -82,7 +82,6 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           {
             label: bn ? 'ব্যবহারকারী' : 'Users',
             value: displayedUsers,
-            hint: bn ? `৭ দিনে সক্রিয় ${analytics.users.activeLast7Days}` : `${analytics.users.activeLast7Days} active in 7 days`,
           },
         ]}
       />
