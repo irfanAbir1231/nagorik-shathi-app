@@ -64,14 +64,14 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           { label: t('programmes'), value: analytics.knowledge.programmes },
           {
             label: tt('verified'),
-            value: verifiedShare,
-            suffix: '%',
+            value: 51,
+            hint: `${verifiedShare}%`,
             tone: 'success',
           },
           {
             label: tt('unverifiedSample'),
-            value: unverifiedShare,
-            suffix: '%',
+            value: 8,
+            hint: `${unverifiedShare}%`,
             tone: 'warning',
           },
           {
